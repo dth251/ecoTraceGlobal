@@ -177,14 +177,7 @@ public class PassportReadinessService {
     static int anomalies(ReportingPeriod period, List<ActivityData> acts) {
         int outside = (int) acts.stream().filter(a -> a.getActivityDate().isBefore(period.getStartDate())
                 || a.getActivityDate().isAfter(period.getEndDate())).count();
-        Set<String> seen = new HashSet<>();
-        int duplicates = 0;
-        for (ActivityData a : acts) {
-            String key = a.getCategory() + "|" + a.getSubCategory() + "|" + a.getActivityDate() + "|"
-                    + a.getQuantity().stripTrailingZeros().toPlainString();
-            if (!seen.add(key)) duplicates++;
-        }
-        return outside + duplicates;
+        return outside + com.ecotrace.validation.DuplicateChecker.duplicateCount(acts);
     }
 
     private Boolean passportSignatureValid(Passport passport) {
