@@ -305,6 +305,8 @@ class ReadinessSnapshot(BaseModel):
     allocation_method: Optional[str] = None
     allocation_error_pct: Optional[float] = None
     unresolved_anomalies: Optional[int] = None
+    cross_check_failed: Optional[int] = None  # số kiểm tra đối chiếu chéo FAILED (backend module reconciliation)
+    cross_check_warnings: Optional[int] = None  # số kiểm tra WARNING: không chặn, chỉ nêu trong thông báo
     stage: str = "ISSUED"  # PRE_ISSUE: chưa cấp nên chưa có chữ ký; ISSUED: hộ chiếu đã cấp, phải có chữ ký hợp lệ
     signature_valid: Optional[bool] = None
     revoked: bool = False

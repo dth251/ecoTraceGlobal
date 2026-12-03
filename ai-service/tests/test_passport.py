@@ -17,7 +17,7 @@ def good(**over) -> ReadinessSnapshot:
         period_locked=True, documents_pending=0, documents_rejected=0, activities_total=40, activities_without_factor=0,
         months_expected=12, months_covered=12, precursors_required=True, precursors_covered=True, actual_data_share=0.9,
         unconfirmed_ai_records=0, records_without_source=0, production_output_present=True, allocation_method="MASS",
-        allocation_error_pct=0.2, unresolved_anomalies=0, signature_valid=True, revoked=False, verification="VERIFIED",
+        allocation_error_pct=0.2, unresolved_anomalies=0, cross_check_failed=0, cross_check_warnings=0, signature_valid=True, revoked=False, verification="VERIFIED",
     )
     base.update(over)
     return ReadinessSnapshot(**base)
@@ -40,7 +40,7 @@ def test_chua_tham_dinh_chi_cap_tam():
 def test_backend_chua_co_du_lieu_thi_khong_cap():
     r = passport.assess(ReadinessSnapshot())
     assert r.decision == "NOT_ISSUED" and not r.can_issue and r.score == 0
-    assert len(r.blockers) == 8 and all(x.action for x in r.reasons)
+    assert len(r.blockers) == 9 and all(x.action for x in r.reasons)
 
 
 @pytest.mark.parametrize("over,code", [
@@ -57,6 +57,8 @@ def test_backend_chua_co_du_lieu_thi_khong_cap():
     (dict(allocation_method=None), "ALLOCATION"),
     (dict(allocation_error_pct=1.5), "ALLOCATION"),
     (dict(unresolved_anomalies=1), "ANOMALIES"),
+    (dict(cross_check_failed=1), "CROSS_CHECK"),
+    (dict(cross_check_failed=None), "CROSS_CHECK"),
     (dict(signature_valid=False), "INTEGRITY"),
     (dict(revoked=True), "INTEGRITY"),
 ])
@@ -110,7 +112,7 @@ def test_endpoint():
     res = client.post("/ai/passport-readiness", json=good().model_dump())
     assert res.status_code == 200
     body = res.json()
-    assert body["decision"] == "ISSUED" and body["source"] == "RULES" and len(body["checks"]) == 8
+    assert body["decision"] == "ISSUED" and body["source"] == "RULES" and len(body["checks"]) == 9
     empty = client.post("/ai/passport-readiness", json={}).json()
     assert empty["decision"] == "NOT_ISSUED"
 
@@ -141,3 +143,10 @@ def test_hop_dong_voi_backend():
     assert fields("PassportReadinessResponse") == set(body)
     assert fields("ReadinessCheck") == set(body["checks"][0])
     assert fields("ReadinessReason") == set(body["reasons"][0])
+
+
+def test_canh_bao_doi_chieu_cheo_khong_chan_nhung_duoc_neu():
+    r = passport.assess(good(cross_check_warnings=2))
+    assert r.can_issue and "CROSS_CHECK" not in r.blockers
+    check = next(c for c in r.checks if c.code == "CROSS_CHECK")
+    assert check.status == "PASSED" and "2 cảnh báo" in check.message

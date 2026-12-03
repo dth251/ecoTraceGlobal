@@ -78,6 +78,8 @@ public final class AiDtos {
             @JsonProperty("allocation_method") String allocationMethod,
             @JsonProperty("allocation_error_pct") Double allocationErrorPct,
             @JsonProperty("unresolved_anomalies") Integer unresolvedAnomalies,
+            @JsonProperty("cross_check_failed") Integer crossCheckFailed,
+            @JsonProperty("cross_check_warnings") Integer crossCheckWarnings,
             String stage,
             @JsonProperty("signature_valid") Boolean signatureValid,
             boolean revoked,

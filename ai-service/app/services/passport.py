@@ -18,7 +18,7 @@ log = logging.getLogger("ai.passport")
 
 WEIGHTS = {
     "PERIOD_LOCKED": 10, "FACTOR_COVERAGE": 15, "PERIOD_COVERAGE": 15, "ACTUAL_DATA_SHARE": 20,
-    "TRACEABILITY": 15, "ALLOCATION": 10, "ANOMALIES": 10, "INTEGRITY": 5,
+    "TRACEABILITY": 15, "ALLOCATION": 10, "ANOMALIES": 5, "CROSS_CHECK": 5, "INTEGRITY": 5,
 }
 
 
@@ -118,7 +118,18 @@ def run_checks(s: ReadinessSnapshot) -> list[ReadinessCheck]:
         f"Còn {s.unresolved_anomalies} cảnh báo bất thường (số học hóa đơn, lệch lớn so với kỳ trước) chưa giải trình.",
         f"{s.unresolved_anomalies} anomaly warnings remain unexplained.")
 
-    # 8. Toàn vẹn và hiệu lực
+    # 8. Đối chiếu chéo giữa các chứng từ (backend, module reconciliation): chỉ kiểm tra FAILED mới chặn.
+    #    WARNING và SKIPPED (chưa đủ dữ liệu để kiểm tra) không chặn nhưng được nêu trong thông báo.
+    cross_known = s.cross_check_failed is not None
+    cross_ok = cross_known and s.cross_check_failed == 0
+    if not cross_known:
+        cross_msg = no_data
+    else:
+        cross_msg = t(f"{s.cross_check_failed} kiểm tra đối chiếu chéo phát hiện số liệu sai (cân bằng vật chất, điện trên mỗi tấn, vận đơn, nhập trùng).",
+                      f"{s.cross_check_failed} cross-checks found inconsistent data (mass balance, energy per tonne, shipments, duplicates).")
+    cross_warn = t(f" Còn {s.cross_check_warnings} cảnh báo nên xem lại.", f" {s.cross_check_warnings} warnings worth reviewing.")         if s.cross_check_warnings else ""
+
+    # 9. Toàn vẹn và hiệu lực
     pre_issue = s.stage == "PRE_ISSUE"
     integ_ok = (pre_issue or s.signature_valid is True) and not s.revoked
     if s.revoked:
@@ -152,6 +163,11 @@ def run_checks(s: ReadinessSnapshot) -> list[ReadinessCheck]:
         _check("ANOMALIES", t("Không còn bất thường chưa giải trình", "No unexplained anomalies"), anomaly_ok,
                t("Không còn cảnh báo bất thường nào mở.", "No open anomaly warnings."), anomaly_msg,
                t("Xem lại từng cảnh báo, sửa số liệu hoặc ghi giải trình có bằng chứng.", "Review each warning; fix the data or record an evidenced explanation.")),
+        _check("CROSS_CHECK", t("Hồ sơ qua kiểm tra chéo", "Records pass cross-checks"), cross_ok,
+               t("Không có kiểm tra đối chiếu chéo nào phát hiện số liệu sai.", "No cross-check found inconsistent data.") + cross_warn,
+               cross_msg,
+               t("Mở thẻ 'Kiểm tra hồ sơ' trên Dashboard, sửa các chứng từ được chỉ ra rồi kiểm tra lại.",
+                 "Open the 'Records check' card on the Dashboard, fix the flagged documents and re-run the checks.")),
         _check("INTEGRITY", t("Chữ ký số và hiệu lực", "Signature and validity"), integ_ok,
                t("Sẽ được ký số khi cấp." if pre_issue else "Chữ ký số và hash nguyên vẹn, hộ chiếu còn hiệu lực.",
                  "Will be digitally signed on issue." if pre_issue else "Signature and hash intact, passport valid."), integ_msg,

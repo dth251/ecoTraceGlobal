@@ -1,5 +1,8 @@
 package com.ecotrace.passport;
 
+import com.ecotrace.reconciliation.ReconciliationReport;
+import com.ecotrace.reconciliation.ReconciliationService;
+
 import com.ecotrace.activity.ActivityRepository;
 import com.ecotrace.activity.domain.ActivityData;
 import com.ecotrace.calculation.EmissionRecordRepository;
@@ -61,12 +64,14 @@ public class PassportReadinessService {
     private final SigningService signing;
     private final EmissionRecordRepository records;
     private final AllocationService allocation;
+    private final ReconciliationService reconciliation;
 
     public PassportReadinessService(OrganizationService organizationService, ReportingPeriodRepository periods,
                                     DocumentRepository documents, ActivityRepository activities, ProductRepository products,
                                     ProductFootprintRepository footprints, ProductionOutputRepository outputs,
                                     PassportRepository passports, AiServiceClient ai, SigningService signing,
-                                    EmissionRecordRepository records, AllocationService allocation) {
+                                    EmissionRecordRepository records, AllocationService allocation,
+                                    ReconciliationService reconciliation) {
         this.organizationService = organizationService;
         this.periods = periods;
         this.documents = documents;
@@ -79,6 +84,7 @@ public class PassportReadinessService {
         this.signing = signing;
         this.records = records;
         this.allocation = allocation;
+        this.reconciliation = reconciliation;
     }
 
     /** Trước khi cấp: xét kỳ và sản phẩm của người dùng đang đăng nhập. */
@@ -152,6 +158,8 @@ public class PassportReadinessService {
                     .multiply(BigDecimal.valueOf(100)).divide(totals.embeddedKg(), 4, RoundingMode.HALF_UP).doubleValue();
         }
 
+        // B9: kết quả đối chiếu chéo; chỉ kiểm tra FAILED chặn cấp hộ chiếu (AI service quyết định)
+        ReconciliationReport crossCheck = reconciliation.run(orgId, period);
         boolean issued = passport != null;
         return new PassportReadinessRequest(
                 period.isLocked(), pending, rejected, acts.size(), withoutFactor, months, covered,
@@ -162,6 +170,8 @@ public class PassportReadinessService {
                 footprint != null ? footprint.getAllocationMethod() : null,
                 allocationError,
                 anomalies(period, acts),
+                crossCheck.failed(),
+                crossCheck.warnings(),
                 stage,
                 issued ? passportSignatureValid(passport) : null,
                 issued && passport.isRevoked(),
