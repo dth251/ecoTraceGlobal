@@ -14,7 +14,15 @@ app:
     access-key: ${S3_ACCESS_KEY}
     secret-key: ${S3_SECRET_KEY}
   passport:
-    signing-key-path: ${PASSPORT_SIGNING_KEY_PATH}
+    # K3: production nên dùng Vault (PASSPORT_SIGNER=vault, VAULT_ADDR, VAULT_TOKEN); khóa trong file chỉ để chuyển tiếp
+    signer: ${PASSPORT_SIGNER:local}
+    require-persistent-key: true   # signer=local mà thiếu PASSPORT_SIGNING_KEY_PATH thì dừng khởi động
+    signing-key-path: ${PASSPORT_SIGNING_KEY_PATH:}
+    vault:
+      address: ${VAULT_ADDR:}
+      token: ${VAULT_TOKEN:}
+      mount: ${VAULT_TRANSIT_MOUNT:transit}
+      key-name: ${VAULT_PASSPORT_KEY:ecotrace-passport}
     public-verify-base-url: ${PUBLIC_VERIFY_BASE_URL}
 
 springdoc:

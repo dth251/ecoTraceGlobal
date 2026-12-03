@@ -128,8 +128,9 @@ public class PassportService {
 
         Map<String, Object> normalized = SigningService.normalize(payload);
         String canonical = SigningService.canonicalJson(normalized);
+        var signed = signing.signWithKeyId(canonical);
         Passport passport = passports.save(new Passport(orgId, periodId, productId, normalized, signing.sha256Hex(canonical),
-                signing.sign(canonical), code, Passport.Verification.SELF_DECLARED));
+                signed.signatureBase64(), code, Passport.Verification.SELF_DECLARED).signedWith(signed.keyId()));
         audit.record(AuditService.ISSUE_PASSPORT, "passport", passport.getId(), null,
                 Map.of("publicCode", code, "decision", readiness.decision(), "score", readiness.score()));
         return view(passport);
@@ -156,7 +157,7 @@ public class PassportService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PASSPORT_NOT_FOUND", "Passport not found"));
         Map<String, Object> d = p.getPayload();
         String canonical = SigningService.canonicalJson(d);
-        boolean signatureValid = signing.verify(canonical, p.getSignature())
+        boolean signatureValid = signing.verify(canonical, p.getSignature(), p.getKeyId())
                 && signing.sha256Hex(canonical).equals(p.getPayloadHash().trim());
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("publicCode", p.getPublicCode());

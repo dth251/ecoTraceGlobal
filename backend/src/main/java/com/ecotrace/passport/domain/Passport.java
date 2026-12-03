@@ -43,6 +43,10 @@ public class Passport extends BaseEntity {
     @Column(nullable = false)
     private String signature;
 
+    /** Mã khóa đã ký (K3); null với hộ chiếu cấp trước khi có mã khóa. */
+    @Column(name = "key_id", length = 128)
+    private String keyId;
+
     @Column(name = "public_code", nullable = false, unique = true, length = 16)
     private String publicCode;
 
@@ -72,6 +76,16 @@ public class Passport extends BaseEntity {
         this.signature = signature;
         this.publicCode = publicCode;
         this.verification = verification;
+    }
+
+    /** Ghi mã khóa đã dùng để ký (gọi ngay khi cấp hộ chiếu). */
+    public Passport signedWith(String keyId) {
+        this.keyId = keyId;
+        return this;
+    }
+
+    public String getKeyId() {
+        return keyId;
     }
 
     public void revoke() {
