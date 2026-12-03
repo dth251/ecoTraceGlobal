@@ -86,6 +86,21 @@ class EntryMapperTest {
     }
 
     @Test
+    void recognisesMaterialGroupsOfPilotIndustries() {
+        assertThat(EntryMapper.materialOf("Phôi thép lò điện")).isEqualTo("STEEL_EAF");
+        assertThat(EntryMapper.materialOf("Thép phế liệu loại 1")).isEqualTo("STEEL_EAF");
+        assertThat(EntryMapper.materialOf("Nhôm thỏi A7")).isEqualTo("ALUMINIUM");
+        assertThat(EntryMapper.materialOf("Nhôm tái chế dạng thanh")).isEqualTo("ALUMINIUM_RECYCLED");
+        assertThat(EntryMapper.materialOf("Sợi polyester 150D")).isEqualTo("POLYESTER");
+        assertThat(EntryMapper.materialOf("Vải 100% cotton")).isEqualTo("COTTON");
+        assertThat(EntryMapper.materialOf("Gỗ keo xẻ sấy")).isEqualTo("WOOD_SAWN");
+        assertThat(EntryMapper.materialOf("Ván ép phủ phim")).isEqualTo("PLYWOOD");
+        assertThat(EntryMapper.materialOf("Ván MDF chống ẩm")).isEqualTo("MDF");
+        assertThat(EntryMapper.materialOf("MDF")).isEqualTo("MDF");
+        assertThat(EntryMapper.materialOf("Thép cuộn cán nóng")).isEqualTo("STEEL");
+    }
+
+    @Test
     void otherDocumentTypeCannotBeEntered() {
         assertThat(hasError(mapper.validate(DocType.OTHER, Map.of(), start, end), "UNSUPPORTED_DOC_TYPE")).isTrue();
     }

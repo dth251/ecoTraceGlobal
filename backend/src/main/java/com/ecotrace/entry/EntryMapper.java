@@ -177,15 +177,26 @@ public class EntryMapper {
         };
     }
 
-    private static final List<String> MATERIAL_CODES = List.of("STEEL", "PLASTIC", "PAPER", "COTTON", "GENERIC");
+    private static final List<String> MATERIAL_CODES = List.of("STEEL", "STEEL_EAF", "ALUMINIUM", "ALUMINIUM_RECYCLED",
+            "PLASTIC", "PAPER", "COTTON", "POLYESTER", "WOOD_SAWN", "PLYWOOD", "MDF", "GENERIC");
 
     /** Loại nguyên liệu: mã có sẵn (STEEL...) hoặc theo từ khóa; không nhận ra thì GENERIC (hệ số mặc định). */
     public static String materialOf(String text) {
         String raw = text == null ? "" : text.trim();
         if (MATERIAL_CODES.contains(raw.toUpperCase(Locale.ROOT))) return raw.toUpperCase(Locale.ROOT);
         String t = raw.toLowerCase(Locale.ROOT);
+        // Thứ tự quan trọng: nhóm cụ thể (tái chế, lò điện, ván) phải xét trước nhóm chung (nhôm, thép, gỗ, sợi)
+        if (t.matches("(?s).*((nhôm|nhom|alumin(i)?um).{0,20}(tái chế|tai che|phế|recycled|secondary)|mat_aluminium_recycled).*"))
+            return "ALUMINIUM_RECYCLED";
+        if (t.matches("(?s).*(nhôm|nhom|alumin(i)?um|mat_aluminium).*")) return "ALUMINIUM";
+        if (t.matches("(?s).*(lò điện|lo dien|\\beaf\\b|thép phế|thep phe|phế liệu thép|scrap|thép tái chế|thep tai che|mat_steel_eaf).*"))
+            return "STEEL_EAF";
         if (t.matches("(?s).*(thép|thep|steel|sắt|iron|mat_steel).*")) return "STEEL";
+        if (t.matches("(?s).*(\\bmdf\\b|ván sợi|van soi|mat_mdf).*")) return "MDF";
+        if (t.matches("(?s).*(ván ép|van ep|ván dán|van dan|plywood|mat_plywood).*")) return "PLYWOOD";
+        if (t.matches("(?s).*(gỗ|timber|lumber|\\bwood\\b|mat_wood_sawn).*")) return "WOOD_SAWN";
         if (t.matches("(?s).*(giấy|giay|carton|paper|bìa|mat_paper).*")) return "PAPER";
+        if (t.matches("(?s).*(polyester|\\bpoly\\b|mat_polyester).*")) return "POLYESTER";
         if (t.matches("(?s).*(bông|bong|cotton|sợi|mat_cotton).*")) return "COTTON";
         if (t.matches("(?s).*(nhựa|nhua|plastic|hạt nhựa|mat_plastic|\\b(pp|pe|pet|hdpe|ldpe)\\b).*")) return "PLASTIC";
         return "GENERIC";

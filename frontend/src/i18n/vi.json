@@ -209,6 +209,13 @@
       "PLASTIC": "Nhựa",
       "PAPER": "Giấy, carton",
       "COTTON": "Bông, sợi",
+      "STEEL_EAF": "Thép lò điện, thép phế",
+      "ALUMINIUM": "Nhôm nguyên sinh",
+      "ALUMINIUM_RECYCLED": "Nhôm tái chế",
+      "POLYESTER": "Sợi polyester",
+      "WOOD_SAWN": "Gỗ xẻ",
+      "PLYWOOD": "Ván ép",
+      "MDF": "Ván MDF",
       "GENERIC": "Nguyên liệu khác (hệ số mặc định)",
       "AIR": "Đường hàng không",
       "RAIL": "Đường sắt"

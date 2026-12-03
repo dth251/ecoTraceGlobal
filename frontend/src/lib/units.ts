@@ -3,7 +3,7 @@ export const ACTIVITY_CATEGORIES: Record<string, { units: string[]; subTypes: st
   ELECTRICITY: { units: ["kWh", "MWh"], subTypes: ["GRID"] },
   STATIONARY_FUEL: { units: ["litre", "kg", "m3"], subTypes: ["DIESEL", "PETROL", "LPG", "NATGAS", "COAL"] },
   MOBILE_FUEL: { units: ["litre"], subTypes: ["DIESEL", "PETROL"] },
-  PURCHASED_MATERIAL: { units: ["kg", "t"], subTypes: ["STEEL", "PLASTIC", "PAPER", "COTTON", "GENERIC"] },
+  PURCHASED_MATERIAL: { units: ["kg", "t"], subTypes: ["STEEL", "STEEL_EAF", "ALUMINIUM", "ALUMINIUM_RECYCLED", "PLASTIC", "PAPER", "COTTON", "POLYESTER", "WOOD_SAWN", "PLYWOOD", "MDF", "GENERIC"] },
   UPSTREAM_TRANSPORT: { units: ["tkm"], subTypes: ["ROAD", "SEA", "RAIL", "AIR"] },
   DOWNSTREAM_TRANSPORT: { units: ["tkm"], subTypes: ["SEA", "ROAD", "RAIL", "AIR"] },
 };

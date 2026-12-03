@@ -209,6 +209,13 @@
       "PLASTIC": "Plastic",
       "PAPER": "Paper, cardboard",
       "COTTON": "Cotton, fibre",
+      "STEEL_EAF": "Steel (electric arc furnace, scrap)",
+      "ALUMINIUM": "Primary aluminium",
+      "ALUMINIUM_RECYCLED": "Recycled aluminium",
+      "POLYESTER": "Polyester fibre",
+      "WOOD_SAWN": "Sawn timber",
+      "PLYWOOD": "Plywood",
+      "MDF": "MDF board",
       "GENERIC": "Other material (default factor)",
       "AIR": "Air",
       "RAIL": "Rail"

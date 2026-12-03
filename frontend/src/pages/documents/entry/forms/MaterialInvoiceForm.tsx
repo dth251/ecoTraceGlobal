@@ -43,9 +43,16 @@ export function MaterialInvoiceForm({ initialData, disabled, onChange }: Materia
         }}
         options={[
           { value: "STEEL", label: "Thép" },
+          { value: "STEEL_EAF", label: "Thép lò điện, thép phế" },
+          { value: "ALUMINIUM", label: "Nhôm nguyên sinh" },
+          { value: "ALUMINIUM_RECYCLED", label: "Nhôm tái chế" },
           { value: "PLASTIC", label: "Nhựa" },
           { value: "PAPER", label: "Giấy, carton" },
           { value: "COTTON", label: "Bông, sợi" },
+          { value: "POLYESTER", label: "Sợi polyester" },
+          { value: "WOOD_SAWN", label: "Gỗ xẻ" },
+          { value: "PLYWOOD", label: "Ván ép" },
+          { value: "MDF", label: "Ván MDF" },
           { value: "GENERIC", label: "Khác (hệ số mặc định)" },
         ]}
       />
