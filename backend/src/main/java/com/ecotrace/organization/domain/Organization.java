@@ -22,6 +22,11 @@ public class Organization extends AuditableEntity {
     @Column(nullable = false, length = 32)
     private String plan = "TRIAL";
 
+    /** Ngành thí điểm (B1); null khi doanh nghiệp chưa khai báo. */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "industry_code", length = 32)
+    private Industry industry;
+
     protected Organization() {
     }
 
@@ -52,6 +57,14 @@ public class Organization extends AuditableEntity {
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public Industry getIndustry() {
+        return industry;
+    }
+
+    public void setIndustry(Industry industry) {
+        this.industry = industry;
     }
 
     public String getPlan() {
