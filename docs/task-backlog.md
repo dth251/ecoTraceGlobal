@@ -2,9 +2,22 @@
 
 > Cập nhật: 02/12/2026. Bối cảnh và lý do chọn các module: [product-ideas.md](./product-ideas.md)
 > Kiến thức mỗi người cần tìm hiểu trước (03/12 – 06/12): [kien-thuc-can-tim-hieu.md](./kien-thuc-can-tim-hieu.md)
-> Trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong
+> Trạng thái: `[ ]` chưa làm · `[~]` đang làm, hoặc task chung đã xong một phần · `[x]` xong
 
 44 task, chia thành 8 nhóm, làm trong **3 tuần (07/12 – 26/12/2026)** với 5 người. Cột Ước lượng là số ngày công nếu làm theo cách thông thường; cột Phụ thuộc ghi mã task phải xong trước. Task có hai người thì mỗi người làm phần ghi trong ngoặc.
+
+## Tiến độ
+
+Cập nhật 04/12/2026: Thắng đã xong phần backend của 13 task, đã merge vào `main`, CI qua.
+
+| Trạng thái | Task |
+| --- | --- |
+| `[x]` Xong | B2, B3, B4, B6, B9, K3 |
+| `[~]` Thắng xong, còn phần người khác | P2 (Thạch: thay hệ số giả định bằng số có nguồn), B1 và B8 và D2 (Vanh: giao diện), B5 (Hoàng: AI ghép cặp chứng từ), B10 (Khải: test ai-service), D1 (Thạch: thay giá giả định bằng báo giá thật) |
+
+- Migration đã dùng đến **V13**; task mới cần migration (ví dụ G2) bắt đầu từ **V14**.
+- API mới cho giao diện: `GET/PUT /organizations/me/industry-profile` (B1), `GET /reconciliation?periodId=` và `GET /reconciliation/norms` (B8), `GET /optimizer/options` (D1), `GET/PUT /facilities/{id}/optimizer-constraints` (D2).
+- Ký hộ chiếu qua Vault (K3): xem [passport-signing-vault.md](./passport-signing-vault.md).
 
 ## Phân vai
 
@@ -75,7 +88,7 @@ Số trong ngoặc là ngày làm việc trong tuần (1–6).
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
 | P1 | Chọn ngành thí điểm (dệt may, đồ gỗ hoặc thép/nhôm) và khu vực | Thạch | Kinh doanh | 1 ngày | – | [ ] |
-| P2 | Mở rộng kho hệ số cho ngành đã chọn (nguyên liệu chính, hơi nước, các loại vận chuyển), ghi nguồn từng hệ số | Thạch (tìm nguồn), Thắng (nhập dữ liệu, migration) | `data/emission_factors_sample.csv`, migration `V8` | 5 ngày | P1 | [ ] |
+| P2 | Mở rộng kho hệ số cho ngành đã chọn (nguyên liệu chính, hơi nước, các loại vận chuyển), ghi nguồn từng hệ số | Thạch (tìm nguồn), Thắng (nhập dữ liệu, migration) | `data/emission_factors_sample.csv`, migration `V8` | 5 ngày | P1 | [~] |
 | P3 | Thu 30–50 chứng từ thật, che thông tin, gắn đáp án vào bộ eval | Thạch (xin và che thông tin), Hoàng (gắn đáp án) | `ai-service/eval/` | 10 ngày | P1 | [ ] |
 | P4 | Sửa lỗi đọc dấu phân cách hàng nghìn kiểu Việt Nam, đối chiếu với tổng tiền chia đơn giá | Hoàng | `ai-service/app/normalize.py`, `extraction.py` | 2–3 ngày | – | [ ] |
 
@@ -85,16 +98,16 @@ Phần kiểm tra viết bằng code xác định trong backend (module mới `r
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Thêm bước khai báo ngành và định mức (tỷ lệ hao hụt, kWh trên mỗi tấn) vào Onboarding | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V8`; frontend `pages/onboarding/steps/` | 4–5 ngày | P1 | [ ] |
-| B2 | Bảng quy tắc đối chiếu theo ngành (ngưỡng, định mức mặc định) | Thắng | Backend `reconciliation`, migration | 3 ngày | B1 | [ ] |
-| B3 | Kiểm tra cân bằng vật chất: nguyên liệu vào ≈ sản phẩm ra + hao hụt | Thắng | Backend `reconciliation` | 4 ngày | B2 | [ ] |
-| B4 | Kiểm tra năng lượng trên mỗi tấn sản phẩm nằm trong khoảng của ngành | Thắng | Backend `reconciliation` | 2 ngày | B2 | [ ] |
-| B5 | Kiểm tra vận đơn khớp hóa đơn nguyên liệu (khối lượng, thời gian, nhà cung cấp) | Thắng (kiểm tra), Hoàng (AI ghép cặp chứng từ) | Backend; `ai-service` | 5 ngày | B2 | [ ] |
-| B6 | Kiểm tra liên tục theo thời gian: thiếu tháng, trùng kỳ | Thắng | Backend `reconciliation` | 2 ngày | – | [ ] |
+| B1 | Thêm bước khai báo ngành và định mức (tỷ lệ hao hụt, kWh trên mỗi tấn) vào Onboarding | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V8`; frontend `pages/onboarding/steps/` | 4–5 ngày | P1 | [~] |
+| B2 | Bảng quy tắc đối chiếu theo ngành (ngưỡng, định mức mặc định) | Thắng | Backend `reconciliation`, migration | 3 ngày | B1 | [x] |
+| B3 | Kiểm tra cân bằng vật chất: nguyên liệu vào ≈ sản phẩm ra + hao hụt | Thắng | Backend `reconciliation` | 4 ngày | B2 | [x] |
+| B4 | Kiểm tra năng lượng trên mỗi tấn sản phẩm nằm trong khoảng của ngành | Thắng | Backend `reconciliation` | 2 ngày | B2 | [x] |
+| B5 | Kiểm tra vận đơn khớp hóa đơn nguyên liệu (khối lượng, thời gian, nhà cung cấp) | Thắng (kiểm tra), Hoàng (AI ghép cặp chứng từ) | Backend; `ai-service` | 5 ngày | B2 | [~] |
+| B6 | Kiểm tra liên tục theo thời gian: thiếu tháng, trùng kỳ | Thắng | Backend `reconciliation` | 2 ngày | – | [x] |
 | B7 | AI giải thích kết quả đối chiếu bằng lời, kèm chứng từ liên quan | Hoàng | `ai-service/app/services/` (file mới), `main.py` | 3 ngày | B3–B6 | [ ] |
-| B8 | API kết quả đối chiếu và thẻ "Kiểm tra hồ sơ" trên Dashboard | Thắng (API), Vanh (giao diện) | Backend controller; `pages/dashboard/` | 4 ngày | B3–B6 | [ ] |
-| B9 | Thêm điều kiện "Hồ sơ qua kiểm tra chéo" khi xét cấp hộ chiếu | Thắng | `PassportReadinessService`, `ai-service/app/services/passport.py` | 2 ngày | B8 | [ ] |
-| B10 | Bộ dữ liệu kiểm thử có lỗi cài sẵn và test cho từng kiểm tra | Thắng (backend), Khải (ai-service) | `backend/src/test`, `ai-service/tests` | 3 ngày | B3–B6 | [ ] |
+| B8 | API kết quả đối chiếu và thẻ "Kiểm tra hồ sơ" trên Dashboard | Thắng (API), Vanh (giao diện) | Backend controller; `pages/dashboard/` | 4 ngày | B3–B6 | [~] |
+| B9 | Thêm điều kiện "Hồ sơ qua kiểm tra chéo" khi xét cấp hộ chiếu | Thắng | `PassportReadinessService`, `ai-service/app/services/passport.py` | 2 ngày | B8 | [x] |
+| B10 | Bộ dữ liệu kiểm thử có lỗi cài sẵn và test cho từng kiểm tra | Thắng (backend), Khải (ai-service) | `backend/src/test`, `ai-service/tests` | 3 ngày | B3–B6 | [~] |
 
 ## Module A: độ tin cậy có bảo đảm
 
@@ -125,8 +138,8 @@ Bài toán: giảm nhiều CO2 nhất trong ngân sách cho trước, hoặc đ�
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | Dữ liệu từng giải pháp: chi phí đầu tư, tiền tiết kiệm mỗi năm, CO2 giảm, ràng buộc; thay tỷ lệ giả định bằng giá thật | Thạch (thu thập giá), Thắng (bảng dữ liệu, migration) | Backend `optimizer`, migration | 5 ngày | P2 | [ ] |
-| D2 | Khai báo ràng buộc của nhà máy: diện tích mái, ngân sách, mục tiêu giảm | Thắng (backend), Vanh (giao diện) | Backend `organization`; `pages/optimizer/` | 3 ngày | B1 | [ ] |
+| D1 | Dữ liệu từng giải pháp: chi phí đầu tư, tiền tiết kiệm mỗi năm, CO2 giảm, ràng buộc; thay tỷ lệ giả định bằng giá thật | Thạch (thu thập giá), Thắng (bảng dữ liệu, migration) | Backend `optimizer`, migration | 5 ngày | P2 | [~] |
+| D2 | Khai báo ràng buộc của nhà máy: diện tích mái, ngân sách, mục tiêu giảm | Thắng (backend), Vanh (giao diện) | Backend `organization`; `pages/optimizer/` | 3 ngày | B1 | [~] |
 | D3 | Bộ giải MILP chọn tổ hợp giải pháp, endpoint mới | Hoàng | File mới `app/services/planner.py`, `main.py` | 5 ngày | D1, D2 | [ ] |
 | D4 | Tính và vẽ đường cong chi phí cho mỗi tấn CO2 giảm (MACC) | Hoàng (tính), Vanh (vẽ biểu đồ) | `planner.py`; `pages/optimizer/` (Recharts) | 4 ngày | D3 | [ ] |
 | D5 | Màn hình nhập ngân sách hoặc mục tiêu, hiển thị kế hoạch và số năm hoàn vốn | Vanh | `pages/optimizer/OptimizerPage.tsx` | 4 ngày | D3 | [ ] |
@@ -149,7 +162,7 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 | --- | --- | --- | --- | --- | --- | --- |
 | K1 | Bật HTTPS cho Nginx production | Vanh | `infra/nginx.prod.conf` | 1 ngày | – | [ ] |
 | K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [ ] |
-| K3 | Chuyển khóa ký hộ chiếu từ file sang dịch vụ quản lý khóa (KMS), có quy trình đổi khóa | Thắng | `SigningService`, `application-prod.yml` | 5 ngày | – | [ ] |
+| K3 | Chuyển khóa ký hộ chiếu từ file sang dịch vụ quản lý khóa (KMS), có quy trình đổi khóa | Thắng | `SigningService`, `application-prod.yml` | 5 ngày | – | [x] |
 | K4 | Quên mật khẩu và xác thực email | Vanh | Backend `auth`; `pages/auth/` | 4 ngày | – | [ ] |
 | K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [ ] |
 | K6 | Phiên bản và thu hồi hộ chiếu, QR cũ báo "đã có bản mới" | Vanh | Backend `passport`; `pages/passports/`, `pages/verify/` | 4 ngày | – | [ ] |
