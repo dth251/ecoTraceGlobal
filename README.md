@@ -11,6 +11,7 @@ Nền tảng nhập liệu từ chứng từ và file Excel, tính phát thải 
 | [docs/task-backlog.md](docs/task-backlog.md) | **Kế hoạch chính**: phân vai, lịch 3 tuần của từng người, 44 task, mốc cuối mỗi tuần, rủi ro, bảng so sánh đối thủ | Cả nhóm |
 | [docs/kien-thuc-can-tim-hieu.md](docs/kien-thuc-can-tim-hieu.md) | Kiến thức, thư viện, code cần đọc trước khi làm task, chia theo từng người | Cả nhóm |
 | [docs/product-ideas.md](docs/product-ideas.md) | Vấn đề, giải pháp, thị trường, mô hình kinh doanh, hướng phát triển, rủi ro | Cả nhóm, nhất là Thạch |
+| [docs/nguon-tham-khao-doi-thu.md](docs/nguon-tham-khao-doi-thu.md) | Nguồn tham khảo về đối thủ trong nước và quốc tế (VertZéro, Zeroboard, GreenSwift...) và bối cảnh thị trường, dùng cho task so sánh đối thủ (T5) | Cả nhóm, nhất là Thạch |
 | [docs/emission-methodology.md](docs/emission-methodology.md) | Phương pháp tính phát thải và hệ số | Cả nhóm |
 | [EcoTrace_Global.md](EcoTrace_Global.md) | Tài liệu kỹ thuật đầy đủ: backend, frontend, cơ sở dữ liệu | Thắng, Vanh |
 | [ai-service/README.md](ai-service/README.md) | Cách chạy AI service, endpoint, hợp đồng dữ liệu với backend | Khải, Hoàng |
