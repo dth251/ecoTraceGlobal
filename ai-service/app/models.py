@@ -38,6 +38,7 @@ class ExtractionLog(Base):
     model_name = Column(String(64), nullable=True)
     confidence_score = Column(Float, nullable=True)
     extracted_data_json = Column(Text, nullable=True)
+    features_json = Column(Text, nullable=True)  # đặc trưng từng trường (A1), đầu vào train bộ phân loại
 
     created_at = Column(DateTime, default=get_current_time, nullable=False)
 

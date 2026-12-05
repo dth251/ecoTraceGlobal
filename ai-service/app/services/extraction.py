@@ -25,6 +25,7 @@ from app.schemas import (
     RawExtraction,
 )
 from app.services.classification import classify_by_rule
+from app.services.features import extraction_features
 
 log = logging.getLogger("ai.extract")
 
@@ -113,13 +114,13 @@ def _resolve_line_numbers(raw: RawExtraction) -> tuple[RawExtraction, bool]:
     return raw.model_copy(update=resolved), unresolved_quantity or inconsistent_row
 
 
-def consistency_flags(raw: RawExtraction, data: ExtractedInvoice) -> list[str]:
-    """Kiểm tra xác định, không dựa vào confidence do LLM tự báo."""
-    flags: list[str] = []
+def consistency_checks(raw: RawExtraction, data: ExtractedInvoice) -> list[tuple[str, str]]:
+    """Kiểm tra xác định, không dựa vào confidence do LLM tự báo. Trả các cặp (trường bị gắn cờ, tên kiểm tra)."""
+    flags: list[tuple[str, str]] = []
     act = data.activity_type
     # 1. Số học: số lượng x đơn giá phải khớp thành tiền dòng hàng (dùng số lượng gốc, trước khi đổi đơn vị)
     if _line_amount_matches(raw.quantity, raw.unit_price, raw.line_amount) is False:
-        flags.append("quantity")
+        flags.append(("quantity", "arithmetic"))
     # 1b. Đơn giá suy ra từ tiền cùng dòng phải nằm trong khoảng giá thị trường
     price_range = PRICE_RANGE_VND.get(data.factor_code or "") or (
         MATERIAL_PRICE_RANGE_VND if act == ActivityType.MATERIAL else None)
@@ -128,30 +129,66 @@ def consistency_flags(raw: RawExtraction, data: ExtractedInvoice) -> list[str]:
             and data.unit == FACTOR_UNIT.get(data.factor_code or "")):
         implied = money / data.quantity
         if not price_range[0] * PRICE_SLACK[0] <= implied <= price_range[1] * PRICE_SLACK[1]:
-            flags.append("quantity")
+            flags.append(("quantity", "price_range"))
     # 1c. Ký hiệu hóa đơn điện tử (vd. 1C25TAA) chứa 2 chữ số năm lập hóa đơn -> đối chiếu với ngày lập
     m = re.match(r"^\d?[CK](\d{2})[A-Z]", (data.invoice_series or "").upper().replace(" ", ""))
     if m and data.invoice_date and int(data.invoice_date[:4]) != 2000 + int(m.group(1)):
-        flags.append("invoice_date")
+        flags.append(("invoice_date", "series_year"))
     # 2. Khoảng giá trị hợp lý
     if act in PLAUSIBLE:
         field, lo, hi = PLAUSIBLE[act]
         v = getattr(data, field)
         if v is not None and not lo <= v <= hi:
-            flags.append(field)
+            flags.append((field, "plausible_range"))
     if data.distance_km is not None and not DISTANCE_RANGE[0] <= data.distance_km <= DISTANCE_RANGE[1]:
-        flags.append("distance_km")
+        flags.append(("distance_km", "plausible_range"))
     # 3. Đơn vị phải khớp đơn vị mã hệ số yêu cầu
     need = FACTOR_UNIT.get(data.factor_code or "")
     if need and data.unit and data.unit != need:
-        flags.append("unit")  # vd. vải tính theo mét: cần quy đổi ra kg
+        flags.append(("unit", "unit_mismatch"))  # vd. vải tính theo mét: cần quy đổi ra kg
         if act == ActivityType.FUEL:
-            flags.append("factor_code")  # nhiên liệu: đơn vị lệch thường do gắn nhầm loại (LPG kg vs xăng lít)
+            # nhiên liệu: đơn vị lệch thường do gắn nhầm loại (LPG kg vs xăng lít)
+            flags.append(("factor_code", "unit_mismatch"))
     return flags
 
 
-def build_result(raw: RawExtraction) -> ExtractedInvoice:
-    raw, review_quantity = _resolve_line_numbers(raw)
+def review_reasons(
+    raw: RawExtraction, data: ExtractedInvoice, ambiguous_numbers: bool = False,
+) -> dict[str, list[str]]:
+    """Lý do từng trường phải nhờ người xem lại: thiếu, LLM tự báo thấp, hoặc tên kiểm tra xác định đã gắn cờ.
+
+    raw là bản đã chọn cách đọc số (_resolve_line_numbers); ambiguous_numbers báo số trên dòng hàng chưa chốt được.
+    """
+    reasons: dict[str, list[str]] = {}
+
+    def add(field: str, reason: str) -> None:
+        reasons.setdefault(field, []).append(reason)
+
+    if ambiguous_numbers:
+        add("quantity", "ambiguous_number")
+
+    for field in REQUIRED[data.activity_type]:
+        if getattr(data, field) is None:
+            add(field, "missing_required")
+        elif data.confidence.get(field, 1.0) < settings.review_threshold:
+            add(field, "low_llm_confidence")
+    code = data.factor_code
+    if data.activity_type != ActivityType.OTHER and (code is None or code == ACTIVITY_DEFAULT_CODE["MATERIAL"]):
+        # không xác định được loại hoặc chỉ gắn được mã nguyên liệu chung
+        add("factor_code", "no_factor" if code is None else "generic_factor")
+    # Cước vận chuyển cần quãng đường để tính tấn·km; thiếu thì nhờ người dùng/backend bổ sung
+    if data.activity_type == ActivityType.FREIGHT and data.distance_km is None:
+        add("distance_km", "missing_distance")
+    if data.activity_type == ActivityType.OTHER:
+        add("activity_type", "out_of_scope")  # ngoài phạm vi kiểm kê: người dùng quyết định bỏ qua hay chọn loại
+    for field, check in consistency_checks(raw, data):
+        add(field, check)
+    return reasons
+
+
+def analyze(raw: RawExtraction) -> tuple[RawExtraction, ExtractedInvoice, dict[str, list[str]]]:
+    """Dựng kết quả từ đầu ra thô; trả thêm bản thô đã chốt số và lý do xem lại từng trường (cho đặc trưng A1)."""
+    raw, ambiguous_numbers = _resolve_line_numbers(raw)
     qty, unit = normalize_unit(raw.quantity, raw.unit)
     conf = {c.field: c.confidence for c in raw.confidences}
 
@@ -176,24 +213,14 @@ def build_result(raw: RawExtraction) -> ExtractedInvoice:
         material_type=raw.material_type, confidence=conf, **transport,
     )
 
-    review = ["quantity"] if review_quantity else []
-    for field in REQUIRED[data.activity_type]:
-        if getattr(data, field) is None:
-            review.append(field)
-        elif conf.get(field, 1.0) < settings.review_threshold:
-            review.append(field)
-    if data.activity_type != ActivityType.OTHER and (code is None or code == ACTIVITY_DEFAULT_CODE["MATERIAL"]):
-        review.append("factor_code")  # không xác định được loại hoặc chỉ gắn được mã nguyên liệu chung
-    # Cước vận chuyển cần quãng đường để tính tấn·km; thiếu thì nhờ người dùng/backend bổ sung
-    if data.activity_type == ActivityType.FREIGHT and data.distance_km is None:
-        review.append("distance_km")
-    if data.activity_type == ActivityType.OTHER:
-        review.append("activity_type")  # ngoài phạm vi kiểm kê: người dùng quyết định bỏ qua hay chọn loại
-    review += consistency_flags(raw, data)
-
-    data.review_fields = sorted(set(review))
+    reasons = review_reasons(raw, data, ambiguous_numbers)
+    data.review_fields = sorted(reasons)
     data.needs_review = bool(data.review_fields)
-    return data
+    return raw, data, reasons
+
+
+def build_result(raw: RawExtraction) -> ExtractedInvoice:
+    return analyze(raw)[1]
 
 
 DOC_TYPE_COMPAT = {
@@ -249,18 +276,21 @@ def extract_invoice(
 
     key = cache.file_key(file_bytes, doc_type_hint)
     cached = cache.get(key)
-    if cached:
+    # Cache lưu đầu ra thô của Gemini để dựng lại kết quả và đặc trưng; bản cache cũ (chỉ có kết quả) coi như chưa có
+    if cached and "raw" in cached:
         log.info("Cache hit %s", key[-12:])
-        return add_compat_fields(ExtractionResponse.model_validate(cached))
-
-    hint = f"\nGợi ý từ người dùng: loại tài liệu có thể là {doc_type_hint}." if doc_type_hint else ""
-    raw = generate_structured(
-        EXTRACT_PROMPT.format(hint=hint), RawExtraction,
-        file_bytes=file_bytes, mime_type=mime_type,
-    )
-    data = build_result(raw)
+        raw = RawExtraction.model_validate(cached["raw"])
+    else:
+        hint = f"\nGợi ý từ người dùng: loại tài liệu có thể là {doc_type_hint}." if doc_type_hint else ""
+        raw = generate_structured(
+            EXTRACT_PROMPT.format(hint=hint), RawExtraction,
+            file_bytes=file_bytes, mime_type=mime_type,
+        )
+        cache.put(key, {"raw": raw.model_dump(mode="json")})
+    resolved, data, reasons = analyze(raw)
     result = add_compat_fields(ExtractionResponse(
         status="NEEDS_REVIEW" if data.needs_review else "OK", mock=False, data=data
     ))
-    cache.put(key, result.model_dump(mode="json"))
+    result.features = extraction_features(
+        resolved, data, reasons, REQUIRED[data.activity_type], file_bytes, mime_type)
     return result

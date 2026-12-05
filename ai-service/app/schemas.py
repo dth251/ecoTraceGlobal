@@ -91,6 +91,47 @@ class LineItem(BaseModel):
     confidence: Optional[float] = None
 
 
+# ---------- Đặc trưng của từng trường (A1): đầu vào cho bộ phân loại "trường đúng hay sai" ----------
+class FieldFeatures(BaseModel):
+    field: str
+    value: Optional[str] = None  # giá trị sau chuẩn hóa, dạng chuỗi
+    present: bool
+    required: bool  # trường bắt buộc của loại hoạt động này
+    llm_confidence: Optional[float] = None  # độ tin cậy Gemini tự báo; None nếu Gemini không báo
+    rule_flags: list[str] = []  # tên các kiểm tra xác định đã gắn cờ trường này (arithmetic, price_range...)
+    in_review: bool = False  # trường nằm trong review_fields
+    value_kind: str = "none"  # number | date | text | enum | none
+    length: int = 0
+    digit_count: int = 0
+    trailing_zeros: int = 0  # số chữ số 0 cuối phần nguyên (đọc thừa/thiếu số 0)
+    has_fraction: bool = False
+    unit_converted: bool = False  # chuẩn hóa đã đổi đơn vị (vd. MWh -> kWh)
+
+
+class DocumentFeatures(BaseModel):
+    mime_type: str
+    file_size_kb: float
+    activity_type: str
+    pdf_pages: Optional[int] = None
+    pdf_has_text: Optional[bool] = None  # PDF có lớp chữ (hóa đơn điện tử) hay chỉ là ảnh quét
+    width: Optional[int] = None
+    height: Optional[int] = None
+    megapixels: Optional[float] = None
+    sharpness: Optional[float] = None  # phương sai Laplacian trên ảnh xám; thấp là mờ
+    contrast: Optional[float] = None  # độ lệch chuẩn độ sáng, 0..255
+    brightness: Optional[float] = None  # độ sáng trung bình, 0..255
+    confidences_reported: int = 0
+    min_llm_confidence: Optional[float] = None
+    review_field_count: int = 0
+    rule_flag_count: int = 0
+
+
+class ExtractionFeatures(BaseModel):
+    version: str
+    document: DocumentFeatures
+    fields: list[FieldFeatures]
+
+
 class ExtractionResponse(BaseModel):
     status: str = "OK"  # OK | NEEDS_REVIEW
     mock: bool = False
@@ -104,6 +145,8 @@ class ExtractionResponse(BaseModel):
     currency: Optional[str] = None
     lines: list[LineItem] = []
     overall_confidence: Optional[float] = None  # 0..1; không vượt 0.79 khi còn trường cần xem lại
+    # Đặc trưng nội bộ để train bộ phân loại: lưu vào CSDL và bộ eval, không trả qua API
+    features: Optional[ExtractionFeatures] = Field(None, exclude=True)
 
 
 # ---------- /ai/classify-activity ----------

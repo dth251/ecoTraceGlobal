@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "eval"))
 from app.cache import PROMPT_VERSION  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.services.extraction import extract_invoice  # noqa: E402
+from app.services.features import features_of  # noqa: E402
 from scoring import SCORED_FIELDS, aggregate, score_document  # noqa: E402
 
 MIME = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -47,17 +48,18 @@ def run(dataset: Path, limit: int | None, sleep: float):
     for i, lb in enumerate(labels, 1):
         path = dataset / lb["file"]
         start = time.perf_counter()
-        pred, error = None, None
+        pred, features, error = None, None, None
         try:
             res = extract_invoice(path.read_bytes(), MIME[path.suffix.lower()])
             pred = res.data.model_dump(mode="json")
+            features = features_of(res)
         except Exception as e:  # ghi nhận lỗi gọi API như một chứng từ thất bại
             error = str(e)[:300]
         ms = int((time.perf_counter() - start) * 1000)
         s = score_document(lb, pred)
         s["elapsed_ms"], s["error"] = ms, error
         scored.append(s)
-        raw.append({"file": lb["file"], "predicted": pred, "error": error})
+        raw.append({"file": lb["file"], "predicted": pred, "features": features, "error": error})
         mark = "OK " if s["critical_ok"] else "ERR"
         detail = "; ".join(f"{e['field']}: {e['expected']} -> {e['predicted']}" for e in s["errors"][:3])
         print(f"[{i:02d}/{len(labels)}] {mark} {lb['file']:42} {ms:6d}ms {error or detail}")

@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 from typing import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
@@ -42,9 +42,27 @@ def init_db() -> None:
     """Tạo tất cả các bảng CSDL nếu chưa tồn tại."""
     try:
         Base.metadata.create_all(bind=engine)
+        _add_missing_columns()
         log.info("AI Service PostgreSQL Database tables verified/created successfully.")
     except Exception as e:
         log.error("Failed to initialize database: %s", e)
+
+
+# Cột thêm sau khi bảng đã có dữ liệu: create_all không tự thêm cột vào bảng cũ
+ADDED_COLUMNS = {"ai_extraction_logs": {"features_json": "TEXT"}}
+
+
+def _add_missing_columns() -> None:
+    insp = inspect(engine)
+    for table, columns in ADDED_COLUMNS.items():
+        if not insp.has_table(table):
+            continue
+        existing = {c["name"] for c in insp.get_columns(table)}
+        for name, ddl in columns.items():
+            if name not in existing:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+                log.info("Added column %s.%s", table, name)
 
 
 def get_db() -> Generator[Session, None, None]:

@@ -115,7 +115,7 @@ Mục tiêu: trong các trường được tự duyệt, tỷ lệ sai không qu
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Ghi lại đặc trưng của từng trường khi đọc: độ tin cậy LLM báo, kết quả các kiểm tra xác định, chất lượng ảnh | Khải | `app/services/extraction.py`, `app/models.py` | 3 ngày | – | [ ] |
+| A1 | Ghi lại đặc trưng của từng trường khi đọc: độ tin cậy LLM báo, kết quả các kiểm tra xác định, chất lượng ảnh | Khải | `app/services/extraction.py`, `app/models.py` | 3 ngày | – | [~] |
 | A2 | Đọc 2–3 lần và đo độ nhất quán giữa các lần (chỉ với chứng từ bị gắn cờ để tiết kiệm chi phí) | Khải | `extraction.py`, `gemini_client.py` | 3 ngày | A1 | [ ] |
 | A3 | Tạo tập huấn luyện từ bộ eval và phản hồi của kiểm toán viên | Khải | `eval/`, bảng `ai_audit_feedbacks` | 3 ngày | P3, A1 | [ ] |
 | A4 | Huấn luyện bộ phân loại "trường đúng hay sai" và hiệu chỉnh xác suất | Khải | File mới `app/services/confidence.py` | 5 ngày | A3 | [ ] |
