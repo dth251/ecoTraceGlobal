@@ -19,6 +19,13 @@ Cập nhật 04/12/2026: Thắng đã xong phần backend của 13 task, đã me
 - API mới cho giao diện: `GET/PUT /organizations/me/industry-profile` (B1), `GET /reconciliation?periodId=` và `GET /reconciliation/norms` (B8), `GET /optimizer/options` (D1), `GET/PUT /facilities/{id}/optimizer-constraints` (D2).
 - Ký hộ chiếu qua Vault (K3): xem [passport-signing-vault.md](./passport-signing-vault.md).
 
+### Cập nhật 05/12/2026 — Việt Anh (nhánh codex/k2-k1-g1)
+
+- **K2 hoàn thành:** kiểm tra secret sớm, Compose production riêng project/volume; không đóng gói env/DB dev vào image AI.
+- **G1 hoàn thành:** builder Merkle và snapshot chứng từ ENTERED theo tenant/kỳ; chưa làm G2–G4.
+- **K1 đang làm:** cấu hình bootstrap/TLS và test local đã đạt; còn chờ VPS/domain để nghiệm thu HTTPS công khai và gia hạn.
+- Kiểm chứng: 81 unit + 20 integration test backend, 5 kiểm thử Compose/build context, 4 kiểm thử HTTPS local, không skip. Xem [báo cáo triển khai](superpowers/plans/2026-12-05-k1-k2-g1-verification.md) và [runbook production](production-deployment.md).
+
 ## Phân vai
 
 | Thành viên | Vai trò | Phụ trách chính | Khối lượng (ước lượng thông thường) |
@@ -151,7 +158,7 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| G1 | Băm từng chứng từ đã xác nhận trong kỳ và dựng cây Merkle | Vanh | Backend `passport` | 3 ngày | – | [ ] |
+| G1 | Băm từng chứng từ đã xác nhận trong kỳ và dựng cây Merkle | Vanh | Backend `passport` | 3 ngày | – | [x] |
 | G2 | Ký gốc Merkle vào nội dung hộ chiếu, lưu cây | Vanh | `SigningService`, `PassportService`, migration | 2 ngày | G1 | [ ] |
 | G3 | API trả bằng chứng cho một chứng từ (đường đi trong cây) | Vanh | `PublicVerifyController` | 2 ngày | G2 | [ ] |
 | G4 | Trang xác minh: tải một hóa đơn lên, băm ngay trên trình duyệt và báo có nằm trong hộ chiếu không | Vanh | `pages/verify/PublicVerifyPage.tsx` | 3 ngày | G3 | [ ] |
@@ -160,8 +167,8 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| K1 | Bật HTTPS cho Nginx production | Vanh | `infra/nginx.prod.conf` | 1 ngày | – | [ ] |
-| K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [ ] |
+| K1 | Bật HTTPS cho Nginx production | Vanh | `infra/nginx.prod.conf` | 1 ngày | – | [~] |
+| K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [x] |
 | K3 | Chuyển khóa ký hộ chiếu từ file sang dịch vụ quản lý khóa (KMS), có quy trình đổi khóa | Thắng | `SigningService`, `application-prod.yml` | 5 ngày | – | [x] |
 | K4 | Quên mật khẩu và xác thực email | Vanh | Backend `auth`; `pages/auth/` | 4 ngày | – | [ ] |
 | K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [ ] |

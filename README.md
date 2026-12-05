@@ -14,6 +14,7 @@ Nền tảng nhập liệu từ chứng từ và file Excel, tính phát thải 
 | [docs/tai-lieu-tham-khao.md](docs/tai-lieu-tham-khao.md) | **Toàn bộ tài liệu tham khảo của dự án**: quy định EU và Việt Nam, tiêu chuẩn kiểm kê, nguồn hệ số phát thải, đối thủ, tài liệu kỹ thuật cho từng vai trò | Cả nhóm |
 | [docs/nguon-tham-khao-doi-thu.md](docs/nguon-tham-khao-doi-thu.md) | Nguồn tham khảo về đối thủ trong nước và quốc tế (VertZéro, Zeroboard, GreenSwift...) và bối cảnh thị trường, dùng cho task so sánh đối thủ (T5) | Cả nhóm, nhất là Thạch |
 | [docs/emission-methodology.md](docs/emission-methodology.md) | Phương pháp tính phát thải và hệ số | Cả nhóm |
+| [docs/production-deployment.md](docs/production-deployment.md) | Cấu hình production riêng, secret, bootstrap HTTPS và cấp/gia hạn chứng chỉ khi có VPS/domain | Vanh, Thắng |
 | [EcoTrace_Global.md](EcoTrace_Global.md) | Tài liệu kỹ thuật đầy đủ: backend, frontend, cơ sở dữ liệu | Thắng, Vanh |
 | [ai-service/README.md](ai-service/README.md) | Cách chạy AI service, endpoint, hợp đồng dữ liệu với backend | Khải, Hoàng |
 | [ai-service/eval/README.md](ai-service/eval/README.md) | Bộ đánh giá độ chính xác AI | Khải, Hoàng |
