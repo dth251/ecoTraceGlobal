@@ -30,7 +30,8 @@ public final class ProductionSecretsEnvironmentPostProcessor implements Environm
             // Placeholder errors may embed configuration values: do not retain the cause.
             throw new IllegalStateException(name + " must be configured in production");
         }
-        if (value == null || value.isBlank() || samples.contains(value))
+        if (value == null || value.codePoints().allMatch(c -> Character.isWhitespace(c) || Character.isSpaceChar(c))
+                || samples.contains(value))
             throw new IllegalStateException(name + " must be nonblank and must not use a sample value in production");
         return value;
     }

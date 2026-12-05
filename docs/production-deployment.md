@@ -1,10 +1,10 @@
 # Production deployment — K2 / K1
 
-Compose production độc lập với development. Chạy các lệnh từ root repo; không ghép hai file Compose.
+Compose production độc lập với development, cố định tên project `ecotrace-production` để tách network/volume. Chạy các lệnh từ root repo; không ghép hai file Compose, không override tên project bằng `-p` hoặc COMPOSE_PROJECT_NAME trùng development. Cổng 80/443 cần để trống trước khi chạy.
 
 ## Biến môi trường và khóa ký
 
-Sao chép `.env.production.example` thành `.env.production` (không commit), thay mọi `REPLACE_*` và domain. JWT phải ngẫu nhiên ít nhất 32 byte; mật khẩu storage/DB phải do người vận hành cung cấp. Placeholder trong file mẫu không phải secret hợp lệ để triển khai.
+Sao chép `.env.production.example` thành `.env.production` (không commit), điền mọi secret đang để trống, thay mọi `REPLACE_*` và domain. JWT phải ngẫu nhiên ít nhất 32 byte; mật khẩu storage/DB phải do người vận hành cung cấp. File mẫu chưa đủ cấu hình để chạy production.
 
 ```sh
 docker compose --env-file .env.production -f docker-compose.prod.yml config --quiet
@@ -17,7 +17,9 @@ Signing có hai cách, giữ theo [hướng dẫn K3](passport-signing-vault.md)
 - `PASSPORT_SIGNER=local`: đặt khóa bền đã được provision trong `secrets/passport-signing-key.txt`, mount read-only ở `/run/secrets`. File phải đọc được bởi user `ecotrace` của image, không world-readable; không khởi động bằng khóa tạm. Giữ khóa cũ để xác minh hộ chiếu cũ.
 - `PASSPORT_SIGNER=vault`: cung cấp `VAULT_ADDR`, `VAULT_TOKEN` và tên/mount Transit như K3. Backend phải truy cập Vault bền; không dùng Vault dev/root token. Mount `secrets/` không được dùng cho signer này.
 
-Thư mục `secrets/`, env thật và chứng chỉ không đưa vào Git. PostgreSQL/MinIO/AI/backend/frontend không publish cổng host. Kiểm tra cấu hình bằng dữ liệu giả: `python scripts/test_production_config.py`.
+Thư mục `secrets/`, env thật và chứng chỉ không đưa vào Git. AI image loại env, DB/cache/output của development khỏi build context bằng `.dockerignore`. PostgreSQL/MinIO/AI/backend/frontend không publish cổng host. Kiểm tra cấu hình và quy tắc build context bằng dữ liệu giả: `python scripts/test_production_config.py`.
+
+Compose production này chỉ hỗ trợ `STORAGE_TYPE=s3`, không có tùy chọn local: cấu hình public URL/quyền thư mục cho local chưa thuộc phạm vi triển khai. Khi chạy JAR trực tiếp với local storage, guard vẫn bắt buộc cả JWT và S3 secret; người vận hành phải tự cấp thư mục ghi được và STORAGE_PUBLIC_BASE_URL HTTPS đúng domain.
 
 ## Giới hạn trước khi đưa vào sử dụng
 

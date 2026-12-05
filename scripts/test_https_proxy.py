@@ -38,18 +38,25 @@ class HttpsProxyTest(unittest.TestCase):
             run(openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
                 "-subj", "/CN=ecotrace.test", "-addext", "subjectAltName=DNS:ecotrace.test",
                 "-keyout", str(certs / "privkey.pem"), "-out", str(certs / "fullchain.pem"))
-            (cls.directory / "upstream.conf").write_text('''server {
-                listen 80;
+            (cls.directory / "backend.conf").write_text('''server {
                 listen 8080;
                 location /api/ { return 200 "api:$request_uri:$http_x_forwarded_proto"; }
-                location / { return 200 "spa-ok"; }
+                location / { return 404; }
             }''', encoding="utf-8")
+            (cls.directory / "frontend.conf").write_text('''server {
+                listen 80;
+                root /usr/share/nginx/html;
+                location /api/ { return 404; }
+                location / { try_files $uri $uri/ /index.html; }
+            }''', encoding="utf-8")
+            (cls.directory / "index.html").write_text("spa-ok", encoding="utf-8")
             root = cls.directory.as_posix()
             # JSON is also YAML; absolute paths are safe on Docker Desktop.
             import json
-            upstream = {"image": IMAGE, "volumes": [f"{root}/upstream.conf:/etc/nginx/conf.d/default.conf:ro"]}
             cls.compose_file.write_text(json.dumps({"services": {
-                "backend": upstream, "frontend": upstream,
+                "backend": {"image": IMAGE, "volumes": [f"{root}/backend.conf:/etc/nginx/conf.d/default.conf:ro"]},
+                "frontend": {"image": IMAGE, "volumes": [f"{root}/frontend.conf:/etc/nginx/conf.d/default.conf:ro",
+                                                          f"{root}/index.html:/usr/share/nginx/html/index.html:ro"]},
                 "proxy": {"image": IMAGE, "depends_on": ["backend", "frontend"],
                           "environment": {"APP_DOMAIN": "ecotrace.test", "NGINX_ENVSUBST_FILTER": "^APP_DOMAIN$"},
                           "ports": ["127.0.0.1::80", "127.0.0.1::443"],

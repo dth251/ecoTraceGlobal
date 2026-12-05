@@ -70,6 +70,16 @@ class ProductionSecretsEnvironmentPostProcessorTest {
                 .doesNotThrowAnyException();
     }
 
+    @Test void rejectsUnicodeWhitespaceOnlySecretsWithoutModifyingRealSecrets() {
+        for (String blank : new String[] {"\u00a0".repeat(32), "\u2007".repeat(32), "\u202f".repeat(32),
+                " \t\u00a0\u2007\u202f".repeat(10)}) {
+            assertThatThrownBy(() -> check(environment().withProperty("app.jwt.secret", blank)))
+                    .hasMessageContaining("JWT_SECRET");
+            assertThatThrownBy(() -> check(environment().withProperty("app.storage.secret-key", blank)))
+                    .hasMessageContaining("S3_SECRET_KEY");
+        }
+    }
+
     @Test void registeredProcessorRejectsBeforeDatabaseStarts() {
         var application = new SpringApplication(EcoTraceApplication.class);
         application.setLogStartupInfo(false);
