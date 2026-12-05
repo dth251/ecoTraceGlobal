@@ -7,6 +7,7 @@ nên chỉ dùng thông tin có sẵn lúc đọc, không dùng đáp án.
 import io
 import logging
 import re
+import zlib
 from typing import Any, Optional
 
 import numpy as np
@@ -74,10 +75,10 @@ def field_features(
     return f
 
 
-def image_quality(file_bytes: bytes) -> dict[str, Any]:
+def image_quality(file: "bytes | Image.Image") -> dict[str, Any]:
     """Kích thước, độ nét (phương sai Laplacian), độ tương phản và độ sáng của ảnh xám."""
     try:
-        img = Image.open(io.BytesIO(file_bytes))
+        img = file if isinstance(file, Image.Image) else Image.open(io.BytesIO(file))
         width, height = img.size
         gray = img.convert("L")
         gray.thumbnail((QUALITY_MAX_SIDE, QUALITY_MAX_SIDE))
@@ -95,10 +96,52 @@ def image_quality(file_bytes: bytes) -> dict[str, Any]:
     }
 
 
+def _int_key(header: bytes, key: bytes) -> Optional[int]:
+    m = re.search(rb"/" + key + rb"\s+(\d+)(?!\s+\d+\s+R)", header)
+    return int(m.group(1)) if m else None
+
+
+def pdf_images(file_bytes: bytes) -> list[Image.Image]:
+    """Ảnh nhúng trong PDF (JPEG hoặc ảnh nén Flate 8 bit), đọc thẳng từ cấu trúc file.
+
+    PDF quét hay PDF xuất từ máy chụp chỉ là ảnh đặt trong trang; đo chất lượng trên chính ảnh đó.
+    """
+    images = []
+    for m in re.finditer(rb"\bobj\b(.{0,2000}?)\bstream\r?\n", file_bytes, re.S):
+        header = m.group(1)
+        if not re.search(rb"/Subtype\s*/Image", header):
+            continue
+        start = m.end()
+        length = _int_key(header, b"Length")
+        end = start + length if length else file_bytes.find(b"endstream", start)
+        data = file_bytes[start:end]
+        try:
+            if b"/DCTDecode" in header:
+                img = Image.open(io.BytesIO(data))
+                img.load()
+            elif b"/FlateDecode" in header and _int_key(header, b"BitsPerComponent") == 8:
+                width, height = _int_key(header, b"Width"), _int_key(header, b"Height")
+                mode = "L" if b"/DeviceGray" in header else "RGB" if b"/DeviceRGB" in header else None
+                if not (width and height and mode) or b"/Predictor" in header:
+                    continue
+                img = Image.frombytes(mode, (width, height), zlib.decompress(data))
+            else:
+                continue
+        except (UnidentifiedImageError, OSError, ValueError, zlib.error) as e:
+            log.debug("Bỏ qua ảnh PDF không đọc được: %s", e)
+            continue
+        images.append(img)
+    return images
+
+
 def pdf_info(file_bytes: bytes) -> dict[str, Any]:
-    """Số trang và có lớp chữ hay không, đọc thẳng từ cấu trúc PDF (không cần thư viện dựng trang)."""
+    """Số trang, có lớp chữ hay không, và chất lượng ảnh lớn nhất nhúng trong PDF (nếu có)."""
     pages = len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", file_bytes))
-    return {"pdf_pages": pages or None, "pdf_has_text": b"/Font" in file_bytes}
+    info: dict[str, Any] = {"pdf_pages": pages or None, "pdf_has_text": b"/Font" in file_bytes}
+    images = pdf_images(file_bytes)
+    if images:
+        info.update(image_quality(max(images, key=lambda im: im.size[0] * im.size[1])))
+    return info
 
 
 def extraction_features(

@@ -165,3 +165,16 @@ def test_init_db_adds_features_column_to_old_table(temp_db):
     database.init_db()
     columns = {c["name"] for c in inspect(temp_db).get_columns(ExtractionLog.__tablename__)}
     assert "features_json" in columns
+
+
+def invoice_pdf(blur: float = 0) -> bytes:
+    """PDF quét: chỉ có một ảnh JPEG đặt trong trang, không có lớp chữ."""
+    buf = io.BytesIO()
+    Image.open(io.BytesIO(invoice_png(blur))).convert("RGB").save(buf, format="PDF")
+    return buf.getvalue()
+
+
+def test_scanned_pdf_measures_embedded_image():
+    sharp, blurred = pdf_info(invoice_pdf()), pdf_info(invoice_pdf(blur=3))
+    assert sharp["pdf_has_text"] is False and sharp["width"] == 800 and sharp["height"] == 600
+    assert blurred["sharpness"] < sharp["sharpness"] / 5
