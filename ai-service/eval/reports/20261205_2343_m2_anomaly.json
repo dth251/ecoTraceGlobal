@@ -1,0 +1,137 @@
+{
+  "chỉnh (seed 1)": {
+    "factories": 60,
+    "errors": 50,
+    "caught": 46,
+    "recall": 0.92,
+    "precision": 0.9827586206896551,
+    "reported": 58,
+    "false_alarms": 1,
+    "false_by_type": {
+      "RATIO_SHIFT": 1
+    },
+    "clean_factories": 20,
+    "alarms_per_clean_factory_year": 0.05,
+    "by_type": {
+      "EXTRA_ZERO": {
+        "caught": 4,
+        "total": 4,
+        "methods": {
+          "SPIKE": 4
+        }
+      },
+      "MISSING_ZERO": {
+        "caught": 5,
+        "total": 9,
+        "methods": {
+          "DROP": 3,
+          "RATIO_SHIFT": 2,
+          "INTENSITY": 1
+        }
+      },
+      "UNIT_1000": {
+        "caught": 5,
+        "total": 5,
+        "methods": {
+          "DROP": 4,
+          "RATIO_SHIFT": 1,
+          "INTENSITY": 3
+        }
+      },
+      "NEAR_DUPLICATE": {
+        "caught": 12,
+        "total": 12,
+        "methods": {
+          "NEAR_DUPLICATE": 12,
+          "SPIKE": 6,
+          "RATIO_SHIFT": 2
+        }
+      },
+      "PRODUCTION_HALF": {
+        "caught": 12,
+        "total": 12,
+        "methods": {
+          "INTENSITY": 12,
+          "RATIO_SHIFT": 3
+        }
+      },
+      "MIXED_SHIFT": {
+        "caught": 8,
+        "total": 8,
+        "methods": {
+          "RATIO_SHIFT": 5,
+          "INTENSITY": 1,
+          "DROP": 2,
+          "SPIKE": 1
+        }
+      }
+    }
+  },
+  "kiểm chứng (seed 2)": {
+    "factories": 60,
+    "errors": 51,
+    "caught": 48,
+    "recall": 0.9411764705882353,
+    "precision": 0.9117647058823529,
+    "reported": 68,
+    "false_alarms": 6,
+    "false_by_type": {
+      "RATIO_SHIFT": 1,
+      "SPIKE": 5
+    },
+    "clean_factories": 20,
+    "alarms_per_clean_factory_year": 0.15,
+    "by_type": {
+      "EXTRA_ZERO": {
+        "caught": 8,
+        "total": 8,
+        "methods": {
+          "SPIKE": 8,
+          "INTENSITY": 2
+        }
+      },
+      "MISSING_ZERO": {
+        "caught": 7,
+        "total": 10,
+        "methods": {
+          "DROP": 4,
+          "RATIO_SHIFT": 3,
+          "INTENSITY": 2
+        }
+      },
+      "UNIT_1000": {
+        "caught": 8,
+        "total": 8,
+        "methods": {
+          "DROP": 7,
+          "INTENSITY": 3,
+          "RATIO_SHIFT": 1
+        }
+      },
+      "NEAR_DUPLICATE": {
+        "caught": 9,
+        "total": 9,
+        "methods": {
+          "SPIKE": 3,
+          "NEAR_DUPLICATE": 9,
+          "RATIO_SHIFT": 4
+        }
+      },
+      "PRODUCTION_HALF": {
+        "caught": 10,
+        "total": 10,
+        "methods": {
+          "INTENSITY": 10
+        }
+      },
+      "MIXED_SHIFT": {
+        "caught": 6,
+        "total": 6,
+        "methods": {
+          "RATIO_SHIFT": 4,
+          "SPIKE": 2
+        }
+      }
+    }
+  }
+}

@@ -20,6 +20,8 @@ from app.db_service import (
 from app.gemini_client import GeminiError
 from app.pipeline import DocumentResult, InputDocument, PipelineResult, finalize, run_pipeline
 from app.schemas import (
+    AnomalyRequest,
+    AnomalyResponse,
     AuditFeedbackRequest,
     AuditFeedbackResponse,
     ClassifyRequest,
@@ -35,7 +37,7 @@ from app.schemas import (
     PassportReadiness,
     ReadinessSnapshot,
 )
-from app.services import classification, optimization, passport
+from app.services import anomaly, classification, optimization, passport
 from app.services.extraction import ExtractionInputError, extract_invoice
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -111,6 +113,12 @@ def classify(req: ClassifyRequest):
 @app.post("/ai/optimize", response_model=OptimizeResponse)
 def optimize(req: OptimizeRequest):
     return optimization.optimize(req)
+
+
+@app.post("/ai/anomalies", response_model=AnomalyResponse)
+def anomalies(req: AnomalyRequest):
+    """M2: bất thường theo tháng của một kỳ so với lịch sử của chính doanh nghiệp (chỉ cảnh báo)."""
+    return anomaly.detect(req)
 
 
 @app.post("/ai/passport-readiness", response_model=PassportReadiness)

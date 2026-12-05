@@ -130,7 +130,7 @@ Hai model không cần train nặng, làm được ngay với dữ liệu công 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Gợi ý hệ số phát thải: embedding tên hàng và mô tả hệ số, tìm 5 hệ số gần nhất rồi xếp hạng lại; bộ đánh giá 100–200 cặp "tên hàng → hệ số", đo top-1 và top-3 | Hoàng | `app/services/classification.py`, `app/factors.py`, `eval/` | 8 ngày | P2 | [ ] |
-| M2 | Phát hiện bất thường theo tháng: kWh trên mỗi tấn, nhảy đột biến, nhập trùng (Isolation Forest + ngưỡng thống kê); dữ liệu giả lập có lỗi cài sẵn; hiển thị trên thẻ "Kiểm tra hồ sơ" (B8) | Khải | File mới `app/services/anomaly.py`, `main.py` | 8 ngày | B6 | [ ] |
+| M2 | Phát hiện bất thường theo tháng: kWh trên mỗi tấn, nhảy đột biến, nhập trùng (Isolation Forest + ngưỡng thống kê); dữ liệu giả lập có lỗi cài sẵn; hiển thị trên thẻ "Kiểm tra hồ sơ" (B8) | Khải | File mới `app/services/anomaly.py`, `main.py` | 8 ngày | B6 | [~] |
 
 ## Module D: lập kế hoạch giảm phát thải tối ưu
 
