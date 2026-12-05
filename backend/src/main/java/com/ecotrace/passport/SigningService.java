@@ -83,6 +83,13 @@ public class SigningService {
         return keys.currentKeyId();
     }
 
+    public boolean verifyPayload(java.util.Map<String, Object> payload, String hash, String signature, String keyId) {
+        try {
+            String canonical = canonicalJson(payload);
+            return hash != null && sha256Hex(canonical).equals(hash.trim()) && verify(canonical, signature, keyId);
+        } catch (RuntimeException exception) { return false; }
+    }
+
     /** Xác minh bằng khóa hiện tại (hộ chiếu cấp trước K3 chưa lưu mã khóa). */
     public boolean verify(String canonicalJson, String signatureBase64) {
         return verify(canonicalJson, signatureBase64, null);

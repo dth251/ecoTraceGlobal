@@ -166,13 +166,12 @@ public class PassportService {
         Passport p = passports.findByPublicCode(code)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PASSPORT_NOT_FOUND", "Passport not found"));
         Map<String, Object> d = p.getPayload();
-        String canonical = SigningService.canonicalJson(d);
-        boolean signatureValid = signing.verify(canonical, p.getSignature(), p.getKeyId())
-                && signing.sha256Hex(canonical).equals(p.getPayloadHash().trim());
+        boolean signatureValid = signing.verifyPayload(d, p.getPayloadHash(), p.getSignature(), p.getKeyId());
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("publicCode", p.getPublicCode());
         out.put("status", p.isRevoked() ? "REVOKED" : "VALID");
         out.put("signatureValid", signatureValid);
+        out.put("merkle", d.get("merkle"));
         out.put("companyName", d.get("companyName"));
         out.put("productName", d.get("productName"));
         out.put("cnCode", d.get("cnCode"));
