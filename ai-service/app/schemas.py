@@ -39,6 +39,9 @@ class RawExtraction(BaseModel):
     unit: Optional[str] = None
     unit_price: Optional[float] = Field(None, description="Đơn giá của dòng hàng chính")
     line_amount: Optional[float] = Field(None, description="Thành tiền của dòng hàng chính")
+    quantity_text: Optional[str] = Field(None, description="Số lượng in nguyên văn, giữ dấu phân cách")
+    unit_price_text: Optional[str] = Field(None, description="Đơn giá in nguyên văn của cùng dòng")
+    line_amount_text: Optional[str] = Field(None, description="Thành tiền in nguyên văn của cùng dòng")
     amount: Optional[float] = None
     currency: Optional[str] = None
     # Vận chuyển

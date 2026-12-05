@@ -12,8 +12,7 @@ Quy tắc:
 - Định dạng số theo NGÔN NGỮ của chứng từ, trả về số thuần:
   tiếng Việt: dấu chấm phân cách nghìn, dấu phẩy thập phân (1.234,5 = 1234.5; 61,29 lít = 61.29);
   tiếng Anh: dấu phẩy phân cách nghìn, dấu chấm thập phân (2,854 = 2854; 18,000.00 KGS = 18000).
-  Hóa đơn điện tử Việt Nam (có "Hóa đơn giá trị gia tăng", tiền VND/VNĐ) LUÔN dùng quy ước tiếng Việt, kể cả khi có
-  nhãn song ngữ Việt-Anh: "45.170" kWh = 45170, "1.968" đồng/kWh = 1968. Chỉ chứng từ hoàn toàn tiếng Anh mới dùng quy ước Anh.
+  Với hóa đơn song ngữ, xác định quy ước theo các số in thực tế trên chứng từ.
 - invoice_date dạng YYYY-MM-DD: ngày lập/phát hành chứng từ (không phải ngày đầu/cuối kỳ).
 - invoice_series: "Ký hiệu" của hóa đơn điện tử (ví dụ 1C25TAA), nếu có.
 - invoice_no: "Số" của hóa đơn (ví dụ 0004521) hoặc số vận đơn B/L, AWB; không phải mã số thuế, mã tra cứu hay mã CQT.
@@ -21,7 +20,13 @@ Quy tắc:
   Bỏ qua các dòng thuế, phí, cước phụ đi kèm. Giữ đơn vị như trên tài liệu.
   Điện: quantity là TỔNG điện năng tiêu thụ, KHÔNG phải chỉ số công tơ cũ/mới.
   Nếu hóa đơn chia nhiều dòng cùng đơn vị (ví dụ điện theo giờ bình thường/cao điểm/thấp điểm) và không in dòng tổng,
-  quantity là TỔNG các dòng. unit_price/line_amount chỉ điền khi hóa đơn in đúng số đó, không tự tính.
+  quantity là TỔNG các dòng. Để trống đơn giá và thành tiền nếu không có cặp số in tương ứng với lượng đã chọn.
+- quantity_text, unit_price_text, line_amount_text: chép nguyên văn các ô số tương ứng, bao gồm dấu chấm, dấu phẩy
+  và khoảng trắng tách nhóm nếu có. Ví dụ "1.250,5", "20.000", "25.010.000". Chỉ chép phần số, bỏ đơn vị và tiền tệ.
+  Khi chưa chắc cách đọc, vẫn chép nguyên văn vào trường _text và để trường số tương ứng là null.
+  Nếu ô số không tồn tại (ví dụ tổng số lượng tính bằng cách cộng nhiều dòng), để trường _text đó là null.
+  Chỉ trích xuất đơn giá và thành tiền được in trên cùng dòng với số lượng, có đơn giá tính trên đơn vị đã chọn.
+  Không suy ra đơn giá hay thành tiền. Không dùng tiền thuế, phí hoặc tổng thanh toán cả hóa đơn thay cho thành tiền dòng.
 - amount: TỔNG TIỀN THANH TOÁN của cả chứng từ (đã gồm VAT), không phải thành tiền một dòng. currency: VND/USD/...
 - FREIGHT: origin, destination, transport_mode (SEA/ROAD/AIR/RAIL), distance_km nếu có ghi.
   weight_kg = trọng lượng thực tế cả bì (Gross weight), đổi sang kg. KHÔNG dùng Net weight hay Chargeable weight.
