@@ -25,6 +25,7 @@ from app.schemas import (
     RawExtraction,
 )
 from app.services.classification import classify_by_rule
+from app.services.confidence import score_features
 from app.services.consistency import field_agreement, unstable_fields
 from app.services.features import extraction_features
 
@@ -304,6 +305,7 @@ def extract_invoice(
     ))
     result.features = extraction_features(
         resolved, data, reasons, REQUIRED[data.activity_type], file_bytes, mime_type, agreement, len(rereads))
+    score_features(result.features)
     return result
 
 

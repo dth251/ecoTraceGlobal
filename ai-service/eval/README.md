@@ -89,3 +89,24 @@ Chạy `python eval/reliability.py` để sinh `eval/reports/reliability.md`. K�
 Nếu không thấy lỗi nào trong n mẫu độc lập, cận trên của tỷ lệ lỗi lọt xấp xỉ 3/n:
 30 chứng từ cho ≤10%, 60 cho ≤5%, 150 cho ≤2%. Nên lấy từ ít nhất 15–20 nhà cung cấp khác nhau
 (nhiều bố cục quan trọng hơn nhiều bản của cùng một nhà cung cấp), có cả ảnh chụp điện thoại.
+
+## Độ tin cậy từng trường và tự duyệt (A1–A5)
+```
+.venv\Scripts\python eval\run_eval.py --dataset eval/dataset --reread all --tag a2_bo36   # A1+A2: đặc trưng + đọc lại
+.venv\Scripts\python eval\build_training_set.py     # A3: eval/training/fields.jsonl (+ phản hồi kiểm toán viên)
+.venv\Scripts\python eval\train_confidence.py       # A4+A5: app/confidence_model.json + eval/reports/*_confidence.md
+```
+- **A1** (`app/services/features.py`): mỗi trường ghi độ tin cậy Gemini tự báo, tên các kiểm tra xác định gắn cờ,
+  định dạng giá trị; mỗi chứng từ ghi chất lượng ảnh (cả ảnh nhúng trong PDF quét). Lưu ở `ai_extraction_logs.features_json`.
+- **A2** (`app/services/consistency.py`): chứng từ bị gắn cờ được đọc lại 2 lần ở nhiệt độ 0,7 (`REREAD_MODE`);
+  trường ra giá trị khác nhau bị đưa vào `review_fields` với lý do `unstable_reads`.
+- **A3**: một dòng cho mỗi trường có đáp án, nhãn sai/đúng; nhóm theo bố cục để chia fold.
+- **A4** (`app/services/confidence.py`): hồi quy logistic + hiệu chỉnh Platt, chia fold theo bố cục.
+- **A5**: trường xanh = không bị luật gắn cờ và p(sai) ≤ ngưỡng; ngưỡng chọn bằng Learn-then-Test (Bonferroni trên
+  10 mức tự duyệt) để cận trên 95% của tỷ lệ sai trong trường xanh ≤ 1%. Kết quả ghi vào đặc trưng (`p_error`,
+  `auto_approved`), **chưa** trả qua API: hợp đồng dữ liệu cho màn hình xanh/vàng thuộc A6.
+
+Kết quả lần đầu (96 chứng từ giả lập, prompt v8, 1094 trường, 22 trường sai): AUC 0,93 (chỉ dùng độ tin cậy Gemini
+tự báo: 0,61; chỉ dùng luật: 0,73). Ngưỡng tự duyệt 90% số trường không bị gắn cờ, 2 trường sai lọt (0,21%),
+cận trên 0,98%. Chỉ dùng luật hiện tại thì tỷ lệ sai lọt là 1,05% (cận trên 1,73%). Đây là dữ liệu giả lập, ít
+bố cục, phương pháp chọn ngưỡng quyết định sau khi xem dữ liệu: phải hiệu chỉnh lại trên chứng từ thật.

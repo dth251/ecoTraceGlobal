@@ -108,6 +108,8 @@ class FieldFeatures(BaseModel):
     unit_converted: bool = False  # chuẩn hóa đã đổi đơn vị (vd. MWh -> kWh)
     agreement: Optional[float] = None  # A2: tỷ lệ lần đọc lại ra cùng giá trị; None nếu không đọc lại
     distinct_values: Optional[int] = None  # A2: số giá trị khác nhau qua mọi lần đọc
+    p_error: Optional[float] = None  # A4: xác suất trường bị đọc sai (đã hiệu chỉnh); None nếu chưa có mô hình
+    auto_approved: Optional[bool] = None  # A5: trường xanh, tự duyệt không cần người xem
 
 
 class DocumentFeatures(BaseModel):
@@ -131,6 +133,7 @@ class DocumentFeatures(BaseModel):
 
 class ExtractionFeatures(BaseModel):
     version: str
+    model_version: Optional[str] = None  # phiên bản mô hình A4/A5 đã chấm
     document: DocumentFeatures
     fields: list[FieldFeatures]
 
