@@ -146,6 +146,8 @@ def main():
     ap.add_argument("--dataset", default=str(ROOT / "eval" / "dataset"))
     ap.add_argument("--tag", default=PROMPT_VERSION)
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--reread", choices=["off", "flagged", "all"],
+                    help="A2: đọc lại để đo độ nhất quán; 'all' khi tạo dữ liệu train cho A4")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--sleep", type=float, default=0, help="nghỉ giữa các lần gọi (giây) để tránh giới hạn tốc độ")
     args = ap.parse_args()
@@ -154,11 +156,14 @@ def main():
         sys.exit("Cần GEMINI_API_KEY và MOCK_MODE=false để đánh giá.")
     if args.no_cache:
         settings.cache_enabled = False
+    if args.reread:
+        settings.reread_mode = args.reread
 
     dataset = Path(args.dataset)
     meta = {"tag": args.tag, "time": datetime.now().strftime("%Y-%m-%d %H:%M"), "model": settings.gemini_model,
             "prompt_version": PROMPT_VERSION, "threshold": settings.review_threshold,
-            "dataset": dataset.name, "cache": "tắt" if args.no_cache else "bật"}
+            "dataset": dataset.name, "cache": "tắt" if args.no_cache else "bật",
+            "reread": f"{settings.reread_mode} x{settings.reread_count}"}
     scored, raw = run(dataset, args.limit, args.sleep)
     md, data = build_report(scored, meta)
 

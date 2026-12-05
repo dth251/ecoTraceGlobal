@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     mock_mode: bool = False
     max_file_mb: int = 10
     review_threshold: float = 0.7
+    # A2: đọc lại để đo độ nhất quán. off | flagged (chỉ chứng từ đã bị gắn cờ, tiết kiệm chi phí) | all
+    reread_mode: str = "flagged"
+    reread_count: int = 2  # số lần đọc thêm ngoài lần chính
+    reread_temperature: float = 0.7  # cao hơn lần chính (0,1) để lộ chỗ mô hình không chắc
     cache_enabled: bool = True
     # Ngưỡng cấp hộ chiếu xanh (đề xuất cho demo, chưa phải quy định chính thức, chỉnh qua biến môi trường)
     passport_min_actual_share: float = 0.8

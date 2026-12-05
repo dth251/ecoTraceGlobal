@@ -25,6 +25,7 @@ from app.schemas import (
     RawExtraction,
 )
 from app.services.classification import classify_by_rule
+from app.services.consistency import field_agreement, unstable_fields
 from app.services.features import extraction_features
 
 log = logging.getLogger("ai.extract")
@@ -276,21 +277,48 @@ def extract_invoice(
 
     key = cache.file_key(file_bytes, doc_type_hint)
     cached = cache.get(key)
+    hint = f"\nGợi ý từ người dùng: loại tài liệu có thể là {doc_type_hint}." if doc_type_hint else ""
+    prompt = EXTRACT_PROMPT.format(hint=hint)
     # Cache lưu đầu ra thô của Gemini để dựng lại kết quả và đặc trưng; bản cache cũ (chỉ có kết quả) coi như chưa có
     if cached and "raw" in cached:
         log.info("Cache hit %s", key[-12:])
         raw = RawExtraction.model_validate(cached["raw"])
     else:
-        hint = f"\nGợi ý từ người dùng: loại tài liệu có thể là {doc_type_hint}." if doc_type_hint else ""
-        raw = generate_structured(
-            EXTRACT_PROMPT.format(hint=hint), RawExtraction,
-            file_bytes=file_bytes, mime_type=mime_type,
-        )
-        cache.put(key, {"raw": raw.model_dump(mode="json")})
+        cached = {"raw": None, "rereads": []}
+        raw = generate_structured(prompt, RawExtraction, file_bytes=file_bytes, mime_type=mime_type)
+        cached["raw"] = raw.model_dump(mode="json")
+        cache.put(key, cached)
     resolved, data, reasons = analyze(raw)
+
+    agreement, rereads = None, []
+    if _should_reread(data):
+        rereads = _rereads(key, cached, prompt, file_bytes, mime_type)
+        agreement = field_agreement(data, [analyze(r)[1] for r in rereads])
+        for field in unstable_fields(agreement):
+            reasons.setdefault(field, []).append("unstable_reads")
+        data.review_fields = sorted(reasons)
+        data.needs_review = bool(data.review_fields)
+
     result = add_compat_fields(ExtractionResponse(
         status="NEEDS_REVIEW" if data.needs_review else "OK", mock=False, data=data
     ))
     result.features = extraction_features(
-        resolved, data, reasons, REQUIRED[data.activity_type], file_bytes, mime_type)
+        resolved, data, reasons, REQUIRED[data.activity_type], file_bytes, mime_type, agreement, len(rereads))
     return result
+
+
+def _should_reread(data: ExtractedInvoice) -> bool:
+    mode = settings.reread_mode
+    return settings.reread_count > 0 and (mode == "all" or (mode == "flagged" and data.needs_review))
+
+
+def _rereads(key: str, cached: dict, prompt: str, file_bytes: bytes, mime_type: str) -> list[RawExtraction]:
+    """Các lần đọc lại (A2); lấy từ cache, chỉ gọi Gemini cho phần còn thiếu."""
+    stored = [RawExtraction.model_validate(r) for r in cached.get("rereads", [])][:settings.reread_count]
+    missing = settings.reread_count - len(stored)
+    for _ in range(missing):
+        stored.append(generate_structured(prompt, RawExtraction, file_bytes=file_bytes, mime_type=mime_type,
+                                          temperature=settings.reread_temperature))
+    if missing > 0:
+        cache.put(key, {**cached, "rereads": [r.model_dump(mode="json") for r in stored]})
+    return stored

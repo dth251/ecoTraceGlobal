@@ -18,7 +18,7 @@ from app.models import Base, ExtractionLog  # noqa: E402
 from app.schemas import ActivityType, FieldConfidence, RawExtraction  # noqa: E402
 from app.services import extraction  # noqa: E402
 from app.services.extraction import analyze, build_result, review_reasons  # noqa: E402
-from app.services.features import FEATURE_FIELDS, image_quality, pdf_info  # noqa: E402
+from app.services.features import FEATURE_FIELDS, FEATURES_VERSION, image_quality, pdf_info  # noqa: E402
 
 # 75.280 kWh đọc thành 75,28: đơn giá AI tự suy ra nên phép nhân vẫn khớp, chỉ kiểm tra khoảng giá bắt được;
 # Gemini vẫn tự báo tin cậy cao
@@ -46,13 +46,14 @@ def live_gemini(monkeypatch, tmp_path):
     """Giả lập chế độ gọi Gemini thật, đếm số lần gọi; cache ghi vào thư mục tạm."""
     calls = []
 
-    def fake_generate(prompt, schema, file_bytes=None, mime_type=None):
+    def fake_generate(prompt, schema, file_bytes=None, mime_type=None, **_):
         calls.append(file_bytes)
         return WRONG_QTY
 
     monkeypatch.setattr(settings, "mock_mode", False)
     monkeypatch.setattr(settings, "gemini_api_key", "test-key")
     monkeypatch.setattr(settings, "cache_enabled", True)
+    monkeypatch.setattr(settings, "reread_mode", "off")  # A2 có test riêng
     monkeypatch.setattr(cache, "CACHE_DIR", tmp_path)
     monkeypatch.setattr(extraction, "generate_structured", fake_generate)
     return calls
@@ -156,7 +157,7 @@ def test_features_saved_with_extraction_record(live_gemini, temp_db):
     with temp_db.connect() as conn:
         stored = conn.execute(text("SELECT features_json FROM ai_extraction_logs WHERE id = :id"), {"id": rec_id}).scalar()
     saved = json.loads(stored)
-    assert saved["version"] == "a1-v1" and len(saved["fields"]) == len(FEATURE_FIELDS)
+    assert saved["version"] == FEATURES_VERSION and len(saved["fields"]) == len(FEATURE_FIELDS)
 
 
 def test_init_db_adds_features_column_to_old_table(temp_db):

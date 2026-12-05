@@ -18,7 +18,7 @@ from app.schemas import DocumentFeatures, ExtractedInvoice, ExtractionFeatures, 
 
 log = logging.getLogger("ai.features")
 
-FEATURES_VERSION = "a1-v1"
+FEATURES_VERSION = "a2-v1"
 
 # Các trường AI đọc ra (không gồm scope vì suy từ factor_code)
 FEATURE_FIELDS = [
@@ -26,6 +26,7 @@ FEATURE_FIELDS = [
     "quantity", "unit", "unit_price", "line_amount", "amount", "currency", "origin", "destination",
     "transport_mode", "weight_kg", "distance_km", "material_type",
 ]
+NOT_RULES = {"low_llm_confidence", "unstable_reads"}  # lý do có đặc trưng riêng
 ENUM_FIELDS = {"activity_type", "factor_code", "transport_mode", "currency"}
 QUALITY_MAX_SIDE = 1024  # thu nhỏ ảnh trước khi đo chất lượng cho nhanh và so sánh được giữa các ảnh
 
@@ -63,7 +64,7 @@ def field_features(
     llm_conf = data.confidence.get(field)
     f = FieldFeatures(
         field=field, value=text or None, present=kind != "none", required=field in required,
-        llm_confidence=llm_conf, rule_flags=[r for r in reasons.get(field, []) if r != "low_llm_confidence"],
+        llm_confidence=llm_conf, rule_flags=[r for r in reasons.get(field, []) if r not in NOT_RULES],
         in_review=field in data.review_fields, value_kind=kind, length=len(text),
         digit_count=sum(c.isdigit() for c in text),
     )
@@ -146,15 +147,19 @@ def pdf_info(file_bytes: bytes) -> dict[str, Any]:
 
 def extraction_features(
     raw: RawExtraction, data: ExtractedInvoice, reasons: dict[str, list[str]], required: list[str],
-    file_bytes: bytes, mime_type: str,
+    file_bytes: bytes, mime_type: str, agreement: Optional[dict[str, tuple[float, int]]] = None, rereads: int = 0,
 ) -> ExtractionFeatures:
     fields = [field_features(f, raw, data, reasons, required) for f in FEATURE_FIELDS]
+    for f in fields:
+        if agreement and f.field in agreement:
+            f.agreement, f.distinct_values = agreement[f.field]
     source = pdf_info(file_bytes) if mime_type == "application/pdf" else image_quality(file_bytes)
     confidences = list(data.confidence.values())
     doc = DocumentFeatures(
         mime_type=mime_type, file_size_kb=round(len(file_bytes) / 1024, 1), activity_type=data.activity_type.value,
         confidences_reported=len(confidences), min_llm_confidence=min(confidences) if confidences else None,
         review_field_count=len(data.review_fields), rule_flag_count=sum(len(f.rule_flags) for f in fields),
+        rereads=rereads,
         **source,
     )
     return ExtractionFeatures(version=FEATURES_VERSION, document=doc, fields=fields)

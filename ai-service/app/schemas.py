@@ -106,6 +106,8 @@ class FieldFeatures(BaseModel):
     trailing_zeros: int = 0  # số chữ số 0 cuối phần nguyên (đọc thừa/thiếu số 0)
     has_fraction: bool = False
     unit_converted: bool = False  # chuẩn hóa đã đổi đơn vị (vd. MWh -> kWh)
+    agreement: Optional[float] = None  # A2: tỷ lệ lần đọc lại ra cùng giá trị; None nếu không đọc lại
+    distinct_values: Optional[int] = None  # A2: số giá trị khác nhau qua mọi lần đọc
 
 
 class DocumentFeatures(BaseModel):
@@ -124,6 +126,7 @@ class DocumentFeatures(BaseModel):
     min_llm_confidence: Optional[float] = None
     review_field_count: int = 0
     rule_flag_count: int = 0
+    rereads: int = 0  # A2: số lần đọc lại
 
 
 class ExtractionFeatures(BaseModel):
