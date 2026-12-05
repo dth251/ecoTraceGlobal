@@ -22,9 +22,10 @@ class MerkleProofServiceTest {
                 var passport = mock(Passport.class);
                 var signing = new SigningService();
                 var metadata = Map.of("algorithm", tree.algorithm(), "root", tree.root(), "leafCount", tree.leafCount(), "scope", "REPORTING_PERIOD");
-                var payload = SigningService.normalize(Map.of("schemaVersion", 2, "merkle", metadata));
+                var payload = SigningService.normalize(Map.of("schemaVersion", 2, "publicCode", "code", "merkle", metadata));
                 var canonical = SigningService.canonicalJson(payload);
                 when(passport.getId()).thenReturn(UUID.randomUUID());
+                when(passport.getPublicCode()).thenReturn("code");
                 when(passport.getOrganizationId()).thenReturn(UUID.randomUUID());
                 when(passport.getPeriodId()).thenReturn(UUID.randomUUID());
                 when(passport.getPayload()).thenReturn(payload);

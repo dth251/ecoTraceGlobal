@@ -191,7 +191,7 @@ public class PassportReadinessService {
     }
 
     private Boolean passportSignatureValid(Passport passport) {
-        return signing.verify(SigningService.canonicalJson(passport.getPayload()), passport.getSignature(), passport.getKeyId())
-                && signing.sha256Hex(SigningService.canonicalJson(passport.getPayload())).equals(passport.getPayloadHash().trim());
+        return signing.verifyPayload(passport.getPayload(), passport.getPayloadHash(), passport.getSignature(),
+                passport.getKeyId(), passport.getPublicCode());
     }
 }

@@ -25,14 +25,15 @@ public class MerkleProofService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_DOCUMENT_HASH", "Expected a SHA-256 hex hash");
         var passport = passports.findByPublicCode(code).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
                 "PASSPORT_NOT_FOUND", "Passport not found"));
-        if (!signing.verifyPayload(passport.getPayload(), passport.getPayloadHash(), passport.getSignature(), passport.getKeyId()))
+        if (!signing.verifyPayload(passport.getPayload(), passport.getPayloadHash(), passport.getSignature(), passport.getKeyId(), passport.getPublicCode()))
             throw integrity();
         if (Objects.equals(passport.getPayload().get("schemaVersion"), 1) && passport.getPayload().get("merkle") == null)
             throw new ApiException(HttpStatus.CONFLICT, "MERKLE_UNAVAILABLE", "Document verification is unavailable for this passport");
         var tree = validatedTree(passport);
         String hash = sha256.toLowerCase(Locale.ROOT);
         var leaf = tree.leaves().stream().filter(l -> l.fileSha256().equals(hash)).findFirst()
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_IN_PASSPORT", "File is not in this passport document set"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_IN_PASSPORT", "File is not in this passport document set",
+                        Map.of("status", passport.isRevoked() ? "REVOKED" : "VALID", "signatureValid", true)));
         int index = leaf.index();
         var path = new ArrayList<Step>();
         for (int level = 0; level < tree.levels().size() - 1; level++) {

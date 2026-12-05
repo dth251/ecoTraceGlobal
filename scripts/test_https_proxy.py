@@ -57,6 +57,9 @@ class HttpsProxyTest(unittest.TestCase):
                 "backend": {"image": IMAGE, "volumes": [f"{root}/backend.conf:/etc/nginx/conf.d/default.conf:ro"]},
                 "frontend": {"image": IMAGE, "volumes": [f"{root}/frontend.conf:/etc/nginx/conf.d/default.conf:ro",
                                                           f"{root}/index.html:/usr/share/nginx/html/index.html:ro"]},
+                "frontend-app": {"image": IMAGE, "depends_on": ["backend"], "ports": ["127.0.0.1::80"],
+                                 "volumes": [f"{ROOT.as_posix()}/frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro",
+                                             f"{root}/index.html:/usr/share/nginx/html/index.html:ro"]},
                 "proxy": {"image": IMAGE, "depends_on": ["backend", "frontend"],
                           "environment": {"APP_DOMAIN": "ecotrace.test", "NGINX_ENVSUBST_FILTER": "^APP_DOMAIN$"},
                           "ports": ["127.0.0.1::80", "127.0.0.1::443"],
@@ -73,6 +76,7 @@ class HttpsProxyTest(unittest.TestCase):
             cls.http_port = cls.port("proxy", "80")
             cls.tls_port = cls.port("proxy", "443")
             cls.bootstrap_port = cls.port("bootstrap", "80")
+            cls.frontend_app_port = cls.port("frontend-app", "80")
             cls.context = ssl.create_default_context(cafile=str(certs / "fullchain.pem"))
         except BaseException:
             cls.cleanup()
@@ -137,6 +141,17 @@ class HttpsProxyTest(unittest.TestCase):
         self.__class__.tls_port = self.port("proxy", "443")
         self.assertEqual(self.request(self.tls_port, "/", True)[1]["Strict-Transport-Security"], "max-age=31536000")
         self.assertNotIn("Strict-Transport-Security", self.request(self.http_port, "/")[1])
+
+    def test_proof_hash_not_retained_in_proxy_access_logs(self):
+        digest = "cafe1234" * 8
+        path = "/api/v1/public/verify/ET-LOG/proof?sha256=" + digest
+        self.assertEqual(self.request(self.tls_port, path, True)[0], 200)
+        self.assertEqual(self.request(self.http_port, path)[0], 308)
+        self.assertEqual(self.request(self.frontend_app_port, path)[0], 200)
+        for service in ("proxy", "frontend-app"):
+            logs = self.command("logs", "--no-color", service)
+            self.assertIn("/api/v1/public/verify/ET-LOG/proof", logs)
+            self.assertNotIn(digest, logs)
 
 
 if __name__ == "__main__":

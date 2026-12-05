@@ -166,7 +166,7 @@ public class PassportService {
         Passport p = passports.findByPublicCode(code)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PASSPORT_NOT_FOUND", "Passport not found"));
         Map<String, Object> d = p.getPayload();
-        boolean signatureValid = signing.verifyPayload(d, p.getPayloadHash(), p.getSignature(), p.getKeyId());
+        boolean signatureValid = signing.verifyPayload(d, p.getPayloadHash(), p.getSignature(), p.getKeyId(), p.getPublicCode());
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("publicCode", p.getPublicCode());
         out.put("status", p.isRevoked() ? "REVOKED" : "VALID");

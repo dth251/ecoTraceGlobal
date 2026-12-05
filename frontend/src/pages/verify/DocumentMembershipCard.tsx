@@ -12,10 +12,12 @@ export function DocumentMembershipCard({code, verification, onRevoked}: {code: s
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [hash, setHash] = useState("");
+  const [revoked, setRevoked] = useState(verification.status === "REVOKED");
   const metadata = verification.merkle;
   useEffect(() => {
     const invalidate = () => {generation.current++;};
     invalidate(); setFile(null); setResult(null); setHash("");
+    setRevoked(verification.status === "REVOKED");
     return invalidate;
   }, [code, metadata?.root, metadata?.leafCount, metadata?.algorithm, metadata?.scope, verification.status, verification.signatureValid]);
 
@@ -32,11 +34,16 @@ export function DocumentMembershipCard({code, verification, onRevoked}: {code: s
       if (!current()) return;
       const valid = await verifyMerkleProof(fileHash, proof, metadata);
       if (!current()) return;
-      if (valid && proof.status === "REVOKED") onRevoked?.();
-      setResult(!valid ? "integrity" : verification.status === "REVOKED" || proof.status === "REVOKED" ? "revoked" : "match");
+      if (valid && proof.status === "REVOKED") {setRevoked(true); onRevoked?.();}
+      setResult(!valid ? "integrity" : revoked || verification.status === "REVOKED" || proof.status === "REVOKED" ? "revoked" : "match");
     } catch (error) {
       if (!current()) return;
       const code = error && typeof error === "object" && "code" in error ? error.code : error instanceof Error ? error.message : "";
+      const details = error && typeof error === "object" && "details" in error ? error.details : null;
+      if (code === "DOCUMENT_NOT_IN_PASSPORT" && details && typeof details === "object" && "status" in details
+          && details.status === "REVOKED" && "signatureValid" in details && details.signatureValid === true) {
+        setRevoked(true); onRevoked?.();
+      }
       setResult(code === "DOCUMENT_NOT_IN_PASSPORT" ? "absent" : code === "MERKLE_INTEGRITY_ERROR" ? "integrity"
         : code === "MERKLE_UNAVAILABLE" ? "unavailable" : code === "FILE_TOO_LARGE" ? "tooLarge"
         : code === "CRYPTO_UNAVAILABLE" ? "cryptoUnavailable" : "error");
@@ -47,7 +54,7 @@ export function DocumentMembershipCard({code, verification, onRevoked}: {code: s
     {!verification.signatureValid ? <p role="alert" className="text-sm text-danger">{t("verify.membership.invalid")}</p>
       : !metadata ? <p className="text-sm text-slate-600">{t("verify.membership.unavailable")}</p> : <>
         <p className="text-xs text-slate-600">{t("verify.membership.description")}</p>
-        {(verification.status === "REVOKED") && <p className="text-sm text-danger">{t("verify.membership.revoked")}</p>}
+        {(revoked || verification.status === "REVOKED") && result !== "revoked" && <p className="text-sm text-danger">{t("verify.membership.revoked")}</p>}
         <label className="block text-xs font-medium" htmlFor="membership-file">{t("verify.membership.fileLabel")}</label>
         <input key={code} id="membership-file" type="file" className="block w-full min-w-0 text-xs file:mr-2 file:rounded-md file:border file:border-slate-200 file:bg-white file:p-2"
           onChange={event => {const selected = event.target.files?.[0]; if (selected) void check(selected); event.target.value = "";}}/>

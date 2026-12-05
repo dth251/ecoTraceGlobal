@@ -42,6 +42,15 @@ test("revocation after page load removes valid badge (mocked API)", async ({page
   await expect(page.locator("h1").locator("..").getByText(/valid/i)).toHaveCount(0);
 });
 
+test("revoked nonmember response updates header and preserves absence result", async ({page}) => {
+  await page.route("**/api/v1/public/verify/*", route => route.fulfill({json:verification}));
+  await page.route("**/api/v1/public/verify/*/proof?*", route => route.fulfill({status:404,json:{code:"DOCUMENT_NOT_IN_PASSPORT",details:{status:"REVOKED",signatureValid:true}}}));
+  await page.goto("/verify/ET-REVOKED-NONMEMBER");
+  await page.getByLabel("Choose original file").setInputFiles({name:"edited.txt",mimeType:"text/plain",buffer:Buffer.from("invoice-A-edited")});
+  await expect(page.getByRole("status")).toContainText("not in this passport");
+  await expect(page.locator("h1").locator("..").getByText("Revoked",{exact:true})).toBeVisible();
+});
+
 test("public passport verification route is accessible without login", async ({ page }) => {
   await page.goto("/verify/ET-7KQ2-9XMA");
   await expect(page).toHaveURL(/\/verify\/ET-7KQ2-9XMA/);

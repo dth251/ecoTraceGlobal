@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PublicMerkleProofIT extends PassportMerkleIssuanceIT {
     @Autowired MockMvc mvc;
     @Autowired MerkleProofService proofs;
+    @Autowired PassportReadinessService readiness;
     private final String hash = "01".repeat(32);
     private String route(String code) { return "/public/verify/" + code + "/proof"; }
 
@@ -39,6 +40,17 @@ class PublicMerkleProofIT extends PassportMerkleIssuanceIT {
         org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(ownerAuth);
         service.revoke(issued.id());
         mvc.perform(get(route(issued.publicCode())).param("sha256", hash)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REVOKED"));
+        mvc.perform(get(route(issued.publicCode())).param("sha256", "02".repeat(32))).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.details.status").value("REVOKED")).andExpect(jsonPath("$.details.signatureValid").value(true));
+    }
+    @Test void remappedLookupCodeCannotValidateAnotherSignedCode() throws Exception {
+        var issued = service.issue(periodId, productId);
+        jdbc.update("UPDATE passport SET public_code = 'ET-REMAPPED' WHERE id = ?", issued.id());
+        mvc.perform(get(route("ET-REMAPPED")).param("sha256", hash)).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("MERKLE_INTEGRITY_ERROR"));
+        mvc.perform(get("/public/verify/ET-REMAPPED")).andExpect(status().isOk()).andExpect(jsonPath("$.signatureValid").value(false));
+        readiness.audit("ET-REMAPPED", "en");
+        org.mockito.Mockito.verify(ai).passportReadiness(org.mockito.ArgumentMatchers.argThat(request ->
+                "ISSUED".equals(request.stage()) && Boolean.FALSE.equals(request.signatureValid())));
     }
     @Test void legacyIsUnsupportedAndSignatureAndSnapshotTamperingAreIntegrityErrors() throws Exception {
         var issued = service.issue(periodId, productId);

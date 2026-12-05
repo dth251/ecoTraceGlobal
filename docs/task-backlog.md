@@ -15,7 +15,7 @@ Cập nhật 04/12/2026: Thắng đã xong phần backend của 13 task, đã me
 | `[x]` Xong | B2, B3, B4, B6, B9, K3 |
 | `[~]` Thắng xong, còn phần người khác | P2 (Thạch: thay hệ số giả định bằng số có nguồn), B1 và B8 và D2 (Vanh: giao diện), B5 (Hoàng: AI ghép cặp chứng từ), B10 (Khải: test ai-service), D1 (Thạch: thay giá giả định bằng báo giá thật) |
 
-- Migration đã dùng đến **V13**; task mới cần migration (ví dụ G2) bắt đầu từ **V14**.
+- Migration đã dùng đến **V14** (G2, trên nhánh `codex/k2-k1-g1`); task mới cần migration bắt đầu từ **V15**, kiểm tra lại sau khi merge để tránh trùng số.
 - API mới cho giao diện: `GET/PUT /organizations/me/industry-profile` (B1), `GET /reconciliation?periodId=` và `GET /reconciliation/norms` (B8), `GET /optimizer/options` (D1), `GET/PUT /facilities/{id}/optimizer-constraints` (D2).
 - Ký hộ chiếu qua Vault (K3): xem [passport-signing-vault.md](./passport-signing-vault.md).
 
@@ -25,6 +25,12 @@ Cập nhật 04/12/2026: Thắng đã xong phần backend của 13 task, đã me
 - **G1 hoàn thành:** builder Merkle và snapshot chứng từ ENTERED theo tenant/kỳ; chưa làm G2–G4.
 - **K1 đang làm:** cấu hình bootstrap/TLS và test local đã đạt; còn chờ VPS/domain để nghiệm thu HTTPS công khai và gia hạn.
 - Kiểm chứng: 81 unit + 20 integration test backend, 5 kiểm thử Compose/build context, 4 kiểm thử HTTPS local, không skip. Xem [báo cáo triển khai](superpowers/plans/2026-12-05-k1-k2-g1-verification.md) và [runbook production](production-deployment.md).
+
+### Cập nhật 06/12/2026 — Việt Anh (nhánh codex/k2-k1-g1)
+
+- **G2–G4 hoàn thành trên nhánh:** snapshot bất biến khi cấp, ký root vào payload v2, API bằng chứng và kiểm tra file ngay trên trang xác minh. Hộ chiếu cũ giữ nguyên; không upload nội dung file.
+- Kiểm chứng: 82 unit + 33 integration backend, 23 frontend, 12 browser desktop/mobile (2 ca backend thật), 5 kiểm thử Nginx/TLS; lint/build đạt. Xem [báo cáo và giới hạn đã biết](superpowers/verification/2026-12-06-g2-g3-g4.md), [hợp đồng API](merkle-verification-api.md).
+- B1 tạm gác theo yêu cầu; chưa merge/push các thay đổi này.
 
 ## Phân vai
 
@@ -159,9 +165,9 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
 | G1 | Băm từng chứng từ đã xác nhận trong kỳ và dựng cây Merkle | Vanh | Backend `passport` | 3 ngày | – | [x] |
-| G2 | Ký gốc Merkle vào nội dung hộ chiếu, lưu cây | Vanh | `SigningService`, `PassportService`, migration | 2 ngày | G1 | [ ] |
-| G3 | API trả bằng chứng cho một chứng từ (đường đi trong cây) | Vanh | `PublicVerifyController` | 2 ngày | G2 | [ ] |
-| G4 | Trang xác minh: tải một hóa đơn lên, băm ngay trên trình duyệt và báo có nằm trong hộ chiếu không | Vanh | `pages/verify/PublicVerifyPage.tsx` | 3 ngày | G3 | [ ] |
+| G2 | Ký gốc Merkle vào nội dung hộ chiếu, lưu cây | Vanh | `SigningService`, `PassportService`, migration | 2 ngày | G1 | [x] |
+| G3 | API trả bằng chứng cho một chứng từ (đường đi trong cây) | Vanh | `PublicVerifyController` | 2 ngày | G2 | [x] |
+| G4 | Trang xác minh: chọn file hóa đơn, băm ngay trên trình duyệt (không upload nội dung) và báo có nằm trong hộ chiếu không | Vanh | `pages/verify/PublicVerifyPage.tsx` | 3 ngày | G3 | [x] |
 
 ## Kỹ thuật để chạy thật
 
