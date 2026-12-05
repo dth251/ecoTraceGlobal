@@ -11,6 +11,7 @@ from app.factors import (
 from app.gemini_client import GeminiError, generate_structured
 from app.prompts import CLASSIFY_PROMPT
 from app.schemas import ActivityType, ClassifyRequest, ClassifyResponse, LlmClassify
+from app.services.factor_matching import match_factors
 
 log = logging.getLogger("ai.classify")
 
@@ -48,6 +49,12 @@ def classify_by_rule(text: str, activity: Optional[ActivityType] = None) -> Opti
 
 
 def classify(req: ClassifyRequest) -> ClassifyResponse:
+    response = _classify_group(req)
+    response.factor_match = match_factors(req)
+    return response
+
+
+def _classify_group(req: ClassifyRequest) -> ClassifyResponse:
     text = f"{req.description} {req.unit or ''}"
     code = classify_by_rule(text, req.activity_type)
     if code:

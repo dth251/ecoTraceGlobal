@@ -1,0 +1,112 @@
+{"id":"m1-001","description":"Tiền EVN kỳ 11 của phân xưởng tại Bình Dương","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-002","description":"Điện mua từ lưới quốc gia cho dây chuyền","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-003","description":"Sản lượng công tơ tháng 8, điện lưới VN","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-004","description":"Thanh toán tiền điện lực TP.HCM","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-005","description":"VN grid electricity for the production site","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-006","description":"Dien nang mua tu luoi EVN","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-007","description":"Hóa đơn PC Đồng Nai, điện năng tác dụng","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-008","description":"Vietnam utility power bill for purchased electricity","unit":"kWh","expected_code":"VN_GRID_2025","label_status":"catalog_match"}
+{"id":"m1-009","description":"100 lít dầu DO cho máy phát điện tại xưởng","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-010","description":"DO 0,05S đốt lò hơi số 2","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-011","description":"Dầu diesel cấp bồn máy phát dự phòng cố định","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-012","description":"Fuel for the emergency genset at the factory","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-013","description":"Dau do cap cho tram phat dien","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-014","description":"Dầu diesel cấp cho lò sấy gỗ","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-015","description":"Diesel burned by the stationary backup generator","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-016","description":"Nhiên liệu diesel cho tổ máy phát buồng kỹ thuật","unit":"lít","expected_code":"DIESEL_STATIONARY","label_status":"catalog_match"}
+{"id":"m1-017","description":"LPG cấp cho lò gia nhiệt cố định","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-018","description":"Gas hỗn hợp propane butane dùng bếp công nghiệp","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-019","description":"Khí dầu mỏ hóa lỏng cho lò nung","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-020","description":"Liquefied petroleum gas for the factory burner","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-021","description":"Gas LPG cho lo say soi","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-022","description":"LPG mua theo lít cho lò hơi xưởng","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-023","description":"Propane LPG used in stationary drying oven","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-024","description":"Hỗn hợp khí hóa lỏng từ bồn cấp cho lò đốt","unit":"L","expected_code":"LPG_STATIONARY","label_status":"needs_confirmation"}
+{"id":"m1-025","description":"Cấp dầu DO cho xe tải chạy tuyến kho","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-026","description":"Dầu diesel cho xe nâng động cơ đốt trong","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-027","description":"DO 0,05S xe đầu kéo 51C","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-028","description":"Diesel purchased for heavy duty trucks","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-029","description":"Dau do cap cho doi xe giao hang","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-030","description":"Dầu diesel cấp xe ben ở bãi","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-031","description":"Forklift diesel refuel receipts","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-032","description":"Dầu DO nạp bình nhiên liệu xe container","unit":"lít","expected_code":"DIESEL_MOBILE","label_status":"catalog_match"}
+{"id":"m1-033","description":"HRC SS400 cuộn thép cán nóng 3 mm","unit":"kg","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-034","description":"Tấm thép HR cán nóng cho dập chi tiết","unit":"tấn","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-035","description":"Hot rolled steel sheet S235JR","unit":"kg","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-036","description":"Thep cuon HRC mua ve cat tam","unit":"kg","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-037","description":"Thép carbon dạng cuộn cán nóng, lô HR-89","unit":"kg","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-038","description":"Black hot rolled plate from service centre","unit":"kg","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-039","description":"Thép tấm cán nóng tiêu chuẩn JIS","unit":"tấn","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-040","description":"Cuộn thép bề mặt cán nóng dùng làm phôi","unit":"kg","expected_code":"STEEL_HOT_ROLLED_DEFAULT","label_status":"needs_confirmation"}
+{"id":"m1-041","description":"Cước xe đầu kéo chở quặng từ cảng về xưởng","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-042","description":"Thuê xe tải 15 tấn vận chuyển sợi mua vào","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-043","description":"Truck freight HGV inbound raw materials","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-044","description":"Cuoc cho vat lieu bang xe tai duong bo","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-045","description":"Dịch vụ vận tải đường bộ đầu vào, xe 5 trục","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-046","description":"Inbound trucking charge for carrier 20 tonne rigid","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-047","description":"Vận chuyển gỗ nguyên liệu bằng xe tải nặng","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-048","description":"Cước xe container đường bộ từ cảng đến kho nguyên liệu","unit":"tấn-km","expected_code":"ROAD_FREIGHT_HGV","label_status":"catalog_match"}
+{"id":"m1-049","description":"Cước FCL container xuất bàn ghế từ Cát Lái","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-050","description":"Vận đơn tàu container giao hàng sang Rotterdam","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-051","description":"Outbound ocean freight for finished goods 40 HC","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-052","description":"Cuoc tau bien container xuat khau","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-053","description":"LCL cước vận tải biển cho lô vải xuất","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-054","description":"Sea container freight export shipment","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-055","description":"Cước biển xuất hàng FCL sang Busan","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-056","description":"Hãng tàu giao container thành phẩm bằng đường biển","unit":"tkm","expected_code":"SEA_CONTAINER","label_status":"catalog_match"}
+{"id":"m1-057","description":"Phôi thép EAF luyện từ thép phế","unit":"kg","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-058","description":"Thép cuộn từ lò hồ quang điện của nhà cung cấp","unit":"tấn","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-059","description":"Scrap based electric arc furnace billet","unit":"kg","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-060","description":"Thep EAF lo dien ho quang","unit":"kg","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-061","description":"Mua thanh thép sản xuất bằng lò EAF","unit":"kg","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-062","description":"Arc furnace rebar made from recycled steel scrap","unit":"kg","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-063","description":"Chứng chỉ mẻ thép xác nhận luyện bằng lò hồ quang","unit":"tấn","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-064","description":"Phôi vuông thép luyện hồ quang điện","unit":"kg","expected_code":"MAT_STEEL_EAF","label_status":"catalog_match"}
+{"id":"m1-065","description":"Phôi nhôm thỏi nguyên sinh A7","unit":"kg","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-066","description":"Nhôm điện phân từ alumin nguyên sinh","unit":"tấn","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-067","description":"Primary aluminium cast billet","unit":"kg","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-068","description":"Nhom nguyen sinh chua pha phe lieu","unit":"kg","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-069","description":"Virgin aluminum ingot P1020A","unit":"kg","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-070","description":"Mua nhôm thỏi sản xuất trực tiếp từ quặng bô xít","unit":"kg","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-071","description":"Nhôm nguyên sinh cán tấm cấp gia công","unit":"tấn","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-072","description":"Non-recycled primary aluminium extrusion billet","unit":"kg","expected_code":"MAT_ALUMINIUM","label_status":"catalog_match"}
+{"id":"m1-073","description":"Nhôm thỏi thứ cấp tái nấu phế liệu","unit":"kg","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-074","description":"Phôi nhôm có nguồn 100% tái chế","unit":"tấn","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-075","description":"Secondary aluminium alloy from scrap remelting","unit":"kg","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-076","description":"Nhom tai che mua cho day chuyen duc","unit":"kg","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-077","description":"Hợp kim nhôm tái sinh từ vỏ lon","unit":"kg","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-078","description":"Recycled aluminum billet certified reclaimed feedstock","unit":"kg","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-079","description":"Nhôm phế nấu lại thành phôi đùn","unit":"tấn","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-080","description":"Mẻ nhôm đúc sử dụng phế liệu, nhôm thứ cấp","unit":"kg","expected_code":"MAT_ALUMINIUM_RECYCLED","label_status":"catalog_match"}
+{"id":"m1-081","description":"Sợi polyester FDY nguyên sinh 150D/48F","unit":"kg","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-082","description":"Xơ PSF polyester nguyên sinh dùng kéo sợi","unit":"tấn","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-083","description":"Virgin polyester textured yarn DTY 75D","unit":"kg","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-084","description":"Soi poly nguyen sinh det vai","unit":"kg","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-085","description":"PET filament yarn virgin for weaving","unit":"kg","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-086","description":"Sợi dệt polyester từ chip PET nguyên sinh","unit":"kg","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-087","description":"Xơ staple polyester nguyên sinh để phối sợi","unit":"tấn","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-088","description":"Polyester filament nguyên sinh cuộn chỉ công nghiệp","unit":"kg","expected_code":"MAT_POLYESTER","label_status":"catalog_match"}
+{"id":"m1-089","description":"Gỗ cao su xẻ sấy KD dạng thanh","unit":"kg","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-090","description":"Ván thông tự nhiên xẻ từ gỗ tròn","unit":"tấn","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-091","description":"Kiln dried sawn oak timber","unit":"kg","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-092","description":"Go cao su xe thanh mua theo kg","unit":"kg","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-093","description":"Phôi gỗ tràm xẻ theo quy cách","unit":"kg","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-094","description":"Sawn lumber pine boards for carpentry","unit":"kg","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-095","description":"Gỗ keo xẻ nguyên thanh làm chân ghế","unit":"tấn","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-096","description":"Ván gỗ sồi xẻ tự nhiên, sấy lò","unit":"kg","expected_code":"MAT_WOOD_SAWN","label_status":"catalog_match"}
+{"id":"m1-097","description":"Ván plywood bạch dương 12 mm","unit":"kg","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-098","description":"Tấm gỗ dán nhiều lớp phủ phim","unit":"tấn","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-099","description":"Ván ép từ lớp gỗ lạng xếp chéo","unit":"kg","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-100","description":"Van ep nhieu lop go dan phenolic","unit":"kg","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-101","description":"Film faced plywood made from cross laminated veneers","unit":"kg","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-102","description":"Ván ép plywood lõi keo phủ veneer","unit":"kg","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-103","description":"Exterior grade plywood sheet 18 mm","unit":"tấn","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-104","description":"Tấm gỗ ép ván lạng dán 7 lớp","unit":"kg","expected_code":"MAT_PLYWOOD","label_status":"catalog_match"}
+{"id":"m1-105","description":"Ván MDF chống ẩm lõi xanh phủ melamine","unit":"kg","expected_code":"MAT_MDF","label_status":"catalog_match"}
+{"id":"m1-106","description":"Tấm ván sợi mật độ trung bình 18 mm","unit":"tấn","expected_code":"MAT_MDF","label_status":"catalog_match"}
+{"id":"m1-107","description":"Medium density fibreboard for cabinet doors","unit":"kg","expected_code":"MAT_MDF","label_status":"catalog_match"}
+{"id":"m1-108","description":"Van MDF phu melamine mau trang","unit":"kg","expected_code":"MAT_MDF","label_status":"catalog_match"}
+{"id":"m1-109","description":"Gỗ MDF cốt sợi ép dùng cho đồ nội thất","unit":"kg","expected_code":"MAT_MDF","label_status":"catalog_match"}
+{"id":"m1-110","description":"Raw MDF board 12mm uncoated","unit":"kg","expected_code":"MAT_MDF","label_status":"catalog_match"}
+{"id":"m1-111","description":"Tấm fibreboard tỷ trọng trung bình mua theo cân","unit":"tấn","expected_code":"MAT_MDF","label_status":"catalog_match"}
+{"id":"m1-112","description":"Cốt MDF lõi sợi gỗ nghiền ép","unit":"kg","expected_code":"MAT_MDF","label_status":"catalog_match"}

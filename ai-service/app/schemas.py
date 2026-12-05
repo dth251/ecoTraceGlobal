@@ -113,6 +113,31 @@ class ClassifyRequest(BaseModel):
     activity_type: Optional[ActivityType] = None
 
 
+class FactorCandidate(BaseModel):
+    code: str
+    backend_code: Optional[str]
+    category: str
+    unit: str
+    description: str
+
+
+class FactorMatch(BaseModel):
+    catalog_version: str
+    retrieved_codes: list[str]
+    candidates: list[FactorCandidate]
+    retrieval: str
+    reranker: str
+    recommended_code: Optional[str] = None
+    needs_review: bool = False
+    reason: Optional[str] = None
+    fallback_stages: list[str] = Field(default_factory=list)
+
+
+class LlmFactorRanking(BaseModel):
+    codes: list[str]
+    needs_review: bool
+
+
 class ClassifyResponse(BaseModel):
     activity_type: ActivityType
     scope: Optional[int]
@@ -121,6 +146,7 @@ class ClassifyResponse(BaseModel):
     # Tương thích backend/frontend (AiDtos.ClassifyResponse)
     confidence: Optional[float] = None
     reasoning: Optional[str] = None
+    factor_match: Optional[FactorMatch] = None
 
 
 # ---------- /ai/optimize ----------
