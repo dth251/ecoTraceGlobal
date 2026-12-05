@@ -121,6 +121,16 @@ class HttpsProxyTest(unittest.TestCase):
                          "api:/api/v1/health?probe=1:https")
         self.assertNotIn("Strict-Transport-Security", self.request(self.http_port, "/")[1])
 
+    def test_z_enabling_hsts_adds_header_only_on_tls(self):
+        template = self.directory / "nginx.prod.conf"
+        template.write_text(template.read_text(encoding="utf-8").replace(
+            '# add_header Strict-Transport-Security', 'add_header Strict-Transport-Security'), encoding="utf-8")
+        self.command("up", "-d", "--force-recreate", "--no-deps", "--wait", "proxy")
+        self.__class__.http_port = self.port("proxy", "80")
+        self.__class__.tls_port = self.port("proxy", "443")
+        self.assertEqual(self.request(self.tls_port, "/", True)[1]["Strict-Transport-Security"], "max-age=31536000")
+        self.assertNotIn("Strict-Transport-Security", self.request(self.http_port, "/")[1])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
