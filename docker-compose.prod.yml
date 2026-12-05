@@ -1,5 +1,16 @@
 # Standalone: always use --env-file; never merge with the development Compose file.
 services:
+  proxy:
+    image: nginx:1.28-alpine
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN is required}
+      NGINX_ENVSUBST_FILTER: ^APP_DOMAIN$
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ${NGINX_TEMPLATE_PATH:-./infra/nginx.bootstrap.conf}:/etc/nginx/templates/default.conf.template:ro
+      - ${TLS_CERT_DIR:-./secrets/letsencrypt}:/etc/letsencrypt:ro
+      - ${ACME_WEBROOT_DIR:-./secrets/acme}:/var/www/certbot:ro
+    restart: unless-stopped
   postgres:
     image: postgres:16-alpine
     environment:

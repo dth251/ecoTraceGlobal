@@ -22,3 +22,51 @@ Thư mục `secrets/`, env thật và chứng chỉ không đưa vào Git. Postg
 ## Giới hạn trước khi đưa vào sử dụng
 
 `http://minio:9000` chỉ truy cập được trong Docker. S3 presigner hiện dùng cùng endpoint với client. Trước go-live đầy đủ cần thiết kế public HTTPS endpoint cho storage, quyền truy cập, CORS và CSP phù hợp. Không thay host của URL sau khi ký hoặc mở public bucket để né lỗi. K1 chỉ kiểm chứng HTTPS cho app/API/QR, không tự giải quyết phụ thuộc này.
+
+## HTTPS khi có VPS/domain (Linux)
+
+K1 mới chuẩn bị cấu hình và kiểm thử local. Trên VPS cài Docker Compose và Certbot theo hướng dẫn hệ điều hành; DNS phải trỏ về VPS và TCP 80/443 phải mở. Không thực hiện các lệnh VPS trên máy Windows hiện tại.
+
+1. Trong env production đặt APP_DOMAIN bằng hostname thật không gồm scheme/path. Đặt `TLS_CERT_DIR=/etc/letsencrypt`, `ACME_WEBROOT_DIR=/var/www/certbot`, `NGINX_TEMPLATE_PATH=./infra/nginx.bootstrap.conf`. Tạo thư mục bằng `sudo mkdir -p /etc/letsencrypt /var/www/certbot`.
+2. Khởi động bootstrap riêng, chưa cần certificate hay upstream:
+
+```sh
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d proxy
+sudo certbot certonly --webroot -w /var/www/certbot -d YOUR_DOMAIN --email YOUR_EMAIL --agree-tos
+```
+
+Thay YOUR_DOMAIN/YOUR_EMAIL bằng giá trị thật. Certbot ghi certificate bền trên host. Mount toàn bộ `/etc/letsencrypt` để symlink `live` → `archive` hoạt động; Nginx chỉ đọc khóa, không commit khóa.
+
+3. Khi đã có certificate, đổi `NGINX_TEMPLATE_PATH=./infra/nginx.prod.conf`; khởi động upstream rồi kiểm tra template mới trước khi thay proxy đang chạy:
+
+```sh
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d postgres minio minio-init ai-service backend frontend
+docker compose --env-file .env.production -f docker-compose.prod.yml run --rm --no-deps proxy nginx -t
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d --force-recreate proxy
+```
+
+Nếu preflight lỗi, giữ bootstrap và sửa trước. Kiểm tra HTTP 308 giữ path/query, chain/hostname certificate, SPA deep-link, đăng nhập/API và `/verify/...` qua HTTPS. `PUBLIC_VERIFY_BASE_URL`/CORS lấy từ APP_DOMAIN. Kiểm tra cổng nội bộ không public.
+
+4. Sau khi TLS công khai đạt, bỏ comment dòng HSTS trong `infra/nginx.prod.conf`, chạy preflight và recreate proxy như trên. Không preload/includeSubDomains. Browser ghi nhớ HSTS nên quay lại HTTP không sửa được lỗi certificate cho client đã nhận HSTS.
+
+### Gia hạn và rollback
+
+Dùng timer Certbot của hệ điều hành (`systemctl list-timers`), không tạo timer trùng. Tạo deploy hook executable tại `/etc/letsencrypt/renewal-hooks/deploy/ecotrace-nginx`, thay thư mục minh họa bằng đường dẫn repo deployment:
+
+```sh
+#!/bin/sh
+set -eu
+cd /ABSOLUTE/PATH/TO/REPO
+docker compose --env-file .env.production -f docker-compose.prod.yml exec -T proxy nginx -t
+docker compose --env-file .env.production -f docker-compose.prod.yml exec -T proxy nginx -s reload
+```
+
+Chạy `sudo certbot renew --dry-run`. Nếu cần kiểm tra deploy hook trong dry-run, dùng `--run-deploy-hooks` theo phiên bản Certbot. Chỉ reload sau `nginx -t` đạt; xử lý lỗi trước khi cert cũ hết hạn.
+
+Rollback: phục hồi TLS template đã biết tốt, preflight rồi recreate. Trước khi bật HSTS, có thể đổi template về bootstrap và recreate để trả 503 bảo trì. Không xóa cert/volume; không dùng `down --volumes` trên production.
+
+### Kiểm thử cục bộ
+
+`python scripts/test_https_proxy.py` tạo project Docker tên/cổng loopback ngẫu nhiên, certificate thử và trust context riêng; không cài CA vào máy. Cần Docker và OpenSSL (Windows có thể dùng bản kèm Git). Script chỉ dọn project do nó tạo. `python scripts/test_production_config.py` chỉ kiểm tra config bằng biến giả.
+
+Test local không thay thế nghiệm thu domain, cert và gia hạn thật; K1 giữ `[~]` đến khi các bước VPS hoàn thành.
