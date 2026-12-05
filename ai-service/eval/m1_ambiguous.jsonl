@@ -1,0 +1,6 @@
+{"id":"m1-amb-1","description":"100 lít dầu DO","unit":"L","expected_candidates":["DIESEL_STATIONARY","DIESEL_MOBILE"],"expected_review":true}
+{"id":"m1-amb-2","description":"Dầu diesel DO 0,05S cho kỳ tháng 11","unit":"L","expected_candidates":["DIESEL_STATIONARY","DIESEL_MOBILE"],"expected_review":true}
+{"id":"m1-amb-3","description":"Diesel fuel 250 litres","unit":"L","expected_candidates":["DIESEL_STATIONARY","DIESEL_MOBILE"],"expected_review":true}
+{"id":"m1-amb-4","description":"Mua dau do cho cong ty","unit":"L","expected_candidates":["DIESEL_STATIONARY","DIESEL_MOBILE"],"expected_review":true}
+{"id":"m1-amb-5","description":"Dầu DO dùng cho xe tải và máy phát điện, chưa tách lượng","unit":"L","expected_candidates":["DIESEL_STATIONARY","DIESEL_MOBILE"],"expected_review":true}
+{"id":"m1-amb-6","description":"Diesel nhập bồn trung tâm, chưa rõ cấp cho đội xe hay tổ máy phát","unit":"L","expected_candidates":["DIESEL_STATIONARY","DIESEL_MOBILE"],"expected_review":true}

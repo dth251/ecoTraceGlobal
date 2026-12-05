@@ -17,7 +17,28 @@ public final class AiDtos {
             Short scope,
             @JsonProperty("factor_code") String factorCode,
             Double confidence,
-            String reasoning
+            String reasoning,
+            @JsonProperty("factor_match") FactorMatch factorMatch
+    ) {}
+
+    public record FactorMatch(
+            @JsonProperty("catalog_version") String catalogVersion,
+            @JsonProperty("retrieved_codes") List<String> retrievedCodes,
+            List<FactorCandidate> candidates,
+            String retrieval,
+            String reranker,
+            @JsonProperty("recommended_code") String recommendedCode,
+            @JsonProperty("needs_review") boolean needsReview,
+            String reason,
+            @JsonProperty("fallback_stages") List<String> fallbackStages
+    ) {}
+
+    public record FactorCandidate(
+            String code,
+            @JsonProperty("backend_code") String backendCode,
+            String category,
+            String unit,
+            String description
     ) {}
 
     public record OptimizeRequest(

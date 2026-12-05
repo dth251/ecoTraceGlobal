@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
     mock_mode: bool = False
     max_file_mb: int = 10
     review_threshold: float = 0.7

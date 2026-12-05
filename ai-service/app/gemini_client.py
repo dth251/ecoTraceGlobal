@@ -28,6 +28,23 @@ def _get_client() -> genai.Client:
     return _client
 
 
+def embed_texts(texts: list[str], model: str, task_type: str) -> list[list[float]]:
+    """Embed one query or a batch of catalog descriptions."""
+    try:
+        result = _get_client().models.embed_content(
+            model=model, contents=texts,
+            config=types.EmbedContentConfig(task_type=task_type, output_dimensionality=768),
+        )
+        vectors = [item.values or [] for item in result.embeddings or []]
+        if len(vectors) != len(texts) or any(len(vector) != 768 for vector in vectors):
+            raise GeminiError("Gemini trả embedding thiếu hoặc sai số chiều")
+        return vectors
+    except GeminiError:
+        raise
+    except Exception as exc:
+        raise GeminiError("Không lấy được embedding từ Gemini") from exc
+
+
 def generate_structured(
     prompt: str,
     schema: Type[T],
