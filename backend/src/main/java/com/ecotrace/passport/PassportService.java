@@ -9,6 +9,7 @@ import com.ecotrace.organization.repository.OrganizationRepository;
 import com.ecotrace.organization.repository.ReportingPeriodRepository;
 import com.ecotrace.organization.service.OrganizationService;
 import com.ecotrace.passport.domain.Passport;
+import com.ecotrace.passport.domain.PassportMerkleSnapshot;
 import com.ecotrace.product.ProductFootprintRepository;
 import com.ecotrace.product.ProductRepository;
 import com.ecotrace.product.domain.Product;
@@ -48,18 +49,21 @@ public class PassportService {
     private final ReportingPeriodRepository periods;
     private final OrganizationRepository organizations;
     private final AuditService audit;
+    private final PassportMerkleService merkle;
+    private final PassportMerkleSnapshotRepository snapshots;
 
     /** Dùng cho test chốt chặn cấp hộ chiếu. */
     public PassportService(PassportRepository passports, OrganizationService organizationService,
                            PassportReadinessService readinessService) {
-        this(passports, organizationService, readinessService, null, null, null, null, null, null);
+        this(passports, organizationService, readinessService, null, null, null, null, null, null, null, null);
     }
 
     @Autowired
     public PassportService(PassportRepository passports, OrganizationService organizationService,
                            PassportReadinessService readinessService, SigningService signing, ProductRepository products,
                            ProductFootprintRepository footprints, ReportingPeriodRepository periods,
-                           OrganizationRepository organizations, AuditService audit) {
+                           OrganizationRepository organizations, AuditService audit, PassportMerkleService merkle,
+                           PassportMerkleSnapshotRepository snapshots) {
         this.passports = passports;
         this.organizationService = organizationService;
         this.readinessService = readinessService;
@@ -69,6 +73,8 @@ public class PassportService {
         this.periods = periods;
         this.organizations = organizations;
         this.audit = audit;
+        this.merkle = merkle;
+        this.snapshots = snapshots;
     }
 
     @Transactional(readOnly = true)
@@ -103,7 +109,10 @@ public class PassportService {
 
         String code = newPublicCode();
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("schemaVersion", 1);
+        var snapshot = merkle.snapshot(periodId);
+        payload.put("schemaVersion", 2);
+        payload.put("merkle", Map.of("algorithm", snapshot.tree().algorithm(), "root", snapshot.tree().root(),
+                "leafCount", snapshot.tree().leafCount(), "scope", "REPORTING_PERIOD"));
         payload.put("publicCode", code);
         payload.put("companyName", organizations.findById(orgId).map(o -> o.getName()).orElse(""));
         payload.put("productName", product.getName());
@@ -131,6 +140,7 @@ public class PassportService {
         var signed = signing.signWithKeyId(canonical);
         Passport passport = passports.save(new Passport(orgId, periodId, productId, normalized, signing.sha256Hex(canonical),
                 signed.signatureBase64(), code, Passport.Verification.SELF_DECLARED).signedWith(signed.keyId()));
+        snapshots.save(new PassportMerkleSnapshot(passport.getId(), orgId, periodId, snapshot.tree()));
         audit.record(AuditService.ISSUE_PASSPORT, "passport", passport.getId(), null,
                 Map.of("publicCode", code, "decision", readiness.decision(), "score", readiness.score()));
         return view(passport);
