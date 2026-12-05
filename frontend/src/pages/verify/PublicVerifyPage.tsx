@@ -12,6 +12,7 @@ import { formatPercent } from "@/lib/format";
 import { usePublicVerification } from "@/queries/usePassports";
 import { aiApi, type PassportReadiness } from "@/api/ai";
 import { PassportReadinessView } from "@/pages/passports/PassportReadinessView";
+import { DocumentMembershipCard } from "@/pages/verify/DocumentMembershipCard";
 
 export function PublicVerifyPage() {
   const { code } = useParams<{ code: string }>();
@@ -20,6 +21,7 @@ export function PublicVerifyPage() {
   const [auditResult, setAuditResult] = useState<PassportReadiness | null>(null);
   const [loadingAudit, setLoadingAudit] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [revokedCode, setRevokedCode] = useState<string | null>(null);
 
   const handleRunAiAudit = async () => {
     if (!code) return;
@@ -55,7 +57,8 @@ export function PublicVerifyPage() {
   }
 
   const d = verification.data;
-  const isValid = d.status === "VALID" && d.signatureValid;
+  const revoked = d.status === "REVOKED" || revokedCode === code;
+  const isValid = !revoked && d.signatureValid;
   const lang = i18n.language.startsWith("en") ? "en" : "vi";
   const verifyUrl = `${window.location.origin}/verify/${code ?? ""}`;
 
@@ -66,7 +69,7 @@ export function PublicVerifyPage() {
           <h1 className="text-base font-bold text-slate-900">{t("verify.title")}</h1>
           <p className="font-mono text-xs font-semibold text-emerald-700">{code}</p>
           <Badge variant={isValid ? "success" : "danger"}>
-            {isValid ? t("verify.valid") : t("verify.revoked")}
+            {revoked ? t("verify.revoked") : d.signatureValid ? t("verify.valid") : t("verify.membership.invalid")}
           </Badge>
         </div>
 
@@ -124,6 +127,8 @@ export function PublicVerifyPage() {
           <dd className="mt-0.5 break-all font-mono text-xs text-slate-700">{d.hash}</dd>
         </div>
       </dl>
+
+      <DocumentMembershipCard key={code} code={code ?? ""} verification={d} onRevoked={() => setRevokedCode(code ?? null)} />
 
       <div className="border-t border-slate-100 pt-2">
         <Button

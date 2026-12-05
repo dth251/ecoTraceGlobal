@@ -249,6 +249,25 @@
     "revoke": "Thu hồi"
   },
   "verify": {
+    "membership": {
+      "title": "Kiểm tra chứng từ",
+      "description": "Chọn một file gốc (tối đa 25 MiB). Nội dung file được giữ trong trình duyệt; chỉ mã băm SHA-256 được gửi đi để kiểm tra.",
+      "fileLabel": "Chọn file gốc",
+      "checking": "Đang băm file và kiểm tra bằng chứng…",
+      "match": "File này thuộc bộ chứng từ được ghi nhận lúc cấp hộ chiếu.",
+      "absent": "File này không nằm trong bộ chứng từ của hộ chiếu.",
+      "integrity": "Không xác minh được bằng chứng chứng từ. Không sử dụng kết quả này để kết luận.",
+      "revoked": "Hộ chiếu đã bị thu hồi. Bằng chứng file từng thuộc bộ chứng từ không làm hộ chiếu có hiệu lực trở lại.",
+      "invalid": "Chữ ký hộ chiếu không hợp lệ. Chức năng kiểm tra chứng từ bị chặn.",
+      "unavailable": "Hộ chiếu này chưa hỗ trợ kiểm tra chứng từ.",
+      "error": "Chưa thể hoàn tất kiểm tra. Kiểm tra kết nối và thử lại.",
+      "tooLarge": "File vượt giới hạn 25 MiB. Hãy chọn file gốc trong giới hạn này.",
+      "cryptoUnavailable": "Trình duyệt chưa hỗ trợ băm file an toàn. Hãy dùng HTTPS hoặc localhost trên trình duyệt được hỗ trợ.",
+      "exactBytes": "Cần đúng file gốc. Scan lại, chỉnh sửa hoặc xuất lại file sẽ làm thay đổi mã băm.",
+      "retry": "Thử lại",
+      "details": "Thông tin kỹ thuật",
+      "scope": "Kiểm tra áp dụng cho bộ chứng từ của cả kỳ báo cáo; không chứng minh hóa đơn là thật, số liệu đúng hay chỉ thuộc sản phẩm này."
+    },
     "title": "EcoTrace · Green Passport",
     "valid": "Signature valid",
     "revoked": "Revoked",

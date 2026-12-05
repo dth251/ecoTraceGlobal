@@ -234,7 +234,25 @@ export interface Passport {
   hash: string;
 }
 
+export interface MerkleMetadata {
+  algorithm: string;
+  root: string;
+  leafCount: number;
+  scope: "REPORTING_PERIOD";
+}
+export interface MerkleProof {
+  algorithm: string;
+  root: string;
+  leafCount: number;
+  fileSha256: string;
+  leafIndex: number;
+  path: {position: "LEFT" | "RIGHT"; hash: string}[];
+  status: PassportStatus;
+  signatureValid: boolean;
+}
+
 export interface PublicVerification {
+  merkle?: MerkleMetadata | null;
   status: PassportStatus;
   signatureValid: boolean;
   companyName: string;

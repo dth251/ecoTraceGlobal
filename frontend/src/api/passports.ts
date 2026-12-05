@@ -1,6 +1,6 @@
 import type { PassportReadiness } from "@/api/ai";
 import { api, json, qs } from "@/api/client";
-import type { Passport, PublicVerification } from "@/types/domain";
+import type { MerkleProof, Passport, PublicVerification } from "@/types/domain";
 
 // TODO Sprint 5: hộ chiếu xanh
 export const passportsApi = {
@@ -15,4 +15,6 @@ export const passportsApi = {
   /** Công khai, không cần token, không thử refresh */
   verify: (code: string) =>
     api<PublicVerification>(`/public/verify/${encodeURIComponent(code)}`, {}, false),
+  proof: (code: string, sha256: string) =>
+    api<MerkleProof>(`/public/verify/${encodeURIComponent(code)}/proof${qs({ sha256 })}`, {}, false),
 };

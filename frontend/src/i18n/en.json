@@ -249,6 +249,25 @@
     "revoke": "Revoke"
   },
   "verify": {
+    "membership": {
+      "title": "Check a document",
+      "description": "Choose one original file (up to 25 MiB). Its bytes stay in your browser; only its SHA-256 hash is sent for verification.",
+      "fileLabel": "Choose original file",
+      "checking": "Hashing file and checking proof…",
+      "match": "This file belongs to the document set recorded when this passport was issued.",
+      "absent": "This file is not in this passport document set.",
+      "integrity": "The document proof could not be verified. Do not rely on this result.",
+      "revoked": "This passport has been revoked. Historical membership does not make it valid.",
+      "invalid": "Passport signature is invalid. Document verification is blocked.",
+      "unavailable": "Document verification is not available for this passport.",
+      "error": "Cannot complete verification. Check your connection and try again.",
+      "tooLarge": "File exceeds the 25 MiB limit. Choose the original file within this limit.",
+      "cryptoUnavailable": "Secure browser hashing is unavailable. Use HTTPS or localhost in a supported browser.",
+      "exactBytes": "Use the exact original file. Re-scanning, editing or re-exporting changes its hash.",
+      "retry": "Try again",
+      "details": "Technical details",
+      "scope": "This check covers the whole reporting period document set. It does not prove invoice authenticity, accuracy or allocation to this product."
+    },
     "title": "EcoTrace · Green Passport",
     "valid": "Signature valid",
     "revoked": "Revoked",
