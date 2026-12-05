@@ -10,7 +10,8 @@ RUN ./mvnw -q -B package -DskipTests
 # Runtime stage
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-RUN addgroup -S ecotrace && adduser -S ecotrace -G ecotrace
+RUN addgroup -S ecotrace && adduser -S ecotrace -G ecotrace \
+    && mkdir -p /app/data && chown ecotrace:ecotrace /app/data
 USER ecotrace
 COPY --from=build /workspace/target/*.jar app.jar
 EXPOSE 8080

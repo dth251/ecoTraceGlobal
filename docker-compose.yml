@@ -67,6 +67,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-me-at-least-32-characters-long!!}
       PUBLIC_VERIFY_BASE_URL: ${PUBLIC_VERIFY_BASE_URL:-http://localhost:5173/verify}
       AI_SERVICE_URL: http://ai-service:8001
+    volumes:
+      - backend_data:/app/data
     ports:
       - "8080:8080"
 
@@ -101,3 +103,4 @@ volumes:
   pg_data:
   minio_data:
   ai_data:
+  backend_data:
