@@ -1,7 +1,27 @@
 """Chuẩn hóa đơn vị, ngày, số sau khi LLM trích xuất."""
 import re
 from datetime import datetime
+from math import isfinite
 from typing import Optional
+
+
+def invoice_number_candidates(text: str) -> tuple[float, ...]:
+    """Đọc số in theo quy ước Việt/Anh, giữ cả hai cách đọc nếu dấu chưa rõ."""
+    text = text.strip().replace("\u00a0", " ").replace("\u202f", " ")
+    candidates = set()
+    for decimal_separator, grouping_separator in ((",", "."), (".", ",")):
+        whole, separator, fraction = text.partition(decimal_separator)
+        grouping = re.escape(grouping_separator)
+        plain = re.fullmatch(r"[+-]?[0-9]+", whole)
+        grouped = re.fullmatch(rf"[+-]?[1-9][0-9]{{0,2}}(?:(?:{grouping}[0-9]{{3}})+|(?: [0-9]{{3}})+)", whole)
+        if not (plain or grouped) or (separator and not re.fullmatch(r"[0-9]+", fraction)):
+            continue
+        digits = whole.replace(grouping_separator, "").replace(" ", "")
+        value = float(f"{digits}.{fraction}" if separator else digits)
+        if isfinite(value):
+            candidates.add(value)
+    return tuple(sorted(candidates))
+
 
 # đơn vị -> (đơn vị chuẩn, hệ số nhân)
 _UNIT_MAP = {

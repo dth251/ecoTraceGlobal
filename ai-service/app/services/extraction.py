@@ -1,5 +1,6 @@
 import logging
 import re
+from itertools import product
 from typing import Optional
 
 from app import cache
@@ -14,7 +15,7 @@ from app.factors import (
 )
 from app.gemini_client import generate_structured
 from app.mock_data import mock_extraction
-from app.normalize import normalize_currency, normalize_date, normalize_unit
+from app.normalize import invoice_number_candidates, normalize_currency, normalize_date, normalize_unit
 from app.prompts import EXTRACT_PROMPT
 from app.schemas import (
     ActivityType,
@@ -75,19 +76,54 @@ def _resolve_factor(raw: RawExtraction) -> Optional[str]:
     return code
 
 
+def _line_amount_matches(
+    quantity: Optional[float], unit_price: Optional[float], line_amount: Optional[float]
+) -> Optional[bool]:
+    """Đối chiếu các giá trị của cùng dòng, trước khi chuẩn hóa đơn vị."""
+    if not quantity or not unit_price or not line_amount:
+        return None
+    subtotal = quantity * unit_price
+    if not subtotal:
+        return None
+    return ARITH_RATIO[0] <= line_amount / subtotal <= ARITH_RATIO[1]
+
+
+def _resolve_line_numbers(raw: RawExtraction) -> tuple[RawExtraction, bool]:
+    """Chọn cách đọc có căn cứ và báo khi cần xem lại số lượng."""
+    fields = ("quantity", "unit_price", "line_amount")
+    printed = [(getattr(raw, f"{field}_text") or "").strip() for field in fields]
+    if not any(printed):
+        return raw, False
+
+    candidates = [
+        invoice_number_candidates(text) if text else (getattr(raw, field),)
+        for field, text in zip(fields, printed)
+    ]
+    checked = [(row, _line_amount_matches(*row)) for row in product(*candidates)]
+    matching_rows = [row for row, matches in checked if matches is True]
+    if matching_rows:
+        candidates = [tuple(set(values)) for values in zip(*matching_rows)]
+
+    resolved = {
+        field: values[0] if len(values) == 1 else None
+        for field, values in zip(fields, candidates)
+    }
+    unresolved_quantity = bool(printed[0]) and resolved["quantity"] is None
+    inconsistent_row = not matching_rows and any(matches is False for _, matches in checked)
+    return raw.model_copy(update=resolved), unresolved_quantity or inconsistent_row
+
+
 def consistency_flags(raw: RawExtraction, data: ExtractedInvoice) -> list[str]:
     """Kiểm tra xác định, không dựa vào confidence do LLM tự báo."""
     flags: list[str] = []
     act = data.activity_type
     # 1. Số học: số lượng x đơn giá phải khớp thành tiền dòng hàng (dùng số lượng gốc, trước khi đổi đơn vị)
-    if raw.quantity and raw.unit_price and raw.line_amount:
-        ratio = raw.line_amount / (raw.quantity * raw.unit_price)
-        if not ARITH_RATIO[0] <= ratio <= ARITH_RATIO[1]:
-            flags.append("quantity")
-    # 1b. Đơn giá suy ra (tổng tiền / số lượng) phải nằm trong khoảng giá thị trường
+    if _line_amount_matches(raw.quantity, raw.unit_price, raw.line_amount) is False:
+        flags.append("quantity")
+    # 1b. Đơn giá suy ra từ tiền cùng dòng phải nằm trong khoảng giá thị trường
     price_range = PRICE_RANGE_VND.get(data.factor_code or "") or (
         MATERIAL_PRICE_RANGE_VND if act == ActivityType.MATERIAL else None)
-    money = raw.line_amount or data.amount
+    money = raw.line_amount
     if (price_range and data.currency == "VND" and money and data.quantity
             and data.unit == FACTOR_UNIT.get(data.factor_code or "")):
         implied = money / data.quantity
@@ -115,6 +151,7 @@ def consistency_flags(raw: RawExtraction, data: ExtractedInvoice) -> list[str]:
 
 
 def build_result(raw: RawExtraction) -> ExtractedInvoice:
+    raw, review_quantity = _resolve_line_numbers(raw)
     qty, unit = normalize_unit(raw.quantity, raw.unit)
     conf = {c.field: c.confidence for c in raw.confidences}
 
@@ -139,7 +176,7 @@ def build_result(raw: RawExtraction) -> ExtractedInvoice:
         material_type=raw.material_type, confidence=conf, **transport,
     )
 
-    review: list[str] = []
+    review = ["quantity"] if review_quantity else []
     for field in REQUIRED[data.activity_type]:
         if getattr(data, field) is None:
             review.append(field)
