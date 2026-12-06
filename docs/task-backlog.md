@@ -164,7 +164,7 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 | K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [ ] |
 | K3 | Chuyển khóa ký hộ chiếu từ file sang dịch vụ quản lý khóa (KMS), có quy trình đổi khóa | Thắng | `SigningService`, `application-prod.yml` | 5 ngày | – | [x] |
 | K4 | Quên mật khẩu và xác thực email | Vanh | Backend `auth`; `pages/auth/` | 4 ngày | – | [ ] |
-| K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [ ] |
+| K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [~] |
 | K6 | Phiên bản và thu hồi hộ chiếu, QR cũ báo "đã có bản mới" | Vanh | Backend `passport`; `pages/passports/`, `pages/verify/` | 4 ngày | – | [ ] |
 
 ## Thuyết trình và kinh doanh

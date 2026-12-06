@@ -78,3 +78,6 @@ ai-service/eval/dataset_holdout2/
 backend/data/
 # File chứng từ lưu cục bộ khi chạy dev
 backend/storage/
+
+# K5: bản sao lưu CSDL chứa dữ liệu doanh nghiệp
+backups/
