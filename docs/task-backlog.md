@@ -121,7 +121,7 @@ Mục tiêu: trong các trường được tự duyệt, tỷ lệ sai không qu
 | A4 | Huấn luyện bộ phân loại "trường đúng hay sai" và hiệu chỉnh xác suất | Khải | File mới `app/services/confidence.py` | 5 ngày | A3 | [~] |
 | A5 | Conformal prediction: chọn ngưỡng tự duyệt sao cho tỷ lệ sai ≤ 1% | Khải | `confidence.py`, `eval/` | 5 ngày | A4 | [~] |
 | A6 | Màn hình nhập liệu: trường xanh (tự duyệt) và vàng (cần xem); cập nhật hợp đồng dữ liệu | Vanh | `pages/documents/entry/EntryForm.tsx`, `schemas.py`, `AiDtos.java`, `api/ai.ts` | 3 ngày | A5 | [ ] |
-| A7 | Báo cáo tỷ lệ tự duyệt và tỷ lệ sai thực tế sau mỗi lần chạy eval | Khải | `eval/reports/` | 2 ngày | A5 | [ ] |
+| A7 | Báo cáo tỷ lệ tự duyệt và tỷ lệ sai thực tế sau mỗi lần chạy eval | Khải | `eval/reports/` | 2 ngày | A5 | [~] |
 
 ## Module M: model AI mới
 

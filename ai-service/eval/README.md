@@ -110,3 +110,13 @@ Kết quả lần đầu (96 chứng từ giả lập, prompt v8, 1094 trường
 tự báo: 0,61; chỉ dùng luật: 0,73). Ngưỡng tự duyệt 90% số trường không bị gắn cờ, 2 trường sai lọt (0,21%),
 cận trên 0,98%. Chỉ dùng luật hiện tại thì tỷ lệ sai lọt là 1,05% (cận trên 1,73%). Đây là dữ liệu giả lập, ít
 bố cục, phương pháp chọn ngưỡng quyết định sau khi xem dữ liệu: phải hiệu chỉnh lại trên chứng từ thật.
+
+## Báo cáo tự duyệt sau mỗi lần chạy eval (A7)
+Mỗi báo cáo `run_eval.py` có thêm mục "Tự duyệt (A7)": số trường tự duyệt, số sai lọt, cận trên 95% của tỷ lệ sai,
+theo nhóm chứng từ và theo chất lượng ảnh, và số lỗi được giữ lại cho người xem. `python eval/auto_approve.py` chấm lại
+mọi báo cáo cũ bằng mô hình hiện tại và ghi bảng `eval/reports/auto_approve_history.md`; lần chạy đã dùng để huấn luyện
+được ghi "trong mẫu" vì tỷ lệ sai ở đó lạc quan.
+
+Kiểm chứng ngoài mẫu (`dataset_holdout2`, seed 11, 36 chứng từ chưa dùng để huấn luyện, 408 trường): tự duyệt 90,7%,
+0 trường sai lọt, cận trên 0,81% (đạt mục tiêu ≤ 1%). Cả 6 trường sai đều bị giữ lại, kể cả 3 trường mà luật không
+gắn cờ (số tiền và sản lượng đọc nhỏ đi 1000 lần). Vẫn là dữ liệu giả lập: cần lặp lại khi có chứng từ thật.

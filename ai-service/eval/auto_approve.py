@@ -129,7 +129,7 @@ def history(paths: list[Path], model: Optional[ConfidenceModel] = None) -> str:
         if s is None:
             continue
         o = s["overall"]
-        note = ", ".join(n for n, flag in (("trong mẫu", s["in_sample"]), ("chấm lại", s["rescored"])) if flag)
+        note = ", ".join(n for n, flag in (("trong mẫu" if s["in_sample"] else "ngoài mẫu", True), ("chấm lại", s["rescored"])) if flag)
         L.append(f"| {p.stem} | {report['meta']['dataset']} | {o['fields']} | {pct(o['approve_rate'])} | "
                  f"{o['wrong_approved']} ({pct(o['error_rate'], 2)}) | {pct(o['upper_bound'], 2)} | {note} |")
     L += ["", "Lần chạy \"trong mẫu\" đã dùng để huấn luyện và chọn ngưỡng nên tỷ lệ sai lạc quan. Chỉ các lần chạy "
@@ -150,6 +150,7 @@ def eval_reports() -> list[Path]:
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # console Windows thường là cp1252
     if load_model() is None:
         sys.exit("Chưa có mô hình: chạy eval/train_confidence.py trước.")
     md = history(eval_reports())
