@@ -51,6 +51,7 @@ def generate_structured(
     file_bytes: Optional[bytes] = None,
     mime_type: Optional[str] = None,
     retries: int = 2,
+    temperature: float = 0.1,
 ) -> T:
     """Gọi Gemini và ép đầu ra theo schema pydantic."""
     contents: list = []
@@ -61,7 +62,7 @@ def generate_structured(
     config = types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=schema,
-        temperature=0.1,
+        temperature=temperature,
     )
     last_err: Optional[Exception] = None
     for attempt in range(retries + 1):

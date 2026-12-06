@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "eval"))
 from app.cache import PROMPT_VERSION  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.services.extraction import extract_invoice  # noqa: E402
+from app.services.features import features_of  # noqa: E402
+from auto_approve import markdown as auto_approve_md, summarize as auto_approve_summary  # noqa: E402
 from scoring import SCORED_FIELDS, aggregate, score_document  # noqa: E402
 
 MIME = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -47,17 +49,18 @@ def run(dataset: Path, limit: int | None, sleep: float):
     for i, lb in enumerate(labels, 1):
         path = dataset / lb["file"]
         start = time.perf_counter()
-        pred, error = None, None
+        pred, features, error = None, None, None
         try:
             res = extract_invoice(path.read_bytes(), MIME[path.suffix.lower()])
             pred = res.data.model_dump(mode="json")
+            features = features_of(res)
         except Exception as e:  # ghi nhận lỗi gọi API như một chứng từ thất bại
             error = str(e)[:300]
         ms = int((time.perf_counter() - start) * 1000)
         s = score_document(lb, pred)
         s["elapsed_ms"], s["error"] = ms, error
         scored.append(s)
-        raw.append({"file": lb["file"], "predicted": pred, "error": error})
+        raw.append({"file": lb["file"], "predicted": pred, "features": features, "error": error})
         mark = "OK " if s["critical_ok"] else "ERR"
         detail = "; ".join(f"{e['field']}: {e['expected']} -> {e['predicted']}" for e in s["errors"][:3])
         print(f"[{i:02d}/{len(labels)}] {mark} {lb['file']:42} {ms:6d}ms {error or detail}")
@@ -66,7 +69,7 @@ def run(dataset: Path, limit: int | None, sleep: float):
     return scored, raw
 
 
-def build_report(scored: list[dict], meta: dict) -> tuple[str, dict]:
+def build_report(scored: list[dict], meta: dict, raw: list[dict] | None = None) -> tuple[str, dict]:
     overall = aggregate(scored)
     by_type = {t: aggregate([d for d in scored if d["doc_type"] == t]) for t in TYPE_VI}
     by_quality = {"Ảnh sạch": aggregate([d for d in scored if d["degradation"] == "clean"]),
@@ -125,6 +128,10 @@ def build_report(scored: list[dict], meta: dict) -> tuple[str, dict]:
         L += [f"| {e} | {p} | {n} |" for (_, e, p), n in confusion.most_common()]
         L.append("")
 
+    auto = auto_approve_summary(scored, raw or [], meta.get("stem", ""))
+    if auto:
+        L += auto_approve_md(auto)
+
     L += ["## Chi tiết lỗi", "", "| Chứng từ | Trường | Loại lỗi | Đáp án | AI trả | Đã gắn cờ |", "|---|---|---|---|---|---|"]
     for d in scored:
         if d.get("error"):
@@ -135,7 +142,7 @@ def build_report(scored: list[dict], meta: dict) -> tuple[str, dict]:
     L += ["", "> Dữ liệu là chứng từ giả lập (hư cấu). Kết quả này không thay thế đánh giá trên chứng từ thật."]
 
     data = {"meta": meta, "overall": overall, "by_type": by_type, "by_quality": by_quality,
-            "by_degradation": by_deg, "per_field": per_field, "documents": scored}
+            "by_degradation": by_deg, "per_field": per_field, "auto_approve": auto, "documents": scored}
     return "\n".join(L), data
 
 
@@ -144,6 +151,8 @@ def main():
     ap.add_argument("--dataset", default=str(ROOT / "eval" / "dataset"))
     ap.add_argument("--tag", default=PROMPT_VERSION)
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--reread", choices=["off", "flagged", "all"],
+                    help="A2: đọc lại để đo độ nhất quán; 'all' khi tạo dữ liệu train cho A4")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--sleep", type=float, default=0, help="nghỉ giữa các lần gọi (giây) để tránh giới hạn tốc độ")
     args = ap.parse_args()
@@ -152,17 +161,21 @@ def main():
         sys.exit("Cần GEMINI_API_KEY và MOCK_MODE=false để đánh giá.")
     if args.no_cache:
         settings.cache_enabled = False
+    if args.reread:
+        settings.reread_mode = args.reread
 
     dataset = Path(args.dataset)
     meta = {"tag": args.tag, "time": datetime.now().strftime("%Y-%m-%d %H:%M"), "model": settings.gemini_model,
             "prompt_version": PROMPT_VERSION, "threshold": settings.review_threshold,
-            "dataset": dataset.name, "cache": "tắt" if args.no_cache else "bật"}
+            "dataset": dataset.name, "cache": "tắt" if args.no_cache else "bật",
+            "reread": f"{settings.reread_mode} x{settings.reread_count}"}
     scored, raw = run(dataset, args.limit, args.sleep)
-    md, data = build_report(scored, meta)
+    stem = f"{datetime.now():%Y%m%d_%H%M}_{args.tag}"
+    meta["stem"] = stem
+    md, data = build_report(scored, meta, raw)
 
     out = ROOT / "eval" / "reports"
     out.mkdir(parents=True, exist_ok=True)
-    stem = f"{datetime.now():%Y%m%d_%H%M}_{args.tag}"
     (out / f"{stem}.md").write_text(md, encoding="utf-8")
     (out / f"{stem}.json").write_text(json.dumps({**data, "raw": raw}, ensure_ascii=False, indent=2), encoding="utf-8")
 

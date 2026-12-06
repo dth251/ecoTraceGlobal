@@ -69,6 +69,7 @@ Thumbs.db
 # Bộ dữ liệu giả lập sinh lại được bằng seed (xem ai-service/eval/README.md)
 ai-service/eval/dataset/
 ai-service/eval/dataset_holdout/
+ai-service/eval/dataset_holdout2/
 
 # Tài liệu Word nội bộ (không phải mã nguồn)
 *.docx
