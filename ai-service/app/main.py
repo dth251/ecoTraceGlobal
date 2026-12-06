@@ -6,7 +6,9 @@ from typing import List, Optional
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import usage
 from app.config import settings
+from app.observability import metrics, request_middleware, setup_logging
 from app.demo.emission_calc import calculate
 from app.database import engine, init_db
 from app.db_service import (
@@ -38,7 +40,7 @@ from app.schemas import (
 from app.services import classification, optimization, passport
 from app.services.extraction import ExtractionInputError, extract_invoice
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+setup_logging(settings.log_format, settings.log_level)
 log = logging.getLogger("ai.main")
 
 
@@ -50,7 +52,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="EcoTrace AI Service", version="0.2.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+                   expose_headers=["X-Request-ID"])
+app.middleware("http")(request_middleware)
 
 
 @app.get("/health")
@@ -72,6 +76,18 @@ def health():
             "url_type": settings.database_url.split(":")[0] if settings.database_url else "sqlite",
         },
     }
+
+
+@app.get("/ai/metrics")
+def service_metrics():
+    """K5: số request, lỗi 5xx, thời gian xử lý theo đường dẫn và 20 lỗi gần nhất (từ lúc khởi động)."""
+    return metrics.snapshot()
+
+
+@app.get("/ai/usage")
+def gemini_usage(days: int = Query(30, ge=1, le=365)):
+    """K5: số lần gọi, token và chi phí Gemini ước tính trong N ngày gần nhất, theo ngày và theo thao tác."""
+    return usage.summary(days)
 
 
 @app.post("/ai/extract-invoice", response_model=ExtractionResponse)

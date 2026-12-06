@@ -79,6 +79,18 @@ Xác nhận & chỉnh sửa (sửa dữ liệu rồi tính lại), Inventory, G�
 | GET | `/ai/history/stats` | Thống kê số lượng, tỉ lệ cache hit, thời gian xử lý trung bình |
 | POST | `/ai/feedback` | Tiếp nhận phản hồi & chỉnh sửa của kiểm toán viên |
 | GET | `/health` | Trạng thái server & kết nối CSDL |
+| GET | `/ai/metrics` | K5: số request, lỗi 4xx/5xx, thời gian xử lý theo đường dẫn và 20 lỗi gần nhất (từ lúc khởi động) |
+| GET | `/ai/usage?days=30` | K5: số lần gọi, token (vào/ra/suy nghĩ) và chi phí Gemini ước tính theo ngày và theo thao tác |
+
+## Log, chi phí và sao lưu (K5)
+- `LOG_FORMAT=json`: mỗi dòng log là một JSON có `request_id`; mặc định `text`. Mỗi request nhận `X-Request-ID` từ
+  backend (hoặc tự sinh) và trả lại trong header; lỗi chưa xử lý trả 500 kèm `request_id` để lần ra trong log.
+- Mỗi lần gọi Gemini ghi một dòng vào bảng `ai_gemini_usage` (token, chi phí ước tính, thời gian, lỗi). Giá đặt qua
+  `GEMINI_INPUT_PRICE_PER_MTOK`, `GEMINI_OUTPUT_PRICE_PER_MTOK` (token suy nghĩ tính như token ra),
+  `GEMINI_EMBED_PRICE_PER_MTOK`; `GEMINI_DAILY_BUDGET_USD` > 0 thì log cảnh báo khi vượt ngân sách ngày.
+- Sao lưu: `python scripts/backup_db.py` (ở gốc repo) chạy `pg_dump` cho CSDL backend và chép SQLite của ai-service
+  vào `backups/` (đã gitignore), giải nén thử để chắc file đọc được, xóa bản cũ hơn `--keep-days`. `--restore-check`
+  khôi phục thử vào CSDL tạm, cần tài khoản có quyền CREATEDB (`PGADMIN_USER`/`PGADMIN_PASSWORD`).
 
 ## Hợp đồng với backend/frontend
 Phản hồi giữ nguyên khối `data` gốc và **thêm** các trường mà backend (`AiDtos.java`) và frontend (`api/ai.ts`) đang chờ:

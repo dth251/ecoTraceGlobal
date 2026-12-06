@@ -22,6 +22,14 @@ class Settings(BaseSettings):
     passport_min_score: int = 85
     passport_allocation_tolerance_pct: float = 1.0
     database_url: str = f"sqlite:///{DEFAULT_DATA_DIR.as_posix()}/ai_service.db"
+    # K5: log và chi phí. Giá USD / 1 triệu token theo bảng giá công bố của gemini-2.5-flash và gemini-embedding-001
+    # (kiểm tra lại tại https://ai.google.dev/gemini-api/docs/pricing khi đổi model)
+    log_format: str = "text"  # text | json
+    log_level: str = "INFO"
+    gemini_input_price_per_mtok: float = 0.30
+    gemini_output_price_per_mtok: float = 2.50  # gồm cả token suy nghĩ
+    gemini_embed_price_per_mtok: float = 0.15
+    gemini_daily_budget_usd: float = 0.0  # > 0: log cảnh báo khi chi phí trong ngày (UTC) vượt mức này
 
 
 settings = Settings()
