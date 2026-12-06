@@ -133,4 +133,50 @@ public final class AiDtos {
             String source, // AI, RULES
             boolean mock
     ) {}
+
+    // --- M2: phát hiện bất thường theo tháng (POST /ai/anomalies) ---
+
+    public record AnomalyActivity(
+            String id,
+            String category,
+            @JsonProperty("sub_category") String subCategory,
+            double quantity,
+            String unit,
+            String date // YYYY-MM-DD
+    ) {}
+
+    public record AnomalyProduction(
+            @JsonProperty("period_start") String periodStart,
+            @JsonProperty("period_end") String periodEnd,
+            double tonnes
+    ) {}
+
+    public record AnomalyRequest(
+            @JsonProperty("period_start") String periodStart,
+            @JsonProperty("period_end") String periodEnd,
+            List<AnomalyActivity> activities,
+            List<AnomalyProduction> production,
+            String language
+    ) {}
+
+    public record AnomalyItem(
+            String type, // SPIKE, DROP, RATIO_SHIFT, INTENSITY, NEAR_DUPLICATE, UNUSUAL_MONTH
+            String severity,
+            String series,
+            String month,
+            Double value,
+            Double baseline,
+            Double score,
+            String hint, // EXTRA_ZERO, MISSING_ZERO, UNIT_1000
+            @JsonProperty("activity_ids") List<String> activityIds,
+            String message,
+            @JsonProperty("message_en") String messageEn
+    ) {}
+
+    public record AnomalyResponse(
+            List<AnomalyItem> anomalies,
+            @JsonProperty("months_analyzed") int monthsAnalyzed,
+            @JsonProperty("series_analyzed") int seriesAnalyzed,
+            List<String> methods
+    ) {}
 }

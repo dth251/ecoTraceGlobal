@@ -372,3 +372,49 @@ class PassportReadiness(BaseModel):
     overall_assessment: str
     source: str  # AI | RULES
     mock: bool = False
+
+
+# --- M2: phát hiện bất thường theo tháng ---
+
+class AnomalyActivity(BaseModel):
+    id: str
+    category: str  # ELECTRICITY | STATIONARY_FUEL | PURCHASED_MATERIAL | ... (hạng mục của backend)
+    sub_category: Optional[str] = None
+    quantity: float
+    unit: str  # backend gửi đơn vị chuẩn của hạng mục (kWh, litre, kg, tkm) khi quy đổi được
+    date: str  # YYYY-MM-DD
+
+
+class AnomalyProduction(BaseModel):
+    period_start: str
+    period_end: str
+    tonnes: float
+
+
+class AnomalyRequest(BaseModel):
+    period_start: str  # chỉ báo bất thường trong kỳ này; dữ liệu trước kỳ dùng làm mốc so sánh
+    period_end: str
+    activities: list[AnomalyActivity]
+    production: list[AnomalyProduction] = []
+    language: str = "vi"
+
+
+class Anomaly(BaseModel):
+    type: str  # SPIKE | DROP | INTENSITY | NEAR_DUPLICATE | UNUSUAL_MONTH
+    severity: str = "WARNING"  # bất thường thống kê chỉ cảnh báo, người dùng xác nhận
+    series: str  # vd. ELECTRICITY/kWh
+    month: Optional[str] = None  # YYYY-MM
+    value: Optional[float] = None
+    baseline: Optional[float] = None  # trung vị các tháng/kỳ khác
+    score: Optional[float] = None  # độ lệch chuẩn hóa (robust z) hoặc điểm Isolation Forest
+    hint: Optional[str] = None  # vd. EXTRA_ZERO, MISSING_ZERO, UNIT_1000
+    activity_ids: list[str] = []
+    message: str
+    message_en: str
+
+
+class AnomalyResponse(BaseModel):
+    anomalies: list[Anomaly]
+    months_analyzed: int
+    series_analyzed: int
+    methods: list[str]  # phương pháp đã chạy được với lượng dữ liệu hiện có

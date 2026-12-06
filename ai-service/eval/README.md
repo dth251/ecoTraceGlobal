@@ -89,3 +89,19 @@ Chạy `python eval/reliability.py` để sinh `eval/reports/reliability.md`. K�
 Nếu không thấy lỗi nào trong n mẫu độc lập, cận trên của tỷ lệ lỗi lọt xấp xỉ 3/n:
 30 chứng từ cho ≤10%, 60 cho ≤5%, 150 cho ≤2%. Nên lấy từ ít nhất 15–20 nhà cung cấp khác nhau
 (nhiều bố cục quan trọng hơn nhiều bản của cùng một nhà cung cấp), có cả ảnh chụp điện thoại.
+
+## Phát hiện bất thường theo tháng (M2)
+```
+.venv\Scripts\python eval\run_anomaly_eval.py     # dữ liệu giả lập có cài lỗi, xuất eval/reports/*_m2_anomaly.md
+```
+`app/services/anomaly.py`, API `POST /ai/anomalies`; backend gọi qua kiểm tra `ANOMALY_DETECTION` trong
+`GET /reconciliation` (thẻ "Kiểm tra hồ sơ", B8). So mỗi tháng trong kỳ với tối đa 24 tháng trước của chính doanh nghiệp:
+SPIKE/DROP (robust z theo MAD, lệch ≥ 50%, gợi ý thừa/thiếu số 0 hoặc nhầm đơn vị), RATIO_SHIFT (tỷ lệ điện/nguyên liệu),
+INTENSITY (điện/tấn so với các kỳ trước), NEAR_DUPLICATE (chứng từ gần giống nhau làm tháng có thêm chứng từ),
+UNUSUAL_MONTH (Isolation Forest học các tháng trước kỳ). Chỉ cảnh báo, không chặn cấp hộ chiếu; dưới 7 tháng dữ liệu thì bỏ qua.
+
+Kết quả (60 nhà máy giả lập mỗi bộ, ngưỡng chỉnh trên seed 1): bộ kiểm chứng seed 2 bắt 48/51 lỗi (94%), 91% cảnh báo
+đúng, 0,15 cảnh báo thừa mỗi nhà máy sạch mỗi năm. Sót chủ yếu là thiếu số 0 ở một trong nhiều hóa đơn nguyên liệu của
+cùng tháng (tổng tháng chỉ giảm ít). Cảnh báo thừa đến từ xu hướng tăng/mùa vụ mạnh vì mốc so sánh là trung vị chưa trừ
+xu hướng. Isolation Forest không bắt thêm lỗi nào trên bộ giả lập (ngưỡng để chặt để không báo thừa); RATIO_SHIFT mới
+là thứ bắt được tổ hợp điện tăng/nguyên liệu giảm. Dữ liệu thật biến động hơn: cần đo lại khi có nhiều tháng thật.
