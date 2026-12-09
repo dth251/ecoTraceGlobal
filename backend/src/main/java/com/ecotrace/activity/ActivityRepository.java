@@ -15,5 +15,9 @@ public interface ActivityRepository extends JpaRepository<ActivityData, UUID> {
             UUID organizationId, UUID periodId, ActivityCategory category);
 
     List<ActivityData> findAllBySourceDocumentId(UUID sourceDocumentId);
+
+    /** Lịch sử nhiều kỳ của doanh nghiệp (M2 so mỗi tháng với các tháng trước). */
+    List<ActivityData> findAllByOrganizationIdAndActivityDateBetweenOrderByActivityDateAsc(
+            UUID organizationId, java.time.LocalDate from, java.time.LocalDate to);
 }
 

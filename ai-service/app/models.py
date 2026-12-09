@@ -38,6 +38,7 @@ class ExtractionLog(Base):
     model_name = Column(String(64), nullable=True)
     confidence_score = Column(Float, nullable=True)
     extracted_data_json = Column(Text, nullable=True)
+    features_json = Column(Text, nullable=True)  # đặc trưng từng trường (A1), đầu vào train bộ phân loại
 
     created_at = Column(DateTime, default=get_current_time, nullable=False)
 
@@ -76,6 +77,24 @@ class PassportAuditLog(Base):
     recommendations_json = Column(Text, nullable=True)
 
     created_at = Column(DateTime, default=get_current_time, nullable=False)
+
+
+class GeminiUsage(Base):
+    """K5: token và chi phí ước tính của mỗi lần gọi Gemini."""
+    __tablename__ = "ai_gemini_usage"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    created_at = Column(DateTime, default=get_current_time, nullable=False, index=True)
+    model = Column(String(64), nullable=False)
+    operation = Column(String(64), nullable=False)  # tên schema đầu ra (RawExtraction...) hoặc "embed"
+    prompt_tokens = Column(Integer, default=0, nullable=False)
+    output_tokens = Column(Integer, default=0, nullable=False)
+    thinking_tokens = Column(Integer, default=0, nullable=False)
+    cost_usd = Column(Float, default=0.0, nullable=False)
+    latency_ms = Column(Float, default=0.0, nullable=False)
+    ok = Column(Boolean, default=True, nullable=False)
+    error = Column(Text, nullable=True)
+    request_id = Column(String(64), nullable=True)
 
 
 class AuditFeedback(Base):

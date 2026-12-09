@@ -89,3 +89,50 @@ Chạy `python eval/reliability.py` để sinh `eval/reports/reliability.md`. K�
 Nếu không thấy lỗi nào trong n mẫu độc lập, cận trên của tỷ lệ lỗi lọt xấp xỉ 3/n:
 30 chứng từ cho ≤10%, 60 cho ≤5%, 150 cho ≤2%. Nên lấy từ ít nhất 15–20 nhà cung cấp khác nhau
 (nhiều bố cục quan trọng hơn nhiều bản của cùng một nhà cung cấp), có cả ảnh chụp điện thoại.
+
+## Độ tin cậy từng trường và tự duyệt (A1–A5)
+```
+.venv\Scripts\python eval\run_eval.py --dataset eval/dataset --reread all --tag a2_bo36   # A1+A2: đặc trưng + đọc lại
+.venv\Scripts\python eval\build_training_set.py     # A3: eval/training/fields.jsonl (+ phản hồi kiểm toán viên)
+.venv\Scripts\python eval\train_confidence.py       # A4+A5: app/confidence_model.json + eval/reports/*_confidence.md
+```
+- **A1** (`app/services/features.py`): mỗi trường ghi độ tin cậy Gemini tự báo, tên các kiểm tra xác định gắn cờ,
+  định dạng giá trị; mỗi chứng từ ghi chất lượng ảnh (cả ảnh nhúng trong PDF quét). Lưu ở `ai_extraction_logs.features_json`.
+- **A2** (`app/services/consistency.py`): chứng từ bị gắn cờ được đọc lại 2 lần ở nhiệt độ 0,7 (`REREAD_MODE`);
+  trường ra giá trị khác nhau bị đưa vào `review_fields` với lý do `unstable_reads`.
+- **A3**: một dòng cho mỗi trường có đáp án, nhãn sai/đúng; nhóm theo bố cục để chia fold.
+- **A4** (`app/services/confidence.py`): hồi quy logistic + hiệu chỉnh Platt, chia fold theo bố cục.
+- **A5**: trường xanh = không bị luật gắn cờ và p(sai) ≤ ngưỡng; ngưỡng chọn bằng Learn-then-Test (Bonferroni trên
+  10 mức tự duyệt) để cận trên 95% của tỷ lệ sai trong trường xanh ≤ 1%. Kết quả ghi vào đặc trưng (`p_error`,
+  `auto_approved`), **chưa** trả qua API: hợp đồng dữ liệu cho màn hình xanh/vàng thuộc A6.
+
+Kết quả lần đầu (96 chứng từ giả lập, prompt v8, 1094 trường, 22 trường sai): AUC 0,93 (chỉ dùng độ tin cậy Gemini
+tự báo: 0,61; chỉ dùng luật: 0,73). Ngưỡng tự duyệt 90% số trường không bị gắn cờ, 2 trường sai lọt (0,21%),
+cận trên 0,98%. Chỉ dùng luật hiện tại thì tỷ lệ sai lọt là 1,05% (cận trên 1,73%). Đây là dữ liệu giả lập, ít
+bố cục, phương pháp chọn ngưỡng quyết định sau khi xem dữ liệu: phải hiệu chỉnh lại trên chứng từ thật.
+
+## Báo cáo tự duyệt sau mỗi lần chạy eval (A7)
+Mỗi báo cáo `run_eval.py` có thêm mục "Tự duyệt (A7)": số trường tự duyệt, số sai lọt, cận trên 95% của tỷ lệ sai,
+theo nhóm chứng từ và theo chất lượng ảnh, và số lỗi được giữ lại cho người xem. `python eval/auto_approve.py` chấm lại
+mọi báo cáo cũ bằng mô hình hiện tại và ghi bảng `eval/reports/auto_approve_history.md`; lần chạy đã dùng để huấn luyện
+được ghi "trong mẫu" vì tỷ lệ sai ở đó lạc quan.
+
+Kiểm chứng ngoài mẫu (`dataset_holdout2`, seed 11, 36 chứng từ chưa dùng để huấn luyện, 408 trường): tự duyệt 90,7%,
+0 trường sai lọt, cận trên 0,81% (đạt mục tiêu ≤ 1%). Cả 6 trường sai đều bị giữ lại, kể cả 3 trường mà luật không
+gắn cờ (số tiền và sản lượng đọc nhỏ đi 1000 lần). Vẫn là dữ liệu giả lập: cần lặp lại khi có chứng từ thật.
+
+## Phát hiện bất thường theo tháng (M2)
+```
+.venv\Scripts\python eval\run_anomaly_eval.py     # dữ liệu giả lập có cài lỗi, xuất eval/reports/*_m2_anomaly.md
+```
+`app/services/anomaly.py`, API `POST /ai/anomalies`; backend gọi qua kiểm tra `ANOMALY_DETECTION` trong
+`GET /reconciliation` (thẻ "Kiểm tra hồ sơ", B8). So mỗi tháng trong kỳ với tối đa 24 tháng trước của chính doanh nghiệp:
+SPIKE/DROP (robust z theo MAD, lệch ≥ 50%, gợi ý thừa/thiếu số 0 hoặc nhầm đơn vị), RATIO_SHIFT (tỷ lệ điện/nguyên liệu),
+INTENSITY (điện/tấn so với các kỳ trước), NEAR_DUPLICATE (chứng từ gần giống nhau làm tháng có thêm chứng từ),
+UNUSUAL_MONTH (Isolation Forest học các tháng trước kỳ). Chỉ cảnh báo, không chặn cấp hộ chiếu; dưới 7 tháng dữ liệu thì bỏ qua.
+
+Kết quả (60 nhà máy giả lập mỗi bộ, ngưỡng chỉnh trên seed 1): bộ kiểm chứng seed 2 bắt 48/51 lỗi (94%), 91% cảnh báo
+đúng, 0,15 cảnh báo thừa mỗi nhà máy sạch mỗi năm. Sót chủ yếu là thiếu số 0 ở một trong nhiều hóa đơn nguyên liệu của
+cùng tháng (tổng tháng chỉ giảm ít). Cảnh báo thừa đến từ xu hướng tăng/mùa vụ mạnh vì mốc so sánh là trung vị chưa trừ
+xu hướng. Isolation Forest không bắt thêm lỗi nào trên bộ giả lập (ngưỡng để chặt để không báo thừa); RATIO_SHIFT mới
+là thứ bắt được tổ hợp điện tăng/nguyên liệu giảm. Dữ liệu thật biến động hơn: cần đo lại khi có nhiều tháng thật.

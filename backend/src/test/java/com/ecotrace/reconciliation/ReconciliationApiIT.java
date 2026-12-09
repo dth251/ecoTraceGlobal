@@ -80,8 +80,13 @@ class ReconciliationApiIT extends PostgresIntegrationTestSupport {
         ReconciliationReport report = controller.report(s.periodId());
         assertThat(report.industry()).isEqualTo(Industry.TEXTILE);
         assertThat(report.checks()).extracting(CheckResult::code)
-                .containsExactly("MASS_BALANCE", "ENERGY_INTENSITY", "SHIPMENT_MATCH", "PERIOD_CONTINUITY");
-        assertThat(report.checks()).allSatisfy(c -> assertThat(c.status()).isEqualTo(CheckStatus.PASSED));
+                .containsExactly("MASS_BALANCE", "ENERGY_INTENSITY", "SHIPMENT_MATCH", "PERIOD_CONTINUITY",
+                        "ANOMALY_DETECTION");
+        assertThat(report.checks()).filteredOn(c -> !c.code().equals("ANOMALY_DETECTION"))
+                .allSatisfy(c -> assertThat(c.status()).isEqualTo(CheckStatus.PASSED));
+        // M2: một quý dữ liệu chưa đủ lịch sử để so (cần 7 tháng), bỏ qua mà không gọi AI service
+        assertThat(report.checks()).filteredOn(c -> c.code().equals("ANOMALY_DETECTION"))
+                .singleElement().satisfies(c -> assertThat(c.status()).isEqualTo(CheckStatus.SKIPPED));
         assertThat(report.status()).isEqualTo(CheckStatus.PASSED);
         assertThat(report.checks().get(0).activityIds()).hasSize(1);
     }

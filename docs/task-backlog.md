@@ -128,13 +128,13 @@ Mục tiêu: trong các trường được tự duyệt, tỷ lệ sai không qu
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Ghi lại đặc trưng của từng trường khi đọc: độ tin cậy LLM báo, kết quả các kiểm tra xác định, chất lượng ảnh | Khải | `app/services/extraction.py`, `app/models.py` | 3 ngày | – | [ ] |
-| A2 | Đọc 2–3 lần và đo độ nhất quán giữa các lần (chỉ với chứng từ bị gắn cờ để tiết kiệm chi phí) | Khải | `extraction.py`, `gemini_client.py` | 3 ngày | A1 | [ ] |
-| A3 | Tạo tập huấn luyện từ bộ eval và phản hồi của kiểm toán viên | Khải | `eval/`, bảng `ai_audit_feedbacks` | 3 ngày | P3, A1 | [ ] |
-| A4 | Huấn luyện bộ phân loại "trường đúng hay sai" và hiệu chỉnh xác suất | Khải | File mới `app/services/confidence.py` | 5 ngày | A3 | [ ] |
-| A5 | Conformal prediction: chọn ngưỡng tự duyệt sao cho tỷ lệ sai ≤ 1% | Khải | `confidence.py`, `eval/` | 5 ngày | A4 | [ ] |
+| A1 | Ghi lại đặc trưng của từng trường khi đọc: độ tin cậy LLM báo, kết quả các kiểm tra xác định, chất lượng ảnh | Khải | `app/services/extraction.py`, `app/models.py` | 3 ngày | – | [~] |
+| A2 | Đọc 2–3 lần và đo độ nhất quán giữa các lần (chỉ với chứng từ bị gắn cờ để tiết kiệm chi phí) | Khải | `extraction.py`, `gemini_client.py` | 3 ngày | A1 | [~] |
+| A3 | Tạo tập huấn luyện từ bộ eval và phản hồi của kiểm toán viên | Khải | `eval/`, bảng `ai_audit_feedbacks` | 3 ngày | P3, A1 | [~] |
+| A4 | Huấn luyện bộ phân loại "trường đúng hay sai" và hiệu chỉnh xác suất | Khải | File mới `app/services/confidence.py` | 5 ngày | A3 | [~] |
+| A5 | Conformal prediction: chọn ngưỡng tự duyệt sao cho tỷ lệ sai ≤ 1% | Khải | `confidence.py`, `eval/` | 5 ngày | A4 | [~] |
 | A6 | Màn hình nhập liệu: trường xanh (tự duyệt) và vàng (cần xem); cập nhật hợp đồng dữ liệu | Vanh | `pages/documents/entry/EntryForm.tsx`, `schemas.py`, `AiDtos.java`, `api/ai.ts` | 3 ngày | A5 | [ ] |
-| A7 | Báo cáo tỷ lệ tự duyệt và tỷ lệ sai thực tế sau mỗi lần chạy eval | Khải | `eval/reports/` | 2 ngày | A5 | [ ] |
+| A7 | Báo cáo tỷ lệ tự duyệt và tỷ lệ sai thực tế sau mỗi lần chạy eval | Khải | `eval/reports/` | 2 ngày | A5 | [~] |
 
 ## Module M: model AI mới
 
@@ -143,7 +143,7 @@ Hai model không cần train nặng, làm được ngay với dữ liệu công 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Gợi ý hệ số phát thải: embedding tên hàng và mô tả hệ số, tìm 5 hệ số gần nhất rồi xếp hạng lại; bộ đánh giá 100–200 cặp "tên hàng → hệ số", đo top-1 và top-3 | Hoàng | `app/services/classification.py`, `app/factors.py`, `eval/` | 8 ngày | P2 | [ ] |
-| M2 | Phát hiện bất thường theo tháng: kWh trên mỗi tấn, nhảy đột biến, nhập trùng (Isolation Forest + ngưỡng thống kê); dữ liệu giả lập có lỗi cài sẵn; hiển thị trên thẻ "Kiểm tra hồ sơ" (B8) | Khải | File mới `app/services/anomaly.py`, `main.py` | 8 ngày | B6 | [ ] |
+| M2 | Phát hiện bất thường theo tháng: kWh trên mỗi tấn, nhảy đột biến, nhập trùng (Isolation Forest + ngưỡng thống kê); dữ liệu giả lập có lỗi cài sẵn; hiển thị trên thẻ "Kiểm tra hồ sơ" (B8) | Khải | File mới `app/services/anomaly.py`, `main.py` | 8 ngày | B6 | [~] |
 
 ## Module D: lập kế hoạch giảm phát thải tối ưu
 
@@ -177,7 +177,7 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 | K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [x] |
 | K3 | Chuyển khóa ký hộ chiếu từ file sang dịch vụ quản lý khóa (KMS), có quy trình đổi khóa | Thắng | `SigningService`, `application-prod.yml` | 5 ngày | – | [x] |
 | K4 | Quên mật khẩu và xác thực email | Vanh | Backend `auth`; `pages/auth/` | 4 ngày | – | [ ] |
-| K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [ ] |
+| K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [~] |
 | K6 | Phiên bản và thu hồi hộ chiếu, QR cũ báo "đã có bản mới" | Vanh | Backend `passport`; `pages/passports/`, `pages/verify/` | 4 ngày | – | [ ] |
 
 ## Thuyết trình và kinh doanh
