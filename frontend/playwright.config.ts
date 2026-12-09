@@ -13,7 +13,7 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } } },
-    { name: "mobile", use: { ...devices["Pixel 5"] }, testMatch: /verify-passport\.spec\.ts/ },
+    { name: "mobile", use: { ...devices["Pixel 5"] }, testMatch: /(verify-passport|industry-profile)\.spec\.ts/ },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
