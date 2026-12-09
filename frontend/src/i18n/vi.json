@@ -81,9 +81,9 @@
   },
   "onboarding": {
     "title": "Thiết lập ban đầu",
-    "step1Title": "1. Nhà máy đầu tiên",
-    "step2Title": "2. Sản phẩm chính",
-    "step3Title": "3. Kỳ báo cáo",
+    "step1Title": "2. Nhà máy đầu tiên",
+    "step2Title": "3. Sản phẩm chính",
+    "step3Title": "4. Kỳ báo cáo",
     "facilityName": "Tên nhà máy",
     "facilityAddress": "Địa chỉ",
     "country": "Quốc gia",

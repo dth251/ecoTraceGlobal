@@ -81,9 +81,9 @@
   },
   "onboarding": {
     "title": "Initial Setup",
-    "step1Title": "1. First Facility",
-    "step2Title": "2. Main Products",
-    "step3Title": "3. Reporting Period",
+    "step1Title": "2. First Facility",
+    "step2Title": "3. Main Products",
+    "step3Title": "4. Reporting Period",
     "facilityName": "Facility name",
     "facilityAddress": "Address",
     "country": "Country",
