@@ -50,3 +50,7 @@ Review độc lập (model gpt-6.2-astra) kết thúc; một lượt sửa, khô
 **Các phần reviewer không đánh giá — quyết định giữ phạm vi:** AI/anomaly và báo cáo upstream không phải thay đổi B1 (không khẳng định chất lượng AI); xung đột sửa đồng thời vẫn chưa có ETag/version (có thể bị lần lưu sau ghi đè); luồng quay lui wizard cũ ngoài Back mới giữ nguyên (có thể còn hạn chế tạo trùng trước đây); độ chính xác khoa học của định mức seed không xác nhận trong task này (nhãn nguồn/giả định vẫn bắt buộc).
 
 Chưa merge nhánh tính năng vào main hoặc push. Demo DB riêng và các server localhost còn chạy để kiểm tra.
+
+## Dọn scratch
+
+Sau khi commit sửa review `8747d5f`, đã kiểm tra đường dẫn tuyệt đối và không có reparse point trong thư mục scratch riêng B1. Lệnh xóa `.superpowers/sdd/2026-12-10-b1-industry-profile` bị automatic approval review từ chối trước thực thi (`blocked by policy`, không nêu lý do chi tiết). Không thử cơ chế khác để xóa. Thư mục vẫn còn, đã được `.gitignore` loại khỏi Git; không ảnh hưởng chức năng và không cần người dùng thao tác để dùng B1.
