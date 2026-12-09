@@ -1,5 +1,7 @@
 // Query key tập trung (mục 20.4)
 export const keys = {
+  industryProfile: (session: string) => ["industry-profile", session] as const,
+  effectiveNorms: (session: string) => ["effective-norms", session] as const,
   organization: () => ["organization"] as const,
   facilities: () => ["facilities"] as const,
   periods: (facilityId: string | null) => ["periods", facilityId] as const,

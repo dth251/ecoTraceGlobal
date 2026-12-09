@@ -6,6 +6,25 @@
 
 export type Role = "VIEWER" | "EDITOR" | "OWNER" | "SYSTEM_ADMIN";
 
+export type Industry = "TEXTILE" | "STEEL" | "FURNITURE" | "OTHER";
+export type NormMetric = "ELECTRICITY_KWH_PER_T" | "MATERIAL_LOSS_PCT";
+export interface IndustryProfile {
+  industry: Industry | null;
+  norms: { metric: NormMetric; value: number; unit: string; note: string | null }[];
+}
+export interface UpdateIndustryProfileRequest {
+  industry: Industry;
+  norms: { metric: NormMetric; value: number; note: string | null }[];
+}
+export interface EffectiveNorms {
+  industry: Industry | null;
+  norms: Partial<Record<NormMetric, {
+    min: number; typical: number; max: number; unit: string;
+    origin: "ORGANIZATION" | "INDUSTRY_DEFAULT"; source: string; assumption: boolean;
+  }>>;
+  thresholds: Record<string, number>;
+}
+
 export interface User {
   id: string;
   email: string;
