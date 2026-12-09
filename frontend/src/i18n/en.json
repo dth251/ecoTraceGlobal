@@ -1,4 +1,24 @@
 {
+  "industryProfile": {
+    "title": "Industry & norms", "description": "Choose an industry so the system can apply suitable reconciliation norms.",
+    "industry": "Industry", "industries": {"TEXTILE":"Textile", "STEEL":"Steel / aluminium", "FURNITURE":"Furniture", "OTHER":"Other"},
+    "textileHelp":"Pilot scope: spinning and fabric weaving.", "optionalTitle":"Self-declared norms · Optional",
+    "optionalHelp":"Leave blank if unknown. The system uses industry defaults where available.",
+    "electricity":"Electricity (kWh/tonne of product)", "loss":"Material loss (%)",
+    "electricityError":"Enter a non-negative decimal with up to 12 integer and 6 decimal digits, without loss of precision; do not use exponents.",
+    "lossError":"Enter a decimal from 0 to below 100, with up to 6 decimal places; do not use exponents.",
+    "applied":"Currently applied norm", "selfDeclared":"Self-declared", "industryDefault":"Industry default", "assumption":"Assumption",
+    "noDefault":"No default is available. This check may be skipped until a norm is provided.",
+    "unsaved":"Unsaved changes. Applied norms still reflect the last save. Check your values after changing industry; leaving this page will discard edits.",
+    "saveForNorms":"Save this industry to view its applied norms.", "normsError":"Unable to load applied norms.",
+    "massHelp":"Products must use tonnes or kilograms for emissions allocation and passport issuance.",
+    "resetHelp":"Clear a value and save to return to the industry default, if available. Changes affect the next reconciliation run.",
+    "readOnly":"Read only. Contact an OWNER or EDITOR to update these details.",
+    "loading":"Loading industry profile…", "loadError":"Unable to load the industry profile.", "retry":"Retry",
+    "forbidden":"You do not have permission to save these details.", "saveError":"Unable to save. Your edits are still here; please retry.",
+    "saved":"Changes saved.", "editLater":"You can update these details later in Settings.", "saveOnly":"Changes apply only after saving.",
+    "next":"Save & continue", "save":"Save changes", "dashboard":"Back to Dashboard"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "documents": "Documents",

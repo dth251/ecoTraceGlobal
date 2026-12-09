@@ -1,4 +1,24 @@
 {
+  "industryProfile": {
+    "title":"Ngành & định mức", "description":"Chọn ngành để hệ thống áp dụng định mức đối chiếu phù hợp.",
+    "industry":"Ngành hoạt động", "industries":{"TEXTILE":"Dệt may", "STEEL":"Thép / nhôm", "FURNITURE":"Đồ gỗ", "OTHER":"Khác"},
+    "textileHelp":"Ngành thí điểm: kéo sợi và dệt vải.", "optionalTitle":"Định mức doanh nghiệp tự khai · Không bắt buộc",
+    "optionalHelp":"Để trống nếu chưa biết, hệ thống dùng định mức ngành nếu có.",
+    "electricity":"Điện tiêu thụ (kWh/tấn sản phẩm)", "loss":"Hao hụt nguyên liệu (%)",
+    "electricityError":"Nhập số không âm, tối đa 12 chữ số nguyên và 6 chữ số thập phân, không mất độ chính xác; không dùng số mũ.",
+    "lossError":"Nhập số từ 0 đến dưới 100, tối đa 6 chữ số thập phân; không dùng số mũ.",
+    "applied":"Định mức đang áp dụng", "selfDeclared":"Doanh nghiệp tự khai", "industryDefault":"Mặc định ngành", "assumption":"Giả định",
+    "noDefault":"Chưa có định mức mặc định. Kiểm tra liên quan có thể được bỏ qua đến khi có định mức.",
+    "unsaved":"Thay đổi chưa lưu. Định mức đang áp dụng vẫn theo lần lưu trước. Kiểm tra lại các số khi đổi ngành; rời trang sẽ mất phần chưa lưu.",
+    "saveForNorms":"Lưu ngành để xem định mức đang áp dụng.", "normsError":"Chưa tải được định mức đang áp dụng.",
+    "massHelp":"Sản phẩm cần tính bằng tấn hoặc kg để phân bổ phát thải và cấp hộ chiếu.",
+    "resetHelp":"Xóa giá trị rồi lưu để quay về mặc định ngành nếu có. Thay đổi ảnh hưởng lần chạy đối chiếu tiếp theo.",
+    "readOnly":"Bạn có quyền xem. Liên hệ OWNER hoặc EDITOR để cập nhật thông tin này.",
+    "loading":"Đang tải hồ sơ ngành…", "loadError":"Chưa tải được hồ sơ ngành.", "retry":"Thử lại",
+    "forbidden":"Bạn không có quyền lưu thông tin này.", "saveError":"Chưa lưu được. Các số đã nhập vẫn được giữ, hãy thử lại.",
+    "saved":"Đã lưu thay đổi.", "editLater":"Bạn có thể cập nhật lại trong Cài đặt.", "saveOnly":"Thay đổi chỉ có hiệu lực sau khi lưu.",
+    "next":"Lưu & tiếp tục", "save":"Lưu thay đổi", "dashboard":"Về Dashboard"
+  },
   "nav": {
     "dashboard": "Tổng quan",
     "documents": "Chứng từ",
