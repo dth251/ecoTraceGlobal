@@ -1,5 +1,6 @@
 {
   "industryProfile": {
+    "steps":{"1":"Ngành & định mức", "2":"Nhà máy", "3":"Sản phẩm", "4":"Kỳ báo cáo"},
     "title":"Ngành & định mức", "description":"Chọn ngành để hệ thống áp dụng định mức đối chiếu phù hợp.",
     "industry":"Ngành hoạt động", "industries":{"TEXTILE":"Dệt may", "STEEL":"Thép / nhôm", "FURNITURE":"Đồ gỗ", "OTHER":"Khác"},
     "textileHelp":"Ngành thí điểm: kéo sợi và dệt vải.", "optionalTitle":"Định mức doanh nghiệp tự khai · Không bắt buộc",
