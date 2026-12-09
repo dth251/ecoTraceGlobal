@@ -1,5 +1,6 @@
 {
   "industryProfile": {
+    "refreshError":"Unable to refresh the profile. Your edits are preserved.",
     "steps":{"1":"Industry & norms", "2":"Facility", "3":"Products", "4":"Reporting period"},
     "title": "Industry & norms", "description": "Choose an industry so the system can apply suitable reconciliation norms.",
     "industry": "Industry", "industries": {"TEXTILE":"Textile", "STEEL":"Steel / aluminium", "FURNITURE":"Furniture", "OTHER":"Other"},

@@ -45,6 +45,13 @@ if(process.env.LIVE_B1 === "1") {
     await page.goto("/onboarding");await expect(industry).toHaveValue("OTHER");await expect(electricity).toHaveValue("");await expect(loss).toHaveValue("12");
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth",await page.locator("body").evaluate(el=>el.clientWidth));
     await page.screenshot({path:test.info().outputPath("b1-onboarding.png"),fullPage:true});
+    // A valid pre-existing DB decimal must not be rounded by the browser's JSON parser.
+    const exact='123456789012.123456';
+    const seeded=await request.put(apiBase+"/organizations/me/industry-profile",{headers:{Authorization:`Bearer ${auth.accessToken}`,"Content-Type":"application/json"},data:'{"industry":"TEXTILE","norms":[{"metric":"ELECTRICITY_KWH_PER_T","value":'+exact+'}]}'});
+    expect(seeded.status()).toBe(200);await page.reload();await expect(electricity).toHaveValue(exact);
+    await loss.fill("14");await page.getByRole("button",{name:"Save & continue"}).click();await expect(page.getByRole("alert")).toBeVisible();
+    const unchanged=await request.get(apiBase+"/organizations/me/industry-profile",{headers:{Authorization:`Bearer ${auth.accessToken}`}});
+    expect(await unchanged.text()).toContain(exact);
   });
 
   if(process.env.B1_DEMO_CONTAINER === "ecotrace-b1-demo-db") {

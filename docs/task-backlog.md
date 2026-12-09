@@ -30,7 +30,14 @@ Cập nhật 04/12/2026: Thắng đã xong phần backend của 13 task, đã me
 
 - **G2–G4 hoàn thành trên nhánh:** snapshot bất biến khi cấp, ký root vào payload v2, API bằng chứng và kiểm tra file ngay trên trang xác minh. Hộ chiếu cũ giữ nguyên; không upload nội dung file.
 - Kiểm chứng: 82 unit + 33 integration backend, 23 frontend, 12 browser desktop/mobile (2 ca backend thật), 5 kiểm thử Nginx/TLS; lint/build đạt. Xem [báo cáo và giới hạn đã biết](superpowers/verification/2026-12-06-g2-g3-g4.md), [hợp đồng API](merkle-verification-api.md).
-- B1 tạm gác theo yêu cầu; chưa merge/push các thay đổi này.
+- B1 tạm gác tại thời điểm 06/12; được triển khai lại theo cập nhật 10/12 bên dưới. Các thay đổi nhánh chưa merge/push vào main.
+
+## Cập nhật 10/12/2026 — B1 (Việt Anh, nhánh codex/k2-k1-g1)
+
+- **B1 hoàn thành trên nhánh:** bước Ngành & định mức trong Onboarding và tab riêng trong Cài đặt dùng chung biểu mẫu; OWNER/EDITOR ghi, VIEWER/SYSTEM_ADMIN chỉ xem B1. Giữ route Onboarding OWNER như cũ.
+- Theo P1 mới: ưu tiên Dệt may, hai định mức tự khai không bắt buộc. Gợi ý lấy từ backend, ghi nguồn/giả định; số đề xuất mới của Thạch chưa được nhập thành mặc định.
+- Kiểm chứng: 64 test frontend, lint/build, 16 browser checks desktop/mobile; backend 87 unit + 33 integration. Có kiểm tra HTTP và DB demo thật, gồm zero/rỗng, lưu/tải lại, quyền và decimal lớn.
+- [Báo cáo kiểm chứng và giới hạn](superpowers/verification/2026-12-10-b1-industry-profile.md); đã sửa lỗi review về phiên đăng nhập, phản hồi cũ và giữ draft. Chưa merge/push vào main.
 
 ## Phân vai
 
@@ -111,7 +118,7 @@ Phần kiểm tra viết bằng code xác định trong backend (module mới `r
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Thêm bước khai báo ngành và định mức (tỷ lệ hao hụt, kWh trên mỗi tấn) vào Onboarding | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V8`; frontend `pages/onboarding/steps/` | 4–5 ngày | P1 | [~] |
+| B1 | Khai báo ngành và định mức trong Onboarding + Cài đặt | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V9` hiện có; frontend biểu mẫu dùng chung | 4–5 ngày | P1 | [x] trên nhánh |
 | B2 | Bảng quy tắc đối chiếu theo ngành (ngưỡng, định mức mặc định) | Thắng | Backend `reconciliation`, migration | 3 ngày | B1 | [x] |
 | B3 | Kiểm tra cân bằng vật chất: nguyên liệu vào ≈ sản phẩm ra + hao hụt | Thắng | Backend `reconciliation` | 4 ngày | B2 | [x] |
 | B4 | Kiểm tra năng lượng trên mỗi tấn sản phẩm nằm trong khoảng của ngành | Thắng | Backend `reconciliation` | 2 ngày | B2 | [x] |

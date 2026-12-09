@@ -10,7 +10,7 @@ export type Industry = "TEXTILE" | "STEEL" | "FURNITURE" | "OTHER";
 export type NormMetric = "ELECTRICITY_KWH_PER_T" | "MATERIAL_LOSS_PCT";
 export interface IndustryProfile {
   industry: Industry | null;
-  norms: { metric: NormMetric; value: number; unit: string; note: string | null }[];
+  norms: { metric: NormMetric; value: number | string; unit: string; note: string | null }[];
 }
 export interface UpdateIndustryProfileRequest {
   industry: Industry;

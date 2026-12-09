@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/Card";
 import { FacilityStep } from "@/pages/onboarding/steps/FacilityStep";
 import { IndustryStep } from "@/pages/onboarding/steps/IndustryStep";
-import { Button } from "@/components/ui/Button";
 import { PeriodStep } from "@/pages/onboarding/steps/PeriodStep";
 import { ProductStep } from "@/pages/onboarding/steps/ProductStep";
 import { useContextStore } from "@/stores/contextStore";
@@ -37,13 +36,13 @@ export function OnboardingPage() {
         {step === 2 && (
           <div className="space-y-4">
           <FacilityStep
+            onBack={() => setStep(1)}
             onCompleted={(facility) => {
               setCreatedFacilityId(facility.id);
               setFacility(facility.id);
               setStep(3);
             }}
           />
-          <Button variant="ghost" onClick={() => setStep(1)}>{t("common.back")}</Button>
           </div>
         )}
 

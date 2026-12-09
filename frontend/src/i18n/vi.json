@@ -1,5 +1,6 @@
 {
   "industryProfile": {
+    "refreshError":"Chưa tải lại được hồ sơ. Các số đang nhập vẫn được giữ.",
     "steps":{"1":"Ngành & định mức", "2":"Nhà máy", "3":"Sản phẩm", "4":"Kỳ báo cáo"},
     "title":"Ngành & định mức", "description":"Chọn ngành để hệ thống áp dụng định mức đối chiếu phù hợp.",
     "industry":"Ngành hoạt động", "industries":{"TEXTILE":"Dệt may", "STEEL":"Thép / nhôm", "FURNITURE":"Đồ gỗ", "OTHER":"Khác"},

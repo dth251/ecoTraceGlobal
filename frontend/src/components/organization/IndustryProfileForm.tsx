@@ -4,22 +4,30 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { buildIndustryProfileRequest, IndustryProfileInputError, type IndustryProfileDraft } from "@/lib/industryProfile";
-import { industrySessionKey, useIndustryProfile } from "@/queries/useIndustryProfile";
+import { industrySessionKey, useIndustryProfile, useIndustrySession } from "@/queries/useIndustryProfile";
 import type { Industry, IndustryProfile, NormMetric } from "@/types/domain";
 
 interface Props { mode: "onboarding" | "settings"; onSaved?: (profile: IndustryProfile) => void }
 type Data = ReturnType<typeof useIndustryProfile>;
+function normText(profile: IndustryProfile, metric: NormMetric) {
+  return profile.norms.find(n => n.metric === metric)?.value.toString().replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") ?? "";
+}
 function toDraft(profile: IndustryProfile): IndustryProfileDraft {
   return {industry: profile.industry ?? "TEXTILE",
-    electricity: profile.norms.find(n => n.metric === "ELECTRICITY_KWH_PER_T")?.value.toString() ?? "",
-    materialLoss: profile.norms.find(n => n.metric === "MATERIAL_LOSS_PCT")?.value.toString() ?? ""};
+    electricity: normText(profile, "ELECTRICITY_KWH_PER_T"),
+    materialLoss: normText(profile, "MATERIAL_LOSS_PCT")};
 }
 
 export function IndustryProfileForm(props: Props) {
+  const session = useIndustrySession();
+  return <SessionForm key={session} {...props}/>;
+}
+
+function SessionForm(props: Props) {
   const data = useIndustryProfile();
   const { t } = useTranslation();
   if (!data.session || data.profileQuery.isPending) return <p role="status">{t("industryProfile.loading")}</p>;
-  if (data.profileQuery.isError || !data.profileQuery.data) return <div>
+  if (!data.profileQuery.data) return <div>
     <p role="alert" className="text-danger">{t("industryProfile.loadError")}</p>
     <Button onClick={() => void data.profileQuery.refetch()}>{t("industryProfile.retry")}</Button>
   </div>;
@@ -51,7 +59,7 @@ function ProfileFields({ mode, onSaved, data, profile }: Props & { data: Data; p
     saving.current = true;
     const session = data.session;
     try {
-      const result = await data.saveMutation.mutateAsync(body);
+      const result = await data.saveMutation.mutateAsync({body, session});
       if (industrySessionKey() !== session) return;
       setBaseline(result); setDraft(toDraft(result)); setEdited(false); setSaved(true);
       onSaved?.(result);
@@ -62,16 +70,17 @@ function ProfileFields({ mode, onSaved, data, profile }: Props & { data: Data; p
   const applied = data.normsQuery.data;
   const disabled = !data.canWrite || data.saveMutation.isPending;
   const hint = (metric: NormMetric) => {
-    if (data.normsQuery.isFetching) return null;
+    if (data.normsQuery.isFetching || data.normsQuery.isError) return null;
     if (!applied || applied.industry !== draft.industry) return null;
     const norm = applied.norms[metric];
     return norm ? <div className="mt-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
       <p className="font-semibold">{t("industryProfile.applied")}: {norm.origin === "ORGANIZATION" ? t("industryProfile.selfDeclared") : t("industryProfile.industryDefault")}</p>
-      <p>{norm.origin === "ORGANIZATION" ? norm.typical : `${norm.min}–${norm.max}`} {norm.unit}</p>
+      <p>{norm.origin === "ORGANIZATION" ? profile.norms.find(n => n.metric === metric)?.value ?? norm.typical : `${norm.min}–${norm.max}`} {norm.unit}</p>
       <p>{norm.source}</p>{norm.assumption && <span className="mt-1 inline-block rounded bg-amber-100 px-2 text-amber-800">{t("industryProfile.assumption")}</span>}
     </div> : <p className="mt-2 text-xs text-slate-500">{t("industryProfile.noDefault")}</p>;
   };
   return <form onSubmit={submit} noValidate className="max-w-2xl space-y-5">
+    {data.profileQuery.isError && <div><p role="alert" className="text-sm text-amber-800">{t("industryProfile.refreshError")}</p><Button variant="secondary" onClick={() => void data.profileQuery.refetch()}>{t("industryProfile.retry")}</Button></div>}
     {!data.canWrite && <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{t("industryProfile.readOnly")}</p>}
     <div><label htmlFor={industryId} className="mb-1.5 block text-sm font-semibold text-slate-700">{t("industryProfile.industry")}</label>
       <select id={industryId} value={draft.industry} disabled={disabled} onChange={e => update("industry", e.target.value as Industry)} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm disabled:bg-slate-50">

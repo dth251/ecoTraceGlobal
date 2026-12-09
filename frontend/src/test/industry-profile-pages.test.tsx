@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -30,6 +30,17 @@ it("saves B1 before entering the factory step even when norms are unavailable",a
   expect(screen.queryByLabelText("Facility name")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button",{name:"Save & continue"}));
   await screen.findByLabelText("Facility name");expect(facilitiesApi.create).not.toHaveBeenCalled();
+});
+it("blocks returning to B1 while a facility is being created",async()=>{
+  let finish!:(value:Awaited<ReturnType<typeof facilitiesApi.create>>)=>void;
+  vi.mocked(facilitiesApi.create).mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));
+  mount(<OnboardingPage/>);await screen.findByLabelText("Industry");
+  fireEvent.click(screen.getByRole("button",{name:"Save & continue"}));await screen.findByLabelText("Facility name");
+  fireEvent.change(screen.getByLabelText("Facility name"),{target:{value:"B1 factory"}});
+  fireEvent.click(screen.getByRole("button",{name:"Next"}));
+  await waitFor(()=>expect(finish).toBeTypeOf("function"));
+  expect(screen.getByRole("button",{name:"Back"})).toBeDisabled();
+  await act(async()=>finish({id:"one",name:"B1 factory"} as Awaited<ReturnType<typeof facilitiesApi.create>>));
 });
 it("offers the shared form to EDITOR without OWNER tabs",async()=>{
   mount(<SettingsPage/>,"EDITOR");

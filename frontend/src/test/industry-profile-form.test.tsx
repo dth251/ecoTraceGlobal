@@ -60,10 +60,24 @@ it("blocks editing when profile fails to load and can retry",async()=>{
   await screen.findByRole("alert");expect(screen.queryByLabelText("Industry")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button",{name:"Retry"}));await screen.findByLabelText("Industry");
 });
+it("keeps a dirty draft visible when a background profile refresh fails",async()=>{
+  mount();await screen.findByLabelText("Industry");
+  change("Electricity (kWh/tonne of product)","3600");
+  vi.mocked(organizationApi.industryProfile).mockRejectedValueOnce(new Error("offline"));
+  await act(async()=>{await client.invalidateQueries({queryKey:["industry-profile"]});});
+  await screen.findByText("Unable to refresh the profile. Your edits are preserved.");
+  expect(screen.getByLabelText("Electricity (kWh/tonne of product)")).toHaveValue("3600");
+  vi.mocked(organizationApi.industryProfile).mockResolvedValue(profile);
+  await act(async()=>{await client.invalidateQueries({queryKey:["industry-profile"]});});
+  expect(screen.getByLabelText("Electricity (kWh/tonne of product)")).toHaveValue("3600");
+});
 it("reports a successful save when hints fail and retries only the hint GET",async()=>{
   mount();await screen.findByLabelText("Industry");
+  await screen.findByText("Test source");
+  change("Electricity (kWh/tonne of product)","3500");
   vi.mocked(organizationApi.effectiveNorms).mockRejectedValue(new Error("offline"));save();
   await screen.findByText("Changes saved.");await screen.findByText("Unable to load applied norms.");
+  expect(screen.queryByText("Test source")).not.toBeInTheDocument();
   const calls=vi.mocked(organizationApi.updateIndustryProfile).mock.calls.length;
   vi.mocked(organizationApi.effectiveNorms).mockResolvedValue(norms);
   fireEvent.click(screen.getByRole("button",{name:"Retry"}));await screen.findByText("Test source");
@@ -79,7 +93,15 @@ it("ignores a late save after changing tenant",async()=>{
   mount("settings",onSaved);await screen.findByLabelText("Industry");save();await waitFor(()=>expect(resolve).toBeTypeOf("function"));
   vi.mocked(organizationApi.industryProfile).mockResolvedValue({industry:"OTHER",norms:[]});
   act(()=>login("OWNER","org-two"));await waitFor(()=>expect(screen.getByLabelText("Industry")).toHaveValue("OTHER"));
+  expect(screen.getByLabelText("Industry")).not.toBeDisabled();
   await act(async()=>resolve(profile));expect(onSaved).not.toHaveBeenCalled();expect(screen.queryByText("Changes saved.")).not.toBeInTheDocument();
+});
+it.each(["123456789012.123456","999999999999.999999"])("does not silently overwrite a pre-existing exact decimal %s",async value=>{
+  vi.mocked(organizationApi.industryProfile).mockResolvedValue({industry:"TEXTILE",norms:[{metric:"ELECTRICITY_KWH_PER_T",value,unit:"kWh/t",note:"exact"}]} as unknown as IndustryProfile);
+  mount();await screen.findByLabelText("Industry");
+  expect(screen.getByLabelText("Electricity (kWh/tonne of product)")).toHaveValue(value);
+  change("Material loss (%)","14");save();await screen.findByRole("alert");
+  expect(organizationApi.updateIndustryProfile).not.toHaveBeenCalled();
 });
 it("shows source, assumption and translated labels",async()=>{
   mount();await screen.findByText("Test source");expect(screen.getByText("Assumption")).toBeVisible();

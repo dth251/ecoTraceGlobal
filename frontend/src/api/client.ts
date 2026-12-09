@@ -16,11 +16,11 @@ export class ApiError extends Error {
 }
 
 // Single-flight: nhiều request 401 cùng lúc chỉ gọi refresh một lần
-let refreshing: Promise<boolean> | null = null;
+let refreshing: { session: number; promise: Promise<boolean> } | null = null;
 
-async function refreshToken(): Promise<boolean> {
+async function refreshToken(session: number): Promise<boolean> {
   const { refreshToken, setTokens, logout } = useAuthStore.getState();
-  if (!refreshToken) return false;
+  if (!refreshToken || useAuthStore.getState().sessionVersion !== session) return false;
   try {
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: "POST",
@@ -28,14 +28,15 @@ async function refreshToken(): Promise<boolean> {
       body: JSON.stringify({ refreshToken }),
     });
     if (!res.ok) {
-      logout();
+      if (useAuthStore.getState().sessionVersion === session) logout();
       return false;
     }
     const data = (await res.json()) as AuthResponse;
+    if (useAuthStore.getState().sessionVersion !== session) return false;
     setTokens(data.accessToken, data.refreshToken);
     return true;
   } catch {
-    logout();
+    if (useAuthStore.getState().sessionVersion === session) logout();
     return false;
   }
 }
@@ -49,7 +50,8 @@ export function authHeaders(): Record<string, string> {
   };
 }
 
-export async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+export async function api<T>(path: string, init: RequestInit = {}, retry = true, parse: (text: string) => T = JSON.parse): Promise<T> {
+  const session = useAuthStore.getState().sessionVersion;
   const isForm = init.body instanceof FormData;
   let res: Response;
   try {
@@ -66,10 +68,15 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
   }
 
   if (res.status === 401 && retry) {
-    refreshing ??= refreshToken().finally(() => {
-      refreshing = null;
-    });
-    if (await refreshing) return api<T>(path, init, false);
+    if (useAuthStore.getState().sessionVersion !== session) throw new ApiError(401, "SESSION_CHANGED", "Session changed");
+    if (!refreshing || refreshing.session !== session) {
+      refreshing = { session, promise: refreshToken(session).finally(() => {
+        if (refreshing?.session === session) refreshing = null;
+      }) };
+    }
+    const refreshed = await refreshing.promise;
+    if (useAuthStore.getState().sessionVersion !== session) throw new ApiError(401, "SESSION_CHANGED", "Session changed");
+    if (refreshed) return api<T>(path, init, false, parse);
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as Partial<{ code: string; message: string; details: unknown }>;
@@ -77,7 +84,7 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
   }
   // Một số endpoint trả 200 không có nội dung (thu hồi, từ chối...)
   const text = await res.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  return (text ? parse(text) : undefined) as T;
 }
 
 /** Tạo query string, bỏ qua giá trị rỗng */
