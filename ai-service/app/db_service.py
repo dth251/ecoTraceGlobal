@@ -19,6 +19,7 @@ from app.schemas import (
     ExtractionResponse,
     HistoryStatsResponse,
 )
+from app.services.features import features_of
 
 log = logging.getLogger("ai.db_service")
 
@@ -67,6 +68,7 @@ def save_extraction_record(
             model_name=model_name,
             confidence_score=avg_confidence,
             extracted_data_json=json.dumps(res.model_dump(mode="json"), ensure_ascii=False),
+            features_json=json.dumps(features_of(res), ensure_ascii=False) if res.features else None,
         )
         db.add(record)
         db.commit()

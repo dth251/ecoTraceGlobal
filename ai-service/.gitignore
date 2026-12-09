@@ -3,3 +3,6 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# A3: tập huấn luyện sinh lại được từ eval/reports bằng build_training_set.py
+eval/training/

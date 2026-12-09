@@ -111,7 +111,7 @@ def test_invoice_number_through_upload_endpoint(monkeypatch, printed_line, model
     file = BytesIO()
     image.save(file, format="PNG")
 
-    def fake_gemini(prompt, schema, *, file_bytes, mime_type):
+    def fake_gemini(prompt, schema, *, file_bytes, mime_type, **_):
         assert schema is RawExtraction
         assert "quantity_text" in prompt
         assert file_bytes == file.getvalue() and mime_type == "image/png"

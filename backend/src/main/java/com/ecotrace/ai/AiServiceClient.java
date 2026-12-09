@@ -72,6 +72,16 @@ public class AiServiceClient {
         }
     }
 
+    /** M2: bất thường theo tháng so với lịch sử của doanh nghiệp. Lỗi kết nối ném ra để phía gọi bỏ qua kiểm tra. */
+    public AnomalyResponse detectAnomalies(AnomalyRequest req) {
+        return aiRestClient.post()
+                .uri("/ai/anomalies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(req)
+                .retrieve()
+                .body(AnomalyResponse.class);
+    }
+
     public ClassifyResponse classifyActivity(ClassifyRequest req) {
         try {
             return aiRestClient.post()
