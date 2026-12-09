@@ -1,6 +1,6 @@
 # B1 — Khai báo ngành và định mức trong Onboarding và Cài đặt
 
-Ngày: 09/12/2026. Trạng thái: bố cục prototype đã được duyệt; tài liệu này chờ duyệt trước khi lập kế hoạch.
+Ngày: 09/12/2026. Trạng thái: bố cục prototype đã được duyệt; tài liệu thiết kế được người dùng duyệt trong chat ngày 10/12/2026.
 
 ## Mục tiêu và quyết định đã thống nhất
 
