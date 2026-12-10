@@ -58,7 +58,7 @@ class PassportIssueGateTest {
         when(readiness.check(any(), any(), anyString())).thenReturn(response("PROVISIONAL", true));
         ProductRepository products = mock(ProductRepository.class);
         PassportService full = new PassportService(mock(PassportRepository.class), organizations, readiness,
-                new SigningService(), products, mock(ProductFootprintRepository.class), null, null, null);
+                new SigningService(), products, mock(ProductFootprintRepository.class), null, null, null, null, null);
 
         // Qua chốt chặn: bước tiếp theo là tìm sản phẩm (ở đây không có nên báo NOT_FOUND, không còn PASSPORT_NOT_READY)
         try (var ignored = org.mockito.Mockito.mockStatic(com.ecotrace.common.tenant.TenantContext.class)) {

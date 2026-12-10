@@ -15,9 +15,29 @@ Cập nhật 04/12/2026: Thắng đã xong phần backend của 13 task, đã me
 | `[x]` Xong | B2, B3, B4, B6, B9, K3 |
 | `[~]` Thắng xong, còn phần người khác | P2 (Thạch: thay hệ số giả định bằng số có nguồn), B1 và B8 và D2 (Vanh: giao diện), B5 (Hoàng: AI ghép cặp chứng từ), B10 (Khải: test ai-service), D1 (Thạch: thay giá giả định bằng báo giá thật) |
 
-- Migration đã dùng đến **V13**; task mới cần migration (ví dụ G2) bắt đầu từ **V14**.
+- Migration đã dùng đến **V14** (G2, trên nhánh `codex/k2-k1-g1`); task mới cần migration bắt đầu từ **V15**, kiểm tra lại sau khi merge để tránh trùng số.
 - API mới cho giao diện: `GET/PUT /organizations/me/industry-profile` (B1), `GET /reconciliation?periodId=` và `GET /reconciliation/norms` (B8), `GET /optimizer/options` (D1), `GET/PUT /facilities/{id}/optimizer-constraints` (D2).
 - Ký hộ chiếu qua Vault (K3): xem [passport-signing-vault.md](./passport-signing-vault.md).
+
+### Cập nhật 05/12/2026 — Việt Anh (nhánh codex/k2-k1-g1)
+
+- **K2 hoàn thành:** kiểm tra secret sớm, Compose production riêng project/volume; không đóng gói env/DB dev vào image AI.
+- **G1 hoàn thành:** builder Merkle và snapshot chứng từ ENTERED theo tenant/kỳ; chưa làm G2–G4.
+- **K1 đang làm:** cấu hình bootstrap/TLS và test local đã đạt; còn chờ VPS/domain để nghiệm thu HTTPS công khai và gia hạn.
+- Kiểm chứng: 81 unit + 20 integration test backend, 5 kiểm thử Compose/build context, 4 kiểm thử HTTPS local, không skip. Xem [báo cáo triển khai](superpowers/plans/2026-12-05-k1-k2-g1-verification.md) và [runbook production](production-deployment.md).
+
+### Cập nhật 06/12/2026 — Việt Anh (nhánh codex/k2-k1-g1)
+
+- **G2–G4 hoàn thành trên nhánh:** snapshot bất biến khi cấp, ký root vào payload v2, API bằng chứng và kiểm tra file ngay trên trang xác minh. Hộ chiếu cũ giữ nguyên; không upload nội dung file.
+- Kiểm chứng: 82 unit + 33 integration backend, 23 frontend, 12 browser desktop/mobile (2 ca backend thật), 5 kiểm thử Nginx/TLS; lint/build đạt. Xem [báo cáo và giới hạn đã biết](superpowers/verification/2026-12-06-g2-g3-g4.md), [hợp đồng API](merkle-verification-api.md).
+- B1 tạm gác tại thời điểm 06/12; được triển khai lại theo cập nhật 10/12 bên dưới. Các thay đổi nhánh chưa merge/push vào main.
+
+## Cập nhật 10/12/2026 — B1 (Việt Anh, nhánh codex/k2-k1-g1)
+
+- **B1 hoàn thành trên nhánh:** bước Ngành & định mức trong Onboarding và tab riêng trong Cài đặt dùng chung biểu mẫu; OWNER/EDITOR ghi, VIEWER/SYSTEM_ADMIN chỉ xem B1. Giữ route Onboarding OWNER như cũ.
+- Theo P1 mới: ưu tiên Dệt may, hai định mức tự khai không bắt buộc. Gợi ý lấy từ backend, ghi nguồn/giả định; số đề xuất mới của Thạch chưa được nhập thành mặc định.
+- Kiểm chứng: 64 test frontend, lint/build, 16 browser checks desktop/mobile; backend 87 unit + 33 integration. Có kiểm tra HTTP và DB demo thật, gồm zero/rỗng, lưu/tải lại, quyền và decimal lớn.
+- [Báo cáo kiểm chứng và giới hạn](superpowers/verification/2026-12-10-b1-industry-profile.md); đã sửa lỗi review về phiên đăng nhập, phản hồi cũ và giữ draft. Chưa merge/push vào main.
 
 ## Phân vai
 
@@ -98,7 +118,7 @@ Phần kiểm tra viết bằng code xác định trong backend (module mới `r
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Thêm bước khai báo ngành và định mức (tỷ lệ hao hụt, kWh trên mỗi tấn) vào Onboarding | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V8`; frontend `pages/onboarding/steps/` | 4–5 ngày | P1 | [~] |
+| B1 | Khai báo ngành và định mức trong Onboarding + Cài đặt | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V9` hiện có; frontend biểu mẫu dùng chung | 4–5 ngày | P1 | [x] trên nhánh |
 | B2 | Bảng quy tắc đối chiếu theo ngành (ngưỡng, định mức mặc định) | Thắng | Backend `reconciliation`, migration | 3 ngày | B1 | [x] |
 | B3 | Kiểm tra cân bằng vật chất: nguyên liệu vào ≈ sản phẩm ra + hao hụt | Thắng | Backend `reconciliation` | 4 ngày | B2 | [x] |
 | B4 | Kiểm tra năng lượng trên mỗi tấn sản phẩm nằm trong khoảng của ngành | Thắng | Backend `reconciliation` | 2 ngày | B2 | [x] |
@@ -151,17 +171,17 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| G1 | Băm từng chứng từ đã xác nhận trong kỳ và dựng cây Merkle | Vanh | Backend `passport` | 3 ngày | – | [ ] |
-| G2 | Ký gốc Merkle vào nội dung hộ chiếu, lưu cây | Vanh | `SigningService`, `PassportService`, migration | 2 ngày | G1 | [ ] |
-| G3 | API trả bằng chứng cho một chứng từ (đường đi trong cây) | Vanh | `PublicVerifyController` | 2 ngày | G2 | [ ] |
-| G4 | Trang xác minh: tải một hóa đơn lên, băm ngay trên trình duyệt và báo có nằm trong hộ chiếu không | Vanh | `pages/verify/PublicVerifyPage.tsx` | 3 ngày | G3 | [ ] |
+| G1 | Băm từng chứng từ đã xác nhận trong kỳ và dựng cây Merkle | Vanh | Backend `passport` | 3 ngày | – | [x] |
+| G2 | Ký gốc Merkle vào nội dung hộ chiếu, lưu cây | Vanh | `SigningService`, `PassportService`, migration | 2 ngày | G1 | [x] |
+| G3 | API trả bằng chứng cho một chứng từ (đường đi trong cây) | Vanh | `PublicVerifyController` | 2 ngày | G2 | [x] |
+| G4 | Trang xác minh: chọn file hóa đơn, băm ngay trên trình duyệt (không upload nội dung) và báo có nằm trong hộ chiếu không | Vanh | `pages/verify/PublicVerifyPage.tsx` | 3 ngày | G3 | [x] |
 
 ## Kỹ thuật để chạy thật
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| K1 | Bật HTTPS cho Nginx production | Vanh | `infra/nginx.prod.conf` | 1 ngày | – | [ ] |
-| K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [ ] |
+| K1 | Bật HTTPS cho Nginx production | Vanh | `infra/nginx.prod.conf` | 1 ngày | – | [~] |
+| K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [x] |
 | K3 | Chuyển khóa ký hộ chiếu từ file sang dịch vụ quản lý khóa (KMS), có quy trình đổi khóa | Thắng | `SigningService`, `application-prod.yml` | 5 ngày | – | [x] |
 | K4 | Quên mật khẩu và xác thực email | Vanh | Backend `auth`; `pages/auth/` | 4 ngày | – | [ ] |
 | K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [~] |

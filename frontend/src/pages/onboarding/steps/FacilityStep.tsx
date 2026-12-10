@@ -7,9 +7,10 @@ import type { Facility } from "@/types/domain";
 
 export interface FacilityStepProps {
   onCompleted: (facility: Facility) => void;
+  onBack?: () => void;
 }
 
-export function FacilityStep({ onCompleted }: FacilityStepProps) {
+export function FacilityStep({ onCompleted, onBack }: FacilityStepProps) {
   const { t } = useTranslation();
   const createFacility = useCreateFacility();
   const [name, setName] = useState("");
@@ -50,7 +51,8 @@ export function FacilityStep({ onCompleted }: FacilityStepProps) {
         value={country}
         onChange={(e) => setCountry(e.target.value)}
       />
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3">
+        {onBack && <Button variant="ghost" onClick={onBack} disabled={createFacility.isPending}>{t("common.back")}</Button>}
         <Button type="submit" loading={createFacility.isPending}>
           {t("common.next")}
         </Button>

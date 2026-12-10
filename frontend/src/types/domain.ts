@@ -6,6 +6,25 @@
 
 export type Role = "VIEWER" | "EDITOR" | "OWNER" | "SYSTEM_ADMIN";
 
+export type Industry = "TEXTILE" | "STEEL" | "FURNITURE" | "OTHER";
+export type NormMetric = "ELECTRICITY_KWH_PER_T" | "MATERIAL_LOSS_PCT";
+export interface IndustryProfile {
+  industry: Industry | null;
+  norms: { metric: NormMetric; value: number | string; unit: string; note: string | null }[];
+}
+export interface UpdateIndustryProfileRequest {
+  industry: Industry;
+  norms: { metric: NormMetric; value: number; note: string | null }[];
+}
+export interface EffectiveNorms {
+  industry: Industry | null;
+  norms: Partial<Record<NormMetric, {
+    min: number; typical: number; max: number; unit: string;
+    origin: "ORGANIZATION" | "INDUSTRY_DEFAULT"; source: string; assumption: boolean;
+  }>>;
+  thresholds: Record<string, number>;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -234,7 +253,25 @@ export interface Passport {
   hash: string;
 }
 
+export interface MerkleMetadata {
+  algorithm: string;
+  root: string;
+  leafCount: number;
+  scope: "REPORTING_PERIOD";
+}
+export interface MerkleProof {
+  algorithm: string;
+  root: string;
+  leafCount: number;
+  fileSha256: string;
+  leafIndex: number;
+  path: {position: "LEFT" | "RIGHT"; hash: string}[];
+  status: PassportStatus;
+  signatureValid: boolean;
+}
+
 export interface PublicVerification {
+  merkle?: MerkleMetadata | null;
   status: PassportStatus;
   signatureValid: boolean;
   companyName: string;

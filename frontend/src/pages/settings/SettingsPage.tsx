@@ -4,6 +4,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { OrganizationTab } from "@/pages/settings/OrganizationTab";
 import { PreferencesTab } from "@/pages/settings/PreferencesTab";
 import { UsersTab } from "@/pages/settings/UsersTab";
+import { IndustryProfileTab } from "@/pages/settings/IndustryProfileTab";
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -16,6 +17,7 @@ export function SettingsPage() {
           { value: "users", label: t("settings.usersTab"), content: <UsersTab /> },
         ]
       : []),
+    { value: "industry", label: t("industryProfile.title"), content: <IndustryProfileTab /> },
     { value: "prefs", label: t("settings.preferencesTab"), content: <PreferencesTab /> },
   ];
 

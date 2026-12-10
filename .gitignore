@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
+secrets/
 *.local
 *.pem
 *.key
@@ -65,6 +67,8 @@ Thumbs.db
 
 # Công cụ cục bộ
 .claude/
+.superpowers/
+.playwright-mcp/
 
 # Bộ dữ liệu giả lập sinh lại được bằng seed (xem ai-service/eval/README.md)
 ai-service/eval/dataset/
