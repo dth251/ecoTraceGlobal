@@ -215,6 +215,7 @@
       "PROCESS": "Process emissions",
       "PURCHASED_MATERIAL": "Purchased materials",
       "UPSTREAM_TRANSPORT": "Inbound transport",
+      "PURCHASED_STEAM": "Purchased steam",
       "DOWNSTREAM_TRANSPORT": "Export transport",
       "WASTE": "Waste"
     },
@@ -246,6 +247,58 @@
       "MANUAL": "Manual",
       "DOCUMENT": "Document",
       "IMPORT": "Excel file"
+    }
+  },
+  "scope2Preview": {
+    "approvedFile": "Open approved data (.json) for review before calculating",
+    "invalidFile": "Could not read the approved data. Check the dates, energy, unit and fields in the JSON file.",
+    "extraBand": "Time band {{n}}",
+    "title": "Estimate emissions from purchased electricity (Scope 2)",
+    "description": "Use the electricity on a bill to estimate the facility's emissions from grid electricity.",
+    "facility": "Facility",
+    "reportingPeriod": "Reporting period",
+    "inputHeading": "Electricity bill details",
+    "example": "Fill in a 1,000 kWh sample",
+    "startDate": "Billing start date",
+    "endDate": "Billing end date",
+    "dateHint": "Use the dates on the bill. The billing end date must fall within the selected reporting period.",
+    "selectedDates": "The estimate covers {{start}} to {{end}}.",
+    "quantity": "Electricity used",
+    "quantityExample": {
+      "kWh": "Example 1000",
+      "MWh": "Example 1.25"
+    },
+    "quantityHint": "Look for electricity used or total kWh on the bill.",
+    "unit": "Unit",
+    "bands": "Consumption by time band (optional)",
+    "normal": "Standard",
+    "offPeak": "Off-peak",
+    "peak": "Peak",
+    "submit": "Show estimated emissions",
+    "resultHeading": "Estimate",
+    "emissions": "Emissions from purchased electricity",
+    "formula": "Emissions (kg CO₂e) = Electricity (kWh) × Grid emission factor",
+    "factorHelp": "The grid factor is the kg CO₂e produced per kWh. EcoTrace selects it using the facility's grid region and the last day of the billing period.",
+    "factorHeading": "Grid emission factor used",
+    "reviewHeading": "Review these details",
+    "previewNote": "This is an estimate preview. Your saved reporting figures stay as they are.",
+    "version": "Version {{version}}",
+    "errors": {
+      "quantity": "Enter a positive amount with up to 6 decimal places.",
+      "startDate": "Enter the billing start date.",
+      "endDate": "Enter the billing end date.",
+      "bandQuantities": "Enter a nonnegative amount for each time band used.",
+      "END_BEFORE_START": "The billing end date must be on or after the start date.",
+      "BILL_END_OUTSIDE_PERIOD": "The billing end date must be within the selected reporting period.",
+      "BAND_SUM_MISMATCH": "The time bands differ from the approved total by more than 1%.",
+      "EMISSION_FACTOR_NOT_FOUND": "No grid factor matches the region and billing end date.",
+      "unavailable": "Could not calculate Scope 2. Try again."
+    },
+    "warnings": {
+      "BILL_START_BEFORE_PERIOD": "Billing starts before the reporting period. The full amount is attributed to the billing end date.",
+      "ELECTRICITY_MONTH_ALREADY_RECORDED": "{{months}} already has an electricity entry. Check for a possible duplicate.",
+      "ELECTRICITY_CONSUMPTION_SPIKE": "Consumption is more than 1.5 times the average of recent months.",
+      "ELECTRICITY_MONTHS_MISSING": "Months without electricity data in this period: {{months}}."
     }
   },
   "products": {

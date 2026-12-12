@@ -1,9 +1,10 @@
 // Hạng mục hoạt động khớp enum ActivityCategory của backend, kèm loại con có hệ số phát thải
 export const ACTIVITY_CATEGORIES: Record<string, { units: string[]; subTypes: string[] }> = {
   ELECTRICITY: { units: ["kWh", "MWh"], subTypes: ["GRID"] },
+  PURCHASED_STEAM: { units: ["kg", "t"], subTypes: ["OIL_BOILER"] },
   STATIONARY_FUEL: { units: ["litre", "kg", "m3"], subTypes: ["DIESEL", "PETROL", "LPG", "NATGAS", "COAL"] },
   MOBILE_FUEL: { units: ["litre"], subTypes: ["DIESEL", "PETROL"] },
-  PURCHASED_MATERIAL: { units: ["kg", "t"], subTypes: ["STEEL", "STEEL_EAF", "ALUMINIUM", "ALUMINIUM_RECYCLED", "PLASTIC", "PAPER", "COTTON", "POLYESTER", "WOOD_SAWN", "PLYWOOD", "MDF", "GENERIC"] },
+  PURCHASED_MATERIAL: { units: ["kg", "t"], subTypes: ["STEEL", "STEEL_EAF", "ALUMINIUM", "ALUMINIUM_RECYCLED", "PLASTIC", "PAPER", "COTTON", "COTTON_FIBRE", "COTTON_YARN", "POLYESTER", "POLYESTER_RECYCLED", "WOOD_SAWN", "PLYWOOD", "MDF", "GENERIC"] },
   UPSTREAM_TRANSPORT: { units: ["tkm"], subTypes: ["ROAD", "SEA", "RAIL", "AIR"] },
   DOWNSTREAM_TRANSPORT: { units: ["tkm"], subTypes: ["SEA", "ROAD", "RAIL", "AIR"] },
 };

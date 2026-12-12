@@ -178,7 +178,8 @@ public class EntryMapper {
     }
 
     private static final List<String> MATERIAL_CODES = List.of("STEEL", "STEEL_EAF", "ALUMINIUM", "ALUMINIUM_RECYCLED",
-            "PLASTIC", "PAPER", "COTTON", "POLYESTER", "WOOD_SAWN", "PLYWOOD", "MDF", "GENERIC");
+            "PLASTIC", "PAPER", "COTTON", "COTTON_FIBRE", "COTTON_YARN", "POLYESTER", "POLYESTER_RECYCLED",
+            "WOOD_SAWN", "PLYWOOD", "MDF", "GENERIC");
 
     /** Loại nguyên liệu: mã có sẵn (STEEL...) hoặc theo từ khóa; không nhận ra thì GENERIC (hệ số mặc định). */
     public static String materialOf(String text) {
@@ -196,7 +197,10 @@ public class EntryMapper {
         if (t.matches("(?s).*(ván ép|van ep|ván dán|van dan|plywood|mat_plywood).*")) return "PLYWOOD";
         if (t.matches("(?s).*(gỗ|timber|lumber|\\bwood\\b|mat_wood_sawn).*")) return "WOOD_SAWN";
         if (t.matches("(?s).*(giấy|giay|carton|paper|bìa|mat_paper).*")) return "PAPER";
+        if (t.matches("(?s).*(polyester.{0,16}(tái chế|tai che|recycled)|recycled polyester|rpet).*")) return "POLYESTER_RECYCLED";
         if (t.matches("(?s).*(polyester|\\bpoly\\b|mat_polyester).*")) return "POLYESTER";
+        if (t.matches("(?s).*(cotton[ _]yarn|sợi bông|soi bong|sợi cotton).*")) return "COTTON_YARN";
+        if (t.matches("(?s).*(cotton[ _]fib(re|er)|raw cotton|bông xơ|xơ bông|bong xo|xo bong).*")) return "COTTON_FIBRE";
         if (t.matches("(?s).*(bông|bong|cotton|sợi|mat_cotton).*")) return "COTTON";
         if (t.matches("(?s).*(nhựa|nhua|plastic|hạt nhựa|mat_plastic|\\b(pp|pe|pet|hdpe|ldpe)\\b).*")) return "PLASTIC";
         return "GENERIC";

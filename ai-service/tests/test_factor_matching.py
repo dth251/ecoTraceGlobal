@@ -111,13 +111,20 @@ def test_model_errors_fall_back_and_unit_mismatch_requires_review(monkeypatch):
     assert match.recommended_code is None and match.needs_review
 
 
+def test_boiler_fuel_and_purchased_steam_are_separate(offline):
+    fuel = m1.match_factors(ClassifyRequest(description="LPG mua theo lít cho lò hơi xưởng", unit="L"))
+    steam = m1.match_factors(ClassifyRequest(description="Hơi mua từ lò dầu", unit="kg"))
+    assert "STEAM_OIL_BOILER" not in fuel.retrieved_codes
+    assert steam.recommended_code == "STEAM_OIL_BOILER"
+
+
 def test_catalog_matches_csv_and_backend_migrations():
     repo = Path(__file__).resolve().parents[2]
     with (repo / "data/emission_factors_sample.csv").open(encoding="utf-8", newline="") as stream:
         csv_rows = {row["code"]: (row["category"], row["unit_denominator"]) for row in csv.DictReader(stream)}
     assert {code: (factor.category, factor.unit) for code, factor in m1.FACTORS.items()} == csv_rows
     migrations = repo / "backend/src/main/resources/db/migration"
-    sql = "\n".join(file.read_text(encoding="utf-8") for file in migrations.glob("V[678]__*.sql"))
+    sql = "\n".join(file.read_text(encoding="utf-8") for file in migrations.glob("V*__*.sql"))
     for factor in m1.FACTORS.values():
         if factor.backend_code:
             assert f"'{factor.backend_code}'" in sql

@@ -1,7 +1,7 @@
 # Dữ liệu ngành dệt may: hệ số, định mức, giá giải pháp
 
 > Người làm: Thạch (tìm nguồn). Ngày 07/12/2026. Dùng cho P2, B1, D1, D2 sau khi chốt ngành ở [p1-chon-nganh.md](./p1-chon-nganh.md).
-> Thắng nhập số vào migration mới (từ `V14`, báo nhóm trước để tránh trùng số); Vanh dùng phần "Quyết định cho giao diện".
+> Phần dữ liệu của Thắng được triển khai trong [migration V15](../backend/src/main/resources/db/migration/V15__textile_pilot_factors_and_options.sql) ngày 13/12/2026. Các bảng đề xuất bên dưới ghi lại đầu vào ngày 07/12.
 
 **Đọc trước khi dùng.** Cột "Độ tin cậy" cho biết số lấy từ đâu:
 
@@ -75,13 +75,30 @@ Bảng `facility_optimizer_constraint` đã có 4 trường. Đề xuất:
 
 Thứ tự hiển thị kết quả: số năm hoàn vốn trước, CO2 giảm sau. Chủ xưởng nhỏ quyết định theo tiền, CO2 là lợi ích đi kèm. Ghi rõ dưới mỗi giải pháp nếu số vẫn là giả định.
 
-## 5. Việc tiếp theo
+## 5. Bàn giao ngày 13/12/2026
 
 | Ai | Việc |
 | --- | --- |
-| Thắng | Migration `V14`: thêm hệ số lưới 2024, `MAT_COTTON`, `MAT_COTTON_YARN`, `MAT_POLYESTER_RECYCLED`; cập nhật định mức `TEXTILE`; cập nhật V11 theo bảng mục 3 (giữ `is_assumption = TRUE` với số của nhà cung cấp); thêm hệ số vào `data/emission_factors_sample.csv` và `ai-service/app/factor_catalog.json` |
+| Thắng | Đã chạy V15 và kiểm tra bằng HTTP. Hệ số điện gắn với năm kiểm kê: 2023 dùng 0,6592 và từ 2024 dùng 0,6187 kg CO₂/kWh cho tới phiên bản kế tiếp. Dòng cũ vẫn truy xuất được theo ID. |
 | Vanh | B1 và D2 theo mục 4 |
-| Thạch | Đọc bản gốc Công văn 11232 và báo cáo Textile Exchange; xin báo giá thật cho mục 3 |
+| Thạch | Xác nhận nguồn gốc hệ số nguyên liệu và báo giá dùng cho nhà máy ở mục 3 |
+
+### Kết quả kiểm tra trên PostgreSQL
+
+Khi nhập 1 tấn qua API hoạt động, bông xơ cho 2.100 kg CO₂e, sợi bông 4.200 kg và polyester tái chế 1.100 kg. Bông xơ dùng mã riêng `MAT_COTTON_FIBRE`. Mã `MAT_COTTON` của V6 vẫn tính 5.900 kg cho dữ liệu cũ. Bảng CSV giữ khóa danh mục M1 `VN_GRID_2025` để tra cứu điện lưới. Backend chọn phiên bản `ELEC_GRID_VN` theo ngày hóa đơn.
+
+Hơi nước mua ngoài từ lò dầu dùng `POST /activities`, với `category=PURCHASED_STEAM`, `subType=OIL_BOILER`, khối lượng bằng kg hoặc tấn. Với giả định của V11, 1 tấn hơi ứng với 75 lít dầu × 2,68 = 201 kg CO₂e thuộc Scope 2. Doanh nghiệp tự đốt dầu khai nhiên liệu ở Scope 1. Các hệ số vận chuyển đường bộ, biển, sắt và hàng không theo chiều vào/ra đã có trong V6.
+
+D1 dùng giá điện kịch bản 1.833 đ/kWh và hệ số lưới 0,6187. Các mức giảm và tiền tiết kiệm sau đã được đối chiếu với phản hồi `GET /optimizer/options`.
+
+| Giải pháp và đơn vị | Vốn mẫu (đ) | Tiết kiệm (đ/năm) | Giảm (kg CO₂e/năm) |
+| --- | ---: | ---: | ---: |
+| Điện áp mái, 1 kWp | 9.500.000 | 2.382.900 | 804,31 |
+| LED, bộ 2 bóng | 300.000 | 197.964 | 66,8196 |
+| Biến tần, 1 kW | 1.700.000 | 1.466.400 | 494,96 |
+| Lò dầu sang sinh khối, 1 t/h | 2.000.000.000 | 2.400.000.000 | 804.000 |
+
+Giá của cả bốn giải pháp mang cờ giả định. Khi có báo giá nhà máy, cần cập nhật chi phí trọn gói, loại nhiên liệu và số giờ vận hành trước khi sử dụng cho quyết định đầu tư.
 
 ## Nguồn
 

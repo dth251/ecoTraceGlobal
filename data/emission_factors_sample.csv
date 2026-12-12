@@ -1,5 +1,5 @@
 code,category,sub_category,region,value,unit_numerator,unit_denominator,gas,source,source_year,valid_from,valid_to,version
-VN_GRID_2025,ELECTRICITY,GRID,VN,0.65920000,kgCO2,kWh,CO2,"Hệ số phát thải lưới điện Việt Nam (Cục Biến đổi khí hậu công bố – cần đối chiếu số chính thức từng năm)",2025,2025-01-01,,1
+VN_GRID_2025,ELECTRICITY,GRID,VN,0.61870000,kgCO2,kWh,CO2,"Bộ NN&MT – Công văn 11232/BNNMT-BĐKH ngày 30/09/2026 về hệ số lưới năm 2024",2024,2024-01-01,,3
 DIESEL_STATIONARY,STATIONARY_FUEL,DIESEL,GLOBAL,2.68000000,kgCO2e,litre,CO2e,"IPCC 2006 Guidelines Vol.2 Stationary Combustion",2006,2000-01-01,,1
 LPG_STATIONARY,STATIONARY_FUEL,LPG,GLOBAL,1.51000000,kgCO2e,litre,CO2e,"IPCC 2006 Guidelines Vol.2 Stationary Combustion",2006,2000-01-01,,1
 DIESEL_MOBILE,MOBILE_FUEL,DIESEL,GLOBAL,2.68000000,kgCO2e,litre,CO2e,"IPCC 2006 Guidelines Vol.2 Mobile Combustion",2006,2000-01-01,,1
@@ -13,3 +13,7 @@ MAT_POLYESTER,PURCHASED_MATERIAL,POLYESTER,GLOBAL,5.50000000,kgCO2e,kg,CO2e,"GI�
 MAT_WOOD_SAWN,PURCHASED_MATERIAL,WOOD_SAWN,GLOBAL,0.26000000,kgCO2e,kg,CO2e,"GIẢ ĐỊNH – tham khảo ICE Database, gỗ xẻ; cần đối chiếu",2023,2020-01-01,,1
 MAT_PLYWOOD,PURCHASED_MATERIAL,PLYWOOD,GLOBAL,0.68000000,kgCO2e,kg,CO2e,"GIẢ ĐỊNH – tham khảo ICE Database, ván ép; cần đối chiếu",2023,2020-01-01,,1
 MAT_MDF,PURCHASED_MATERIAL,MDF,GLOBAL,0.39000000,kgCO2e,kg,CO2e,"GIẢ ĐỊNH – tham khảo ICE Database, ván MDF; cần đối chiếu",2023,2020-01-01,,1
+MAT_COTTON_FIBRE,PURCHASED_MATERIAL,COTTON_FIBRE,GLOBAL,2.10000000,kgCO2e,kg,CO2e,"GIẢ ĐỊNH – Greencalculus apparel/textile PCF, bông xơ thường",2026,2026-01-01,,1
+MAT_COTTON_YARN,PURCHASED_MATERIAL,COTTON_YARN,GLOBAL,4.20000000,kgCO2e,kg,CO2e,"GIẢ ĐỊNH – 2,1 + 3,4 kWh/kg × 0,6187, làm tròn",2026,2026-01-01,,1
+MAT_POLYESTER_RECYCLED,PURCHASED_MATERIAL,POLYESTER_RECYCLED,GLOBAL,1.10000000,kgCO2e,kg,CO2e,"GIẢ ĐỊNH – docs/du-lieu-det-may.md mục 1, khoảng 0,68–1,56",2026,2026-01-01,,1
+STEAM_OIL_BOILER,PURCHASED_STEAM,OIL_BOILER,GLOBAL,0.20100000,kgCO2e,kg,CO2e,"GIẢ ĐỊNH – V11, 75 lít dầu/tấn hơi × 2,68 kgCO2e/lít",2026,2026-01-01,,1

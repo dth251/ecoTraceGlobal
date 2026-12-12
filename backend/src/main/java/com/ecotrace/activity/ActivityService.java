@@ -108,6 +108,9 @@ public class ActivityService {
         }
         Object sub = body.get("subType") != null ? body.get("subType") : body.get("subCategory");
         String subCategory = sub == null || String.valueOf(sub).isBlank() ? null : String.valueOf(sub).toUpperCase();
+        if (category == ActivityCategory.PURCHASED_STEAM && subCategory == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "STEAM_SOURCE_REQUIRED", "Specify the source of purchased steam");
+        }
         Object note = body.get("note");
         ActivityData a = repository.save(new ActivityData(TenantContext.organizationId(), periodId, period.getFacilityId(),
                 ActivityData.EntryMethod.MANUAL, category, subCategory, quantity, unit, date)

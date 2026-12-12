@@ -1,0 +1,48 @@
+$kind: http-request
+name: Calculate from approved electricity data
+method: POST
+url: '{{api_url}}/periods/{{target_period_id}}/scope2/preview'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{{payload}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |
+      const target = pm.iterationData.get("periodVariable") || "period_id";
+      pm.variables.set("target_period_id", pm.variables.get(target));
+      pm.variables.set("payload", JSON.stringify(pm.iterationData.get("body")));
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      const scenario = pm.iterationData.get("name");
+      const expected = pm.iterationData.get("expected");
+      const result = pm.response.json();
+
+      pm.test(scenario + " returns the expected HTTP status", () => {
+        pm.expect(pm.response.code).to.equal(expected.status);
+      });
+      if (expected.status === 200) {
+        pm.test(scenario + " matches the hand calculation and reference factor", () => {
+          pm.expect(result.scope).to.equal(2);
+          pm.expect(result.method).to.equal("LOCATION_BASED");
+          pm.expect(result.electricityKwh).to.equal(expected.kwh);
+          pm.expect(result.co2eKg).to.equal(expected.co2e);
+          pm.expect(result.factor.code).to.equal("S2_SCOPE2_SAMPLE");
+          pm.expect(result.factor.version).to.equal(1);
+          pm.expect(result.factor.value).to.equal(0.6592);
+          pm.expect(result.factor.source).to.be.a("string").and.not.to.be.empty;
+        });
+        pm.test(scenario + " flags the expected issues", () => {
+          pm.expect(result.warnings.map(issue => issue.code)).to.have.members(expected.warnings);
+        });
+      } else {
+        pm.test(scenario + " returns a stable error", () => {
+          pm.expect(result.code).to.equal(expected.code);
+          if (expected.field) pm.expect(result.details.some(detail => detail.field === expected.field)).to.be.true;
+          if (expected.issue) pm.expect(result.details.some(detail => detail.code === expected.issue)).to.be.true;
+          if (expected.unexposed) pm.expect(pm.response.text()).not.to.include(expected.unexposed);
+        });
+      }

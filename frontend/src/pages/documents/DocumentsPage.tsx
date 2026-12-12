@@ -10,12 +10,13 @@ import { useDocuments } from "@/queries/useDocuments";
 import { BatchExtractPanel } from "@/pages/ai/BatchExtractPanel";
 import { AiProcessedDocuments } from "@/pages/documents/AiProcessedDocuments";
 import { PeriodActions } from "@/pages/documents/PeriodActions";
+import { Scope2PreviewPanel } from "@/pages/documents/Scope2PreviewPanel";
 import { Badge } from "@/components/ui/Badge";
 
 export function DocumentsPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith("en") ? "en" : "vi";
-  const { periodId, isLocked } = useCurrentContext();
+  const { periodId, period, facility, isLocked } = useCurrentContext();
   const { canEdit } = usePermission();
   const docs = useDocuments(periodId);
 
@@ -26,6 +27,10 @@ export function DocumentsPage() {
       </div>
 
       <PeriodActions />
+
+      {canEdit && period && (
+        <Scope2PreviewPanel key={period.id} period={period} facilityName={facility?.name} />
+      )}
 
       {canEdit && !isLocked && <BatchExtractPanel />}
 

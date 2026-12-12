@@ -215,6 +215,7 @@
       "PROCESS": "Phát thải quá trình",
       "PURCHASED_MATERIAL": "Nguyên vật liệu mua vào",
       "UPSTREAM_TRANSPORT": "Vận tải đầu vào",
+      "PURCHASED_STEAM": "Hơi nước mua ngoài",
       "DOWNSTREAM_TRANSPORT": "Vận tải hàng xuất",
       "WASTE": "Chất thải"
     },
@@ -246,6 +247,58 @@
       "MANUAL": "Nhập tay",
       "DOCUMENT": "Chứng từ",
       "IMPORT": "File Excel"
+    }
+  },
+  "scope2Preview": {
+    "approvedFile": "Mở dữ liệu đã duyệt (.json) để kiểm tra trước khi tính",
+    "invalidFile": "Không đọc được dữ liệu đã duyệt. Kiểm tra ngày, điện năng, đơn vị và các trường trong tệp JSON.",
+    "extraBand": "Khung giờ {{n}}",
+    "title": "Tính thử phát thải từ điện mua (Scope 2)",
+    "description": "Dùng lượng điện trên hóa đơn để ước tính phát thải điện lưới của nhà máy.",
+    "facility": "Nhà máy",
+    "reportingPeriod": "Kỳ báo cáo",
+    "inputHeading": "Số liệu trên hóa đơn điện",
+    "example": "Điền mẫu 1.000 kWh",
+    "startDate": "Ngày đầu kỳ điện",
+    "endDate": "Ngày cuối kỳ điện",
+    "dateHint": "Lấy ngày theo hóa đơn. Ngày cuối kỳ điện cần nằm trong kỳ báo cáo đã chọn.",
+    "selectedDates": "Kỳ điện đang tính từ {{start}} đến {{end}}.",
+    "quantity": "Điện năng tiêu thụ",
+    "quantityExample": {
+      "kWh": "Ví dụ 1000",
+      "MWh": "Ví dụ 1,25"
+    },
+    "quantityHint": "Tìm dòng Điện năng tiêu thụ hoặc Tổng kWh trên hóa đơn.",
+    "unit": "Đơn vị",
+    "bands": "Điện năng theo khung giờ (tùy chọn)",
+    "normal": "Bình thường",
+    "offPeak": "Thấp điểm",
+    "peak": "Cao điểm",
+    "submit": "Xem phát thải ước tính",
+    "resultHeading": "Kết quả tính thử",
+    "emissions": "Phát thải từ điện mua",
+    "formula": "Phát thải (kg CO₂e) = Điện năng (kWh) × Hệ số lưới điện",
+    "factorHelp": "Hệ số lưới cho biết mỗi kWh điện tạo ra bao nhiêu kg CO₂e. EcoTrace chọn hệ số theo vùng lưới của nhà máy và ngày cuối kỳ điện.",
+    "factorHeading": "Hệ số lưới điện được dùng",
+    "reviewHeading": "Cần kiểm tra lại",
+    "previewNote": "Kết quả chỉ để xem thử. Số liệu đã lưu của kỳ báo cáo được giữ nguyên.",
+    "version": "Phiên bản {{version}}",
+    "errors": {
+      "quantity": "Nhập lượng điện lớn hơn 0, tối đa 6 chữ số thập phân.",
+      "startDate": "Nhập ngày đầu kỳ điện.",
+      "endDate": "Nhập ngày cuối kỳ điện.",
+      "bandQuantities": "Nhập các lượng điện theo khung giờ bằng số không âm.",
+      "END_BEFORE_START": "Ngày cuối kỳ điện phải bằng hoặc sau ngày đầu.",
+      "BILL_END_OUTSIDE_PERIOD": "Ngày cuối kỳ điện phải nằm trong kỳ báo cáo đã chọn.",
+      "BAND_SUM_MISMATCH": "Tổng điện theo khung giờ lệch quá 1% so với điện năng đã duyệt.",
+      "EMISSION_FACTOR_NOT_FOUND": "Chưa có hệ số lưới phù hợp với vùng và ngày cuối kỳ điện.",
+      "unavailable": "Chưa tính được Scope 2. Hãy thử lại."
+    },
+    "warnings": {
+      "BILL_START_BEFORE_PERIOD": "Kỳ điện bắt đầu trước kỳ báo cáo. Toàn bộ điện năng được tính vào ngày cuối kỳ điện.",
+      "ELECTRICITY_MONTH_ALREADY_RECORDED": "Tháng {{months}} đã có bản ghi điện. Hãy kiểm tra khả năng nhập trùng.",
+      "ELECTRICITY_CONSUMPTION_SPIKE": "Điện năng cao hơn 1,5 lần mức trung bình các tháng gần đây.",
+      "ELECTRICITY_MONTHS_MISSING": "Các tháng chưa có dữ liệu điện trong kỳ: {{months}}."
     }
   },
   "products": {

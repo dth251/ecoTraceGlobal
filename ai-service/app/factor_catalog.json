@@ -1,5 +1,5 @@
 {
-  "version": "sample-v1",
+  "version": "sample-v2",
   "factors": [
     {"code":"VN_GRID_2025","backend_code":"ELEC_GRID_VN","category":"ELECTRICITY","unit":"kWh","description":"Điện lưới Việt Nam, điện mua từ lưới","aliases":["điện tiêu thụ EVN","điện năng mua vào","electricity purchased Vietnam grid","điện công tơ kWh"]},
     {"code":"DIESEL_STATIONARY","backend_code":"FUEL_DIESEL_STAT","category":"STATIONARY_FUEL","unit":"litre","description":"Dầu diesel (DO) đốt tại nguồn cố định trong nhà máy","aliases":["dầu DO máy phát điện tại xưởng","diesel cho máy phát dự phòng","dầu diesel lò hơi lò sấy","stationary diesel genset boiler"]},
@@ -14,6 +14,10 @@
     {"code":"MAT_POLYESTER","backend_code":"MAT_POLYESTER","category":"PURCHASED_MATERIAL","unit":"kg","description":"Xơ hoặc sợi polyester nguyên sinh dùng trong dệt may","aliases":["sợi polyester nguyên sinh","xơ polyester PSF","polyester filament yarn virgin","sợi PET dệt vải FDY DTY"]},
     {"code":"MAT_WOOD_SAWN","backend_code":"MAT_WOOD_SAWN","category":"PURCHASED_MATERIAL","unit":"kg","description":"Gỗ tự nhiên xẻ, mua dưới dạng ván, thanh hoặc phôi gỗ","aliases":["gỗ xẻ sấy","ván gỗ xẻ gỗ tự nhiên","sawn timber kiln dried lumber","gỗ cao su xẻ thanh"]},
     {"code":"MAT_PLYWOOD","backend_code":"MAT_PLYWOOD","category":"PURCHASED_MATERIAL","unit":"kg","description":"Ván ép plywood tạo từ nhiều lớp gỗ lạng dán chéo","aliases":["gỗ dán ván ép nhiều lớp","plywood veneer layers","ván ép phủ phim","ván lạng ép chéo nhiều lớp"]},
-    {"code":"MAT_MDF","backend_code":"MAT_MDF","category":"PURCHASED_MATERIAL","unit":"kg","description":"Ván sợi mật độ trung bình MDF, ép từ sợi gỗ","aliases":["ván MDF","medium density fibreboard","gỗ công nghiệp MDF phủ melamine","tấm ván sợi ép tỷ trọng trung bình"]}
+    {"code":"MAT_MDF","backend_code":"MAT_MDF","category":"PURCHASED_MATERIAL","unit":"kg","description":"Ván sợi mật độ trung bình MDF, ép từ sợi gỗ","aliases":["ván MDF","medium density fibreboard","gỗ công nghiệp MDF phủ melamine","tấm ván sợi ép tỷ trọng trung bình"]},
+    {"code":"MAT_COTTON_FIBRE","backend_code":"MAT_COTTON_FIBRE","category":"PURCHASED_MATERIAL","unit":"kg","description":"Bông xơ nguyên liệu trước khi kéo sợi","aliases":["bông xơ","xơ bông","raw cotton lint","cotton fibre bales"]},
+    {"code":"MAT_COTTON_YARN","backend_code":"MAT_COTTON_YARN","category":"PURCHASED_MATERIAL","unit":"kg","description":"Sợi bông đã kéo dùng để dệt vải","aliases":["sợi bông","sợi cotton","spun cotton yarn","cotton yarn cones"]},
+    {"code":"MAT_POLYESTER_RECYCLED","backend_code":"MAT_POLYESTER_RECYCLED","category":"PURCHASED_MATERIAL","unit":"kg","description":"Xơ hoặc sợi polyester tái chế","aliases":["rPET","xơ polyester tái chế","recycled polyester fibre"]},
+    {"code":"STEAM_OIL_BOILER","backend_code":"STEAM_OIL_BOILER","category":"PURCHASED_STEAM","unit":"kg","description":"Hơi nước mua ngoài từ nhà cung cấp dùng lò dầu","aliases":["hơi mua từ lò dầu","purchased steam from oil boiler"]}
   ]
 }

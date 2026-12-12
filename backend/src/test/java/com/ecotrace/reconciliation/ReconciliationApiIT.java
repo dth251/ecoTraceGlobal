@@ -58,7 +58,7 @@ class ReconciliationApiIT extends PostgresIntegrationTestSupport {
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31))).id();
         Setup s = new Setup(orgId, facilityId, periodId);
         for (int m = 1; m <= 3; m++) {
-            save(s, ActivityCategory.ELECTRICITY, "GRID", "60000", "kWh", LocalDate.of(2026, m, 28), Map.of());
+            save(s, ActivityCategory.ELECTRICITY, "GRID", "120000", "kWh", LocalDate.of(2026, m, 28), Map.of());
         }
         save(s, ActivityCategory.PURCHASED_MATERIAL, "COTTON", "118000", "kg", LocalDate.of(2026, 2, 3), Map.of());
         save(s, ActivityCategory.UPSTREAM_TRANSPORT, "SEA", "59000", "tkm", LocalDate.of(2026, 2, 10),
@@ -95,7 +95,7 @@ class ReconciliationApiIT extends PostgresIntegrationTestSupport {
     void duplicatedBillAndExtraZeroAreCaught() {
         Setup s = cleanTextileQuarter("May có lỗi");
         // Nhập lại hóa đơn điện tháng 2 và gõ thừa số 0 ở hóa đơn tháng 3 bổ sung
-        save(s, ActivityCategory.ELECTRICITY, "GRID", "60000", "kWh", LocalDate.of(2026, 2, 28), Map.of());
+        save(s, ActivityCategory.ELECTRICITY, "GRID", "120000", "kWh", LocalDate.of(2026, 2, 28), Map.of());
         save(s, ActivityCategory.ELECTRICITY, "GRID", "1200000", "kWh", LocalDate.of(2026, 3, 15), Map.of());
         ReconciliationReport report = controller.report(s.periodId());
         assertThat(report.status()).isEqualTo(CheckStatus.FAILED);

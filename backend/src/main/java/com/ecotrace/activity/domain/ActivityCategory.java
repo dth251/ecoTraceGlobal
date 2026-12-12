@@ -5,6 +5,7 @@ package com.ecotrace.activity.domain;
  */
 public enum ActivityCategory {
     ELECTRICITY(2, null, "kWh"),
+    PURCHASED_STEAM(2, null, "kg"),
     STATIONARY_FUEL(1, null, "litre"),
     MOBILE_FUEL(1, null, "litre"),
     PROCESS(1, null, "kg"),

@@ -21,6 +21,15 @@ class EntryMapperTest {
     private final LocalDate start = LocalDate.of(2026, 7, 1);
     private final LocalDate end = LocalDate.of(2026, 9, 30);
 
+    @Test
+    void separatesTextileInputsWhileKeepingLegacyCotton() {
+        assertThat(EntryMapper.materialOf("COTTON")).isEqualTo("COTTON");
+        assertThat(EntryMapper.materialOf("bông xơ loại 1")).isEqualTo("COTTON_FIBRE");
+        assertThat(EntryMapper.materialOf("MAT_COTTON cotton yarn")).isEqualTo("COTTON_YARN");
+        assertThat(EntryMapper.materialOf("xơ polyester tái chế")).isEqualTo("POLYESTER_RECYCLED");
+        assertThat(EntryMapper.materialOf("polyester nguyên sinh")).isEqualTo("POLYESTER");
+    }
+
     private static boolean hasError(List<ValidationIssue> issues, String code) {
         return issues.stream().anyMatch(i -> i.level() == ValidationIssue.Level.ERROR && i.code().equals(code));
     }

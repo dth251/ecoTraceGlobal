@@ -1,4 +1,4 @@
-import { api } from "@/api/client";
+import { api, json } from "@/api/client";
 import type { EmissionSummary } from "@/types/domain";
 
 export interface CalculationFailure {
@@ -30,6 +30,30 @@ export interface CalculationResult {
   skipped: string[];
 }
 
+export interface ApprovedElectricity {
+  startDate: string;
+  endDate: string;
+  quantity: number;
+  unit: "kWh" | "MWh";
+  bandQuantities?: number[];
+}
+
+export interface Scope2Preview {
+  electricityKwh: number;
+  co2eKg: number;
+  factor: {
+    code: string;
+    value: number;
+    unitNumerator: string;
+    unitDenominator: string;
+    region: string;
+    source: string;
+    sourceYear: number;
+    version: number;
+  };
+  warnings: { field: string; code: string; message: string; months: string[] }[];
+}
+
 const toSummary = (r: PeriodSummaryResponse): EmissionSummary => ({
   periodId: r.periodId,
   totalKg: Number(r.totalCo2eKg),
@@ -54,4 +78,9 @@ const toSummary = (r: PeriodSummaryResponse): EmissionSummary => ({
 export const emissionsApi = {
   calculate: (periodId: string) => api<CalculationResult>(`/periods/${periodId}/calculate`, { method: "POST" }),
   summary: async (periodId: string) => toSummary(await api<PeriodSummaryResponse>(`/periods/${periodId}/summary`)),
+  previewScope2: (periodId: string, { startDate, endDate, quantity, unit, bandQuantities }: ApprovedElectricity) =>
+    api<Scope2Preview>(`/periods/${periodId}/scope2/preview`, {
+      method: "POST",
+      ...json({ startDate, endDate, quantity, unit, bandQuantities }),
+    }),
 };

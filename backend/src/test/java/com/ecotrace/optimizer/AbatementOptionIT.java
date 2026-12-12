@@ -34,9 +34,9 @@ class AbatementOptionIT extends PostgresIntegrationTestSupport {
         AbatementOptionDto solar = controller.list().stream().filter(o -> o.code().equals("SOLAR_ROOFTOP")).findFirst().orElseThrow();
         assertThat(solar.constraintType()).isEqualTo(AbatementOption.ConstraintType.ROOF_AREA_M2);
         assertThat(solar.constraintPerUnit()).isEqualByComparingTo("6");
-        // 12.000.000 ÷ 2.600.000 ≈ 4,62 năm
-        assertThat(solar.simplePaybackYears()).isEqualByComparingTo("4.62");
-        // (12.000.000 ÷ 25 − 2.600.000) ÷ 0,857 t ≈ −2.473.746 đ/t: có lãi
-        assertThat(solar.costPerTonneCo2eVnd()).isEqualByComparingTo("-2473746");
+        assertThat(solar.annualSavingPerUnitVnd()).isEqualByComparingTo("2382900");
+        assertThat(solar.annualCo2eReductionKgPerUnit()).isEqualByComparingTo("804.31");
+        assertThat(solar.simplePaybackYears()).isEqualByComparingTo("3.99");
+        assertThat(solar.costPerTonneCo2eVnd()).isEqualByComparingTo("-2490209");
     }
 }

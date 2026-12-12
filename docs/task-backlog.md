@@ -1,6 +1,6 @@
 # Danh sách task
 
-> Cập nhật: 02/12/2026. Bối cảnh và lý do chọn các module: [product-ideas.md](./product-ideas.md)
+> Cập nhật: 13/12/2026. Bối cảnh và lý do chọn các module: [product-ideas.md](./product-ideas.md)
 > Kiến thức mỗi người cần tìm hiểu trước (03/12 – 06/12): [kien-thuc-can-tim-hieu.md](./kien-thuc-can-tim-hieu.md)
 > Trạng thái: `[ ]` chưa làm · `[~]` đang làm, hoặc task chung đã xong một phần · `[x]` xong
 
@@ -8,16 +8,20 @@
 
 ## Tiến độ
 
-Cập nhật 04/12/2026: Thắng đã xong phần backend của 13 task, đã merge vào `main`, CI qua.
+Bàn giao phần Thắng ngày 13/12/2026. Phạm vi nghiệm thu đợt 19/12 dùng dữ liệu giả lập.
 
 | Trạng thái | Task |
 | --- | --- |
-| `[x]` Xong | B2, B3, B4, B6, B9, K3 |
-| `[~]` Thắng xong, còn phần người khác | P2 (Thạch: thay hệ số giả định bằng số có nguồn), B1 và B8 và D2 (Vanh: giao diện), B5 (Hoàng: AI ghép cặp chứng từ), B10 (Khải: test ai-service), D1 (Thạch: thay giá giả định bằng báo giá thật) |
+| Hoàn thành | B1–B4, B6, B9, B10, K3 |
+| Hoàn thành cho đợt demo | P2, D1. V15 đã chạy trên PostgreSQL kiểm thử. Dữ liệu đầu vào và các số còn chờ xác nhận được ghi trong [bộ dữ liệu dệt may](./du-lieu-det-may.md). |
+| Backend hoàn thành, task chung còn mở | B5 chờ AI ghép cặp của Hoàng. B8 và D2 chờ giao diện của Vanh. |
 
-- Migration đã dùng đến **V14** (G2, trên nhánh `codex/k2-k1-g1`); task mới cần migration bắt đầu từ **V15**, kiểm tra lại sau khi merge để tránh trùng số.
+- Migration mới nhất trong bản làm việc là **V15**. V14 trên main thuộc G2.
+- Kiểm tra ngày 13/12 đạt 92 unit test backend và 33 integration test trên PostgreSQL 18 riêng. Hai test Vault cần Docker chưa chạy trong đợt này. Frontend đạt 66 test, lint và build. AI service đạt 182 test ở chế độ giả lập. Bộ Postman Scope 2 đạt 19/19 xác nhận.
 - API mới cho giao diện: `GET/PUT /organizations/me/industry-profile` (B1), `GET /reconciliation?periodId=` và `GET /reconciliation/norms` (B8), `GET /optimizer/options` (D1), `GET/PUT /facilities/{id}/optimizer-constraints` (D2).
 - Ký hộ chiếu qua Vault (K3): xem [passport-signing-vault.md](./passport-signing-vault.md).
+
+**Bàn giao kỹ thuật S2-01, S2-06, S2-07 (13/12).** Trang Chứng từ nhận tệp JSON đã duyệt, cho người dùng kiểm tra rồi mới gửi yêu cầu tính. Hai ca kWh/MWh khớp phép tính tay. Ca thiếu trường, sai tổng khung giờ và thiếu hệ số đã chạy qua HTTP. Nhóm còn nghiệm thu kết quả của từng bộ đọc, bản che và quyền chia sẻ dữ liệu thật. [Hợp đồng và kết quả đối chứng](./scope2-web.md)
 
 ### Cập nhật 05/12/2026 — Việt Anh (nhánh codex/k2-k1-g1)
 
@@ -108,7 +112,7 @@ Số trong ngoặc là ngày làm việc trong tuần (1–6).
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
 | P1 | Chọn ngành thí điểm (dệt may, đồ gỗ hoặc thép/nhôm) và khu vực | Thạch | Kinh doanh | 1 ngày | – | [ ] |
-| P2 | Mở rộng kho hệ số cho ngành đã chọn (nguyên liệu chính, hơi nước, các loại vận chuyển), ghi nguồn từng hệ số | Thạch (tìm nguồn), Thắng (nhập dữ liệu, migration) | `data/emission_factors_sample.csv`, migration `V8` | 5 ngày | P1 | [~] |
+| P2 | Mở rộng kho hệ số cho ngành đã chọn (nguyên liệu chính, hơi nước, các loại vận chuyển). Dùng hệ số mẫu để phát triển và kiểm thử. Cập nhật nguồn và phiên bản khi đã đối chiếu hệ số áp dụng. | Thạch (tìm nguồn), Thắng (nhập dữ liệu, migration) | `data/emission_factors_sample.csv`, migration `V8` | 5 ngày | P1 | [x] |
 | P3 | Thu 30–50 chứng từ thật, che thông tin, gắn đáp án vào bộ eval | Thạch (xin và che thông tin), Hoàng (gắn đáp án) | `ai-service/eval/` | 10 ngày | P1 | [ ] |
 | P4 | Sửa lỗi đọc dấu phân cách hàng nghìn kiểu Việt Nam, đối chiếu với tổng tiền chia đơn giá | Hoàng | `ai-service/app/normalize.py`, `extraction.py` | 2–3 ngày | – | [ ] |
 
@@ -118,7 +122,7 @@ Phần kiểm tra viết bằng code xác định trong backend (module mới `r
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Khai báo ngành và định mức trong Onboarding + Cài đặt | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V9` hiện có; frontend biểu mẫu dùng chung | 4–5 ngày | P1 | [x] trên nhánh |
+| B1 | Khai báo ngành và định mức trong Onboarding + Cài đặt | Thắng (backend), Vanh (giao diện) | Backend `organization`, migration `V9` hiện có; frontend biểu mẫu dùng chung | 4–5 ngày | P1 | [x] |
 | B2 | Bảng quy tắc đối chiếu theo ngành (ngưỡng, định mức mặc định) | Thắng | Backend `reconciliation`, migration | 3 ngày | B1 | [x] |
 | B3 | Kiểm tra cân bằng vật chất: nguyên liệu vào ≈ sản phẩm ra + hao hụt | Thắng | Backend `reconciliation` | 4 ngày | B2 | [x] |
 | B4 | Kiểm tra năng lượng trên mỗi tấn sản phẩm nằm trong khoảng của ngành | Thắng | Backend `reconciliation` | 2 ngày | B2 | [x] |
@@ -127,7 +131,7 @@ Phần kiểm tra viết bằng code xác định trong backend (module mới `r
 | B7 | AI giải thích kết quả đối chiếu bằng lời, kèm chứng từ liên quan | Hoàng | `ai-service/app/services/` (file mới), `main.py` | 3 ngày | B3–B6 | [ ] |
 | B8 | API kết quả đối chiếu và thẻ "Kiểm tra hồ sơ" trên Dashboard | Thắng (API), Vanh (giao diện) | Backend controller; `pages/dashboard/` | 4 ngày | B3–B6 | [~] |
 | B9 | Thêm điều kiện "Hồ sơ qua kiểm tra chéo" khi xét cấp hộ chiếu | Thắng | `PassportReadinessService`, `ai-service/app/services/passport.py` | 2 ngày | B8 | [x] |
-| B10 | Bộ dữ liệu kiểm thử có lỗi cài sẵn và test cho từng kiểm tra | Thắng (backend), Khải (ai-service) | `backend/src/test`, `ai-service/tests` | 3 ngày | B3–B6 | [~] |
+| B10 | Bộ dữ liệu kiểm thử có lỗi cài sẵn và test cho từng kiểm tra | Thắng (backend), Khải (ai-service) | `backend/src/test`, `ai-service/tests` | 3 ngày | B3–B6 | [x] |
 
 ## Module A: độ tin cậy có bảo đảm
 
@@ -158,7 +162,7 @@ Bài toán: giảm nhiều CO2 nhất trong ngân sách cho trước, hoặc đ�
 
 | Mã | Task | Người làm | Làm ở đâu | Ước lượng | Phụ thuộc | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | Dữ liệu từng giải pháp: chi phí đầu tư, tiền tiết kiệm mỗi năm, CO2 giảm, ràng buộc; thay tỷ lệ giả định bằng giá thật | Thạch (thu thập giá), Thắng (bảng dữ liệu, migration) | Backend `optimizer`, migration | 5 ngày | P2 | [~] |
+| D1 | Chuẩn bị chi phí đầu tư, tiền tiết kiệm mỗi năm, mức giảm CO₂ và ràng buộc của từng giải pháp. Dùng giá giả lập cho đợt 19/12 và cập nhật khi có báo giá đã xác nhận. | Thạch (thu thập giá), Thắng (bảng dữ liệu, migration) | Backend `optimizer`, migration | 5 ngày | P2 | [x] |
 | D2 | Khai báo ràng buộc của nhà máy: diện tích mái, ngân sách, mục tiêu giảm | Thắng (backend), Vanh (giao diện) | Backend `organization`; `pages/optimizer/` | 3 ngày | B1 | [~] |
 | D3 | Bộ giải MILP chọn tổ hợp giải pháp, endpoint mới | Hoàng | File mới `app/services/planner.py`, `main.py` | 5 ngày | D1, D2 | [ ] |
 | D4 | Tính và vẽ đường cong chi phí cho mỗi tấn CO2 giảm (MACC) | Hoàng (tính), Vanh (vẽ biểu đồ) | `planner.py`; `pages/optimizer/` (Recharts) | 4 ngày | D3 | [ ] |

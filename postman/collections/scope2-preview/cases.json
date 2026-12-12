@@ -1,0 +1,43 @@
+[
+  {
+    "name": "S2-KWH",
+    "body": {"startDate": "2026-07-01", "endDate": "2026-07-31", "quantity": 1000, "unit": "kWh"},
+    "expected": {"status": 200, "kwh": 1000, "co2e": 659.2, "warnings": []}
+  },
+  {
+    "name": "S2-MWH",
+    "body": {"startDate": "2026-07-01", "endDate": "2026-07-31", "quantity": 1.25, "unit": "MWh", "bandQuantities": [0.75, 0.50]},
+    "expected": {"status": 200, "kwh": 1250, "co2e": 824, "warnings": []}
+  },
+  {
+    "name": "Quantity is missing",
+    "body": {"startDate": "2026-07-01", "endDate": "2026-07-31", "unit": "kWh"},
+    "expected": {"status": 400, "code": "VALIDATION_ERROR", "field": "quantity"}
+  },
+  {
+    "name": "Unknown field is rejected without reflection",
+    "body": {"startDate": "2026-07-01", "endDate": "2026-07-31", "quantity": 1000, "unit": "kWh", "taxCode": "synthetic-private-987"},
+    "expected": {"status": 400, "code": "VALIDATION_ERROR", "unexposed": "synthetic-private-987"}
+  },
+  {
+    "name": "Time bands do not add up",
+    "body": {"startDate": "2026-07-01", "endDate": "2026-07-31", "quantity": 1.25, "unit": "MWh", "bandQuantities": [0.5]},
+    "expected": {"status": 422, "code": "SCOPE2_INPUT_INVALID", "field": "bandQuantities", "issue": "BAND_SUM_MISMATCH"}
+  },
+  {
+    "name": "End date is outside the selected period",
+    "body": {"startDate": "2026-10-01", "endDate": "2026-10-31", "quantity": 1000, "unit": "kWh"},
+    "expected": {"status": 422, "code": "SCOPE2_INPUT_INVALID", "field": "endDate", "issue": "BILL_END_OUTSIDE_PERIOD"}
+  },
+  {
+    "name": "Earlier months have no records",
+    "body": {"startDate": "2026-09-01", "endDate": "2026-09-30", "quantity": 1000, "unit": "kWh"},
+    "expected": {"status": 200, "kwh": 1000, "co2e": 659.2, "warnings": ["ELECTRICITY_MONTHS_MISSING"]}
+  },
+  {
+    "name": "Grid factor is missing",
+    "periodVariable": "no_factor_period_id",
+    "body": {"startDate": "2026-07-01", "endDate": "2026-07-31", "quantity": 1000, "unit": "kWh"},
+    "expected": {"status": 422, "code": "EMISSION_FACTOR_NOT_FOUND"}
+  }
+]

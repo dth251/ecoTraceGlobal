@@ -159,8 +159,13 @@ def match_factors(req: ClassifyRequest) -> FactorMatch:
     else:
         pool = [
             code for code, row in FACTORS.items()
-            if req.activity_type is None or ACTIVITY_BY_CATEGORY[row.category] == req.activity_type
+            if req.activity_type is None or ACTIVITY_BY_CATEGORY.get(row.category) == req.activity_type
         ]
+        # Fuel bought for a boiler is not purchased steam. The catalogue's
+        # steam scenario specifically requires an external oil-fired source.
+        if not (re.search(r"\b(steam|hoi nuoc|hoi mua|mua hoi)\b", text)
+                and re.search(r"\b(oil|dau)\b", text)):
+            pool = [code for code in pool if FACTORS[code].category != "PURCHASED_STEAM"]
 
     live = bool(settings.gemini_api_key and not settings.mock_mode)
     fallback_stages = []

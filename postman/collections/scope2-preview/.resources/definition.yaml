@@ -1,0 +1,12 @@
+$kind: collection
+name: EcoTrace approved electricity preview
+variables:
+  api_url: 'http://127.0.0.1:8080/api/v1'
+  token: ''
+  period_id: ''
+  no_factor_period_id: ''
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'

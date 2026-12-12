@@ -69,10 +69,7 @@ public class PeriodContinuityCheck implements ReconciliationCheck {
         List<ActivityData> electricity = ctx.activitiesOf(ActivityCategory.ELECTRICITY);
         Map<YearMonth, List<ActivityData>> billsByMonth = new TreeMap<>(electricity.stream()
                 .collect(Collectors.groupingBy(a -> YearMonth.from(a.getActivityDate()))));
-        List<String> missingMonths = new ArrayList<>();
-        for (YearMonth m = first; !m.isAfter(last); m = m.plusMonths(1)) {
-            if (!billsByMonth.containsKey(m)) missingMonths.add(m.toString());
-        }
+        List<String> missingMonths = missingElectricityMonths(first, last, billsByMonth.keySet());
 
         List<List<ActivityData>> duplicates = DuplicateChecker.duplicateGroups(ctx.activities());
         Set<ActivityData> duplicated = duplicates.stream().flatMap(List::stream).collect(Collectors.toSet());
@@ -129,5 +126,14 @@ public class PeriodContinuityCheck implements ReconciliationCheck {
 
     private static String capitalize(String s) {
         return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    public static List<String> missingElectricityMonths(YearMonth first, YearMonth last, Set<YearMonth> billed) {
+        List<String> missing = new ArrayList<>();
+        for (YearMonth month = first; !month.isAfter(last); month = month.plusMonths(1)) {
+            if (!billed.contains(month)) missing.add(month.toString());
+            if (month.equals(last)) break;
+        }
+        return missing;
     }
 }

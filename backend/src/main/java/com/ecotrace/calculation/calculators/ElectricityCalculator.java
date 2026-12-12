@@ -30,8 +30,12 @@ public class ElectricityCalculator implements EmissionCalculator {
     public EmissionResult calculate(ActivityData activity, String gridRegion, EmissionFactorResolver factors) {
         String sub = activity.getSubCategory() != null ? activity.getSubCategory() : "GRID";
         EmissionFactor ef = factors.resolve(ActivityCategory.ELECTRICITY, sub, gridRegion, activity.getActivityDate());
-        BigDecimal kwh = unitConverter.convert(activity.getQuantity(), activity.getUnit(), ef.getUnitDenominator());
-        BigDecimal co2eKg = kwh.multiply(ef.getValue()).setScale(6, RoundingMode.HALF_UP);
+        return calculate(activity.getQuantity(), activity.getUnit(), ef);
+    }
+
+    public EmissionResult calculate(BigDecimal electricity, String unit, EmissionFactor ef) {
+        BigDecimal quantity = unitConverter.convert(electricity, unit, ef.getUnitDenominator());
+        BigDecimal co2eKg = quantity.multiply(ef.getValue()).setScale(6, RoundingMode.HALF_UP);
         return new EmissionResult(ef.getId(), (short) 2, null, co2eKg, "LOCATION_BASED");
     }
 }
