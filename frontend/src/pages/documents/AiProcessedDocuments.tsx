@@ -14,8 +14,7 @@ export function AiProcessedDocuments() {
         <div>
           <h2 className="text-sm font-bold text-slate-900">Chứng từ AI đã bóc tách (lô gần nhất)</h2>
           <p className="text-xs text-slate-500">
-            {batch.records.length} chứng từ · xử lý lúc {new Date(batch.processedAt).toLocaleString("vi-VN")}. Dữ liệu lưu trên trình duyệt này, chưa ghi vào
-            database.
+            {batch.records.length} chứng từ · xử lý lúc {new Date(batch.processedAt).toLocaleString("vi-VN")}. Xem kết quả lần đọc gần nhất trên trình duyệt này. Bấm Xác nhận ở danh sách bên dưới để duyệt bản nháp đã lưu.
           </p>
         </div>
       </div>

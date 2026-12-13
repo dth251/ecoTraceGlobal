@@ -48,13 +48,24 @@ export function BatchExtractPanel() {
   /** Lưu file và bản nháp AI vào kỳ: số liệu chưa tính cho tới khi người dùng xác nhận ở mục Chứng từ. */
   const saveToPeriod = async (file: File, result: ExtractionResponse | null): Promise<BatchDoc["saved"]> => {
     if (!periodId) return undefined;
+    let documentId: string;
     try {
       const doc = await documentsApi.upload(periodId, (result?.doc_type as DocType) || null, file);
-      if (!result) return "manual";
-      await documentsApi.aiDraft(doc.id, result);
+      documentId = doc.id;
+    } catch (err: unknown) {
+      if (!(err instanceof ApiError) || err.code !== "DUPLICATE_DOCUMENT") return "failed";
+      const ref = err.details;
+      if (!result || !ref || typeof ref !== "object" || !("periodId" in ref) || ref.periodId !== periodId
+          || !("documentId" in ref) || typeof ref.documentId !== "string") return "duplicate";
+      documentId = ref.documentId;
+    }
+    if (!result) return "manual";
+    try {
+      await documentsApi.aiDraft(documentId, result);
+      await queryClient.invalidateQueries({ queryKey: keys.entry(documentId) });
       return "saved";
     } catch (err: unknown) {
-      if (err instanceof ApiError && err.code === "DUPLICATE_DOCUMENT") return "duplicate";
+      if (err instanceof ApiError && ["DOCUMENT_ALREADY_ENTERED", "DOCUMENT_REJECTED"].includes(err.code)) return "duplicate";
       return "failed";
     }
   };
@@ -237,7 +248,7 @@ export function BatchExtractPanel() {
             <span className="font-bold">Đã bóc tách thành công {finished.ok} chứng từ</span>
             {finished.failed > 0 && `, ${finished.failed} chứng từ lỗi`}
             {finished.review > 0 && `, ${finished.review} chứng từ cần rà soát lại`}.
-            <div className="text-slate-500 mt-0.5">Dữ liệu đã tạo bản nháp trong danh sách chứng từ bên dưới.</div>
+            <div className="text-slate-500 mt-0.5">Xem trạng thái lưu bên cạnh từng tệp.</div>
           </div>
           <div className="flex items-center gap-2">
             <Link
