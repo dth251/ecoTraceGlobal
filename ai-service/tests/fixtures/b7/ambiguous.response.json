@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "key": "SHIPMENT_MATCH:0",
+      "code": "SHIPMENT_MATCH",
+      "status": "WARNING",
+      "reason": "AMBIGUOUS",
+      "source": "TEMPLATE",
+      "action": "COMPARE_PARTIES",
+      "text_vi": "Có nhiều hóa đơn cùng xếp hạng cao nhất nên chưa thể chọn một hóa đơn cho vận đơn này.",
+      "text_en": "Several invoices share the highest rank, so no single invoice has been selected for this shipment.",
+      "next_vi": "Đối chiếu bên gửi trên vận đơn với bên bán trên từng hóa đơn.",
+      "next_en": "Compare the shipper on the bill of lading with the seller on each invoice.",
+      "document_ids": [
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002"
+      ]
+    }
+  ]
+}

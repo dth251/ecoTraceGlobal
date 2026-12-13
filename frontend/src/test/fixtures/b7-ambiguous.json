@@ -1,0 +1,95 @@
+{
+  "report": {
+    "periodId": "00000000-0000-4000-8000-000000000099",
+    "industry": "TEXTILE",
+    "status": "WARNING",
+    "passed": 0,
+    "warnings": 1,
+    "failed": 0,
+    "skipped": 0,
+    "checks": [
+      {
+        "code": "SHIPMENT_MATCH",
+        "status": "WARNING",
+        "message": "Có 1/1 vận đơn cần kiểm tra.",
+        "messageEn": "1 of 1 bills of lading need review.",
+        "expected": 1,
+        "actual": 0,
+        "details": {
+          "shipments": 1,
+          "matched": 0,
+          "unmatched": 1,
+          "weightTolerancePct": 5,
+          "dateWindowDays": 30,
+          "skippedNoWeight": 0,
+          "pairs": [],
+          "unmatchedShipmentIds": [
+            "00000000-0000-4000-8000-000000000107"
+          ],
+          "unmatchedDetails": [
+            {
+              "shipmentActivityId": "00000000-0000-4000-8000-000000000107",
+              "shipmentDocumentId": "00000000-0000-4000-8000-000000000007",
+              "reason": "AMBIGUOUS",
+              "candidateCount": 2,
+              "candidates": [
+                {
+                  "materialActivityId": "00000000-0000-4000-8000-000000000101",
+                  "materialDocumentId": "00000000-0000-4000-8000-000000000001"
+                },
+                {
+                  "materialActivityId": "00000000-0000-4000-8000-000000000102",
+                  "materialDocumentId": "00000000-0000-4000-8000-000000000002"
+                }
+              ]
+            }
+          ]
+        },
+        "activityIds": [
+          "00000000-0000-4000-8000-000000000107"
+        ],
+        "documentIds": [
+          "00000000-0000-4000-8000-000000000007",
+          "00000000-0000-4000-8000-000000000001",
+          "00000000-0000-4000-8000-000000000002"
+        ]
+      }
+    ],
+    "checkedAt": "2026-12-17T03:00:00Z"
+  },
+  "explanations": [
+    {
+      "code": "SHIPMENT_MATCH",
+      "status": "WARNING",
+      "totalCases": 1,
+      "items": [
+        {
+          "key": "SHIPMENT_MATCH:0",
+          "reason": "AMBIGUOUS",
+          "source": "TEMPLATE",
+          "textVi": "Có nhiều hóa đơn cùng xếp hạng cao nhất nên chưa thể chọn một hóa đơn cho vận đơn này.",
+          "textEn": "Several invoices share the highest rank, so no single invoice has been selected for this shipment.",
+          "nextVi": "Đối chiếu bên gửi trên vận đơn với bên bán trên từng hóa đơn.",
+          "nextEn": "Compare the shipper on the bill of lading with the seller on each invoice.",
+          "documents": [
+            {
+              "id": "00000000-0000-4000-8000-000000000007",
+              "role": "SHIPMENT",
+              "fileName": "VD-07.png"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "role": "CANDIDATE",
+              "fileName": "HD-01.png"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "role": "CANDIDATE",
+              "fileName": "HD-02.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

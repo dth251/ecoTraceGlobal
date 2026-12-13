@@ -318,16 +318,16 @@ export interface CheckResult {
   status: CheckStatus;
   message: string;
   messageEn: string;
-  expected: number | null;
-  actual: number | null;
-  unit: string | null;
+  expected?: number | null;
+  actual?: number | null;
+  unit?: string | null;
   details: Record<string, unknown>;
   activityIds: string[];
   documentIds: string[];
 }
 export interface ReconciliationReport {
   periodId: string;
-  industry: Industry;
+  industry?: Industry | null;
   status: CheckStatus;
   passed: number;
   warnings: number;
@@ -336,6 +336,35 @@ export interface ReconciliationReport {
   checks: CheckResult[];
   checkedAt: string;
 }
+
+export type ExplanationSource = "TEMPLATE" | "GEMINI" | "BACKEND";
+export interface DocumentReference {
+  id: string;
+  role: "SHIPMENT" | "MATCHED" | "CANDIDATE" | "RELATED";
+  fileName?: string;
+}
+export interface ExplanationItem {
+  key: string;
+  reason: string;
+  source: ExplanationSource;
+  textVi: string;
+  textEn: string;
+  nextVi?: string;
+  nextEn?: string;
+  documents: DocumentReference[];
+}
+export interface ExplanationGroup {
+  code: string;
+  status: CheckStatus;
+  totalCases: number;
+  items: ExplanationItem[];
+}
+export interface ExplainedReport {
+  report: ReconciliationReport;
+  explanations: ExplanationGroup[];
+}
+export type ReconciliationView = ReconciliationReport & { explanations?: ExplanationGroup[] };
+
 export interface OptimizerConstraint {
   facilityId: string;
   roofAreaM2: string | null;

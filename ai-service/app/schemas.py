@@ -1,4 +1,6 @@
 """Hợp đồng dữ liệu giữa AI service và backend Spring Boot (AiExtractionPort)."""
+import re
+from decimal import Decimal
 from enum import Enum
 from typing import Annotated, Literal, Optional
 from uuid import UUID
@@ -608,3 +610,154 @@ class AnomalyResponse(BaseModel):
     months_analyzed: int
     series_analyzed: int
     methods: list[str]  # phương pháp đã chạy được với lượng dữ liệu hiện có
+
+
+ExplanationCode = Literal["MASS_BALANCE", "ENERGY_INTENSITY", "SHIPMENT_MATCH", "PERIOD_CONTINUITY"]
+ExplanationStatus = Literal["PASSED", "WARNING", "FAILED", "SKIPPED"]
+ExplanationReason = Literal[
+    "MASS", "ENERGY", "CONTEXT_MATCH", "NUMERIC_MATCH", "NO_ELIGIBLE_CANDIDATE",
+    "ALREADY_USED", "TOO_MANY_CANDIDATES", "EVIDENCE_UNAVAILABLE",
+    "CONFLICTING_EVIDENCE", "AMBIGUOUS", "CONTINUOUS", "MONTH_REVIEW", "DUPLICATES", "SKIPPED",
+]
+ExplanationAction = Literal[
+    "DONE", "CHECK_MATERIAL", "CHECK_OUTPUT", "CHECK_ELECTRICITY", "CHECK_WEIGHT_DATE",
+    "CHECK_ALLOCATION", "COMPARE_PARTIES", "RETRY_COMPARE", "CHECK_CARGO",
+    "CHECK_MISSING", "CHECK_METERS", "CHECK_DUPLICATES", "CHECK_SOURCE",
+    "INPUT_MASS", "INPUT_ENERGY", "INPUT_SHIPMENT", "INPUT_PERIOD",
+]
+ExplanationDocumentId = Annotated[str, Field(pattern=r"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$")]
+
+_B7_MATCH_REASONS = {"CONTEXT_MATCH", "NUMERIC_MATCH"}
+_B7_CANDIDATE_MINIMUMS = {
+    "NO_ELIGIBLE_CANDIDATE": 0,
+    "ALREADY_USED": 1,
+    "TOO_MANY_CANDIDATES": 33,
+    "EVIDENCE_UNAVAILABLE": 1,
+    "CONFLICTING_EVIDENCE": 1,
+    "AMBIGUOUS": 2,
+}
+_B7_CONTINUITY_REASONS = {"PASSED": "CONTINUOUS", "WARNING": "MONTH_REVIEW", "FAILED": "DUPLICATES"}
+_B7_DECIMAL = r"(0|[1-9][0-9]{0,19})(\.[0-9]{1,12})?"
+_B7_COUNT = r"0|[1-9][0-9]{0,9}"
+_B7_MONTH = r"(?!0000)[0-9]{4}-(0[1-9]|1[0-2])"
+
+
+class _B7Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class _ExplanationIdentity(_B7Model):
+    key: str = Field(pattern=r"^(MASS_BALANCE|ENERGY_INTENSITY|SHIPMENT_MATCH|PERIOD_CONTINUITY):[0-4]$")
+    code: ExplanationCode
+    status: ExplanationStatus
+    reason: ExplanationReason
+    document_ids: list[ExplanationDocumentId] = Field(max_length=6)
+
+
+class ExplanationItemInput(_ExplanationIdentity):
+    facts: dict[str, str]
+
+    @model_validator(mode="after")
+    def validate_evidence(self):
+        if len(set(self.document_ids)) != len(self.document_ids):
+            raise ValueError("duplicate document ID")
+        if self.status == "SKIPPED":
+            if self.reason != "SKIPPED" or self.facts or self.document_ids:
+                raise ValueError("SKIPPED evidence must be empty")
+            return self
+        if self.code == "MASS_BALANCE":
+            if self.reason != "MASS":
+                raise ValueError("reason does not match mass check")
+            self._validate_facts(actual_kg=_B7_DECIMAL, expected_kg=_B7_DECIMAL, deviation_pct="-?" + _B7_DECIMAL)
+        elif self.code == "ENERGY_INTENSITY":
+            if self.reason != "ENERGY":
+                raise ValueError("reason does not match energy check")
+            self._validate_facts(actual_kwh_t=_B7_DECIMAL, norm_min=_B7_DECIMAL, norm_max=_B7_DECIMAL)
+            if Decimal(self.facts["norm_min"]) > Decimal(self.facts["norm_max"]):
+                raise ValueError("inverted energy norm")
+        elif self.code == "SHIPMENT_MATCH":
+            self._validate_shipment()
+        else:
+            self._validate_continuity()
+        return self
+
+    def _validate_facts(self, **patterns: str) -> None:
+        if self.facts.keys() != patterns.keys():
+            raise ValueError("unexpected fact keys")
+        for field, pattern in patterns.items():
+            if re.fullmatch(pattern, self.facts[field]) is None:
+                raise ValueError("invalid fact format")
+
+    def _validate_shipment(self) -> None:
+        if self.status == "PASSED" and self.reason in _B7_MATCH_REASONS:
+            self._validate_facts(weight_deviation_pct=_B7_DECIMAL, days_apart=_B7_COUNT)
+            return
+        if self.status != "WARNING" or self.reason not in _B7_CANDIDATE_MINIMUMS:
+            raise ValueError("reason does not match shipment status")
+        self._validate_facts(candidate_count=_B7_COUNT)
+        count = int(self.facts["candidate_count"])
+        if count < _B7_CANDIDATE_MINIMUMS[self.reason] or (
+            self.reason == "NO_ELIGIBLE_CANDIDATE" and count != 0
+        ):
+            raise ValueError("candidate count does not match reason")
+
+    def _validate_continuity(self) -> None:
+        if self.reason != _B7_CONTINUITY_REASONS[self.status]:
+            raise ValueError("reason does not match continuity status")
+        month_list = rf"(?:{_B7_MONTH}(?:, {_B7_MONTH}){{0,2}})?"
+        self._validate_facts(
+            months_checked=_B7_COUNT, duplicate_groups=_B7_COUNT,
+            missing_count=_B7_COUNT, multiple_count=_B7_COUNT, missing=month_list, multiple=month_list,
+        )
+        for field in ("missing", "multiple"):
+            months = self.facts[field].split(", ") if self.facts[field] else []
+            if len(months) != min(int(self.facts[f"{field}_count"]), 3):
+                raise ValueError("month list does not match count")
+        has_duplicates = int(self.facts["duplicate_groups"]) > 0
+        has_month_gaps = bool(self.facts["missing"] or self.facts["multiple"])
+        expected = "FAILED" if has_duplicates else "WARNING" if has_month_gaps else "PASSED"
+        if self.status != expected:
+            raise ValueError("continuity evidence does not match status")
+
+
+class ExplainReconciliationRequest(_B7Model):
+    items: list[ExplanationItemInput] = Field(min_length=1, max_length=8)
+
+    @model_validator(mode="after")
+    def validate_item_keys(self):
+        counts: dict[str, int] = {}
+        statuses: dict[str, str] = {}
+        for item in self.items:
+            offset = counts.get(item.code, 0)
+            limit = 5 if item.code == "SHIPMENT_MATCH" and item.status != "SKIPPED" else 1
+            if (item.key != f"{item.code}:{offset}" or offset >= limit
+                    or statuses.setdefault(item.code, item.status) != item.status):
+                raise ValueError("invalid explanation sequence")
+            counts[item.code] = offset + 1
+        return self
+
+
+class RenderedExplanation(_ExplanationIdentity):
+    source: Literal["TEMPLATE", "GEMINI"]
+    action: ExplanationAction
+    text_vi: str = Field(min_length=1, max_length=400)
+    text_en: str = Field(min_length=1, max_length=400)
+    next_vi: str = Field(min_length=1, max_length=240)
+    next_en: str = Field(min_length=1, max_length=240)
+
+
+class BackendExplanation(_ExplanationIdentity):
+    source: Literal["BACKEND"] = "BACKEND"
+
+
+class ExplainReconciliationResponse(_B7Model):
+    items: list[Annotated[RenderedExplanation | BackendExplanation, Field(discriminator="source")]]
+
+
+class _ExplanationChoice(_B7Model):
+    slot: str
+    action: ExplanationAction
+
+
+class ExplanationChoices(_B7Model):
+    items: list[_ExplanationChoice] = Field(min_length=1, max_length=8)

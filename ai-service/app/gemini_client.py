@@ -1,13 +1,16 @@
+import json
 import logging
 import time
 from typing import Optional, Type, TypeVar
 
+import httpx
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
 
 from app import usage
 from app.config import settings
+from app.schemas import ExplanationAction, ExplanationChoices
 
 log = logging.getLogger("ai.gemini")
 T = TypeVar("T", bound=BaseModel)
@@ -15,6 +18,15 @@ T = TypeVar("T", bound=BaseModel)
 
 class GeminiError(Exception):
     pass
+
+
+class _GeminiExplanationChoice(BaseModel):
+    slot: str
+    action: str
+
+
+class _GeminiExplanationChoices(BaseModel):
+    items: list[_GeminiExplanationChoice]
 
 
 _client: Optional[genai.Client] = None
@@ -91,3 +103,65 @@ def generate_structured(
             rate_limited = "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e)
             time.sleep((20 if rate_limited else 1.5) * (attempt + 1))
     raise GeminiError(f"Gemini thất bại: {last_err}")
+
+
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def generate_explanation_choices(
+    prompt: str, allowed: dict[str, tuple[ExplanationAction, ...]],
+) -> dict[str, ExplanationAction]:
+    """Ask Gemini once, validate the entire batch, and record its usage."""
+    try:
+        client = _get_client()
+        config = types.GenerateContentConfig(
+            temperature=0,
+            response_mime_type="application/json",
+            response_schema=_GeminiExplanationChoices,
+            # Gemini v1 rejects server deadlines below ten seconds. Keep the local HTTP timeout at four.
+            http_options=types.HttpOptions(
+                timeout=4000, headers={"X-Server-Timeout": "10"},
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
+        )
+    except Exception:
+        log.warning("B7_RECONCILIATION PROVIDER_ERROR")
+        raise GeminiError("PROVIDER_ERROR") from None
+    start = time.monotonic()
+    response = None
+    error = None
+    result: dict[str, ExplanationAction] = {}
+    try:
+        response = client.models.generate_content(
+            model=settings.gemini_model, contents=prompt, config=config,
+        )
+    except (TimeoutError, httpx.TimeoutException):
+        error = "TIMEOUT"
+    except Exception:
+        error = "PROVIDER_ERROR"
+    if error is None:
+        try:
+            candidates = getattr(response, "candidates", None) or []
+            if len(candidates) > 1 or (
+                candidates and candidates[0].finish_reason not in (None, types.FinishReason.STOP)
+            ):
+                raise ValueError("unfinished Gemini result")
+            decoded = json.loads(response.text, object_pairs_hook=_unique_json_object)
+            choices = ExplanationChoices.model_validate(decoded)
+            result = {item.slot: item.action for item in choices.items}
+            if (len(choices.items) != len(result) or result.keys() != allowed.keys()
+                    or any(action not in allowed[slot] for slot, action in result.items())):
+                raise ValueError("choices do not match the request")
+        except (AttributeError, TypeError, ValueError):
+            error = "INVALID_CHOICE"
+    usage.record(settings.gemini_model, "B7_RECONCILIATION", response,
+                 (time.monotonic() - start) * 1000, ok=error is None, error=error)
+    if error is not None:
+        raise GeminiError(error)
+    return result

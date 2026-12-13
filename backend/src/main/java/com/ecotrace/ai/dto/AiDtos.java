@@ -31,6 +31,24 @@ public final class AiDtos {
 
     public record MaterialComparison(
             @JsonProperty("material_id") UUID materialId, EvidenceMatch party, EvidenceMatch cargo) {}
+
+    public record ExplainReconciliationRequest(List<ExplanationInput> items) {}
+
+    public record ExplanationInput(
+            String key, String code, String status, String reason, Map<String, String> facts,
+            @JsonProperty("document_ids") List<UUID> documentIds) {}
+
+    public record ExplainReconciliationResponse(List<ExplanationOutput> items) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record ExplanationOutput(
+            String key, String code, String status, String reason, String source, String action,
+            @JsonProperty("text_vi") String textVi,
+            @JsonProperty("text_en") String textEn,
+            @JsonProperty("next_vi") String nextVi,
+            @JsonProperty("next_en") String nextEn,
+            @JsonProperty("document_ids") List<UUID> documentIds) {}
+
     private AiDtos() {}
 
     public record ClassifyRequest(
