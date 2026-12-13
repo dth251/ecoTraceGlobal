@@ -18,14 +18,25 @@ export interface UpdateIndustryProfileRequest {
 }
 export interface EffectiveNorms {
   industry: Industry | null;
-  norms: Partial<Record<NormMetric, {
-    min: number; typical: number; max: number; unit: string;
-    origin: "ORGANIZATION" | "INDUSTRY_DEFAULT"; source: string; assumption: boolean;
-  }>>;
+  norms: Partial<
+    Record<
+      NormMetric,
+      {
+        min: number;
+        typical: number;
+        max: number;
+        unit: string;
+        origin: "ORGANIZATION" | "INDUSTRY_DEFAULT";
+        source: string;
+        assumption: boolean;
+      }
+    >
+  >;
   thresholds: Record<string, number>;
 }
 
 export interface User {
+  emailVerifiedAt?: string | null;
   id: string;
   email: string;
   fullName: string;
@@ -195,7 +206,13 @@ export interface EmissionSummary {
   totalKg: number;
   byScope: Record<"scope1" | "scope2" | "scope3", number>;
   byMonth: { month: string; scope1: number; scope2: number; scope3: number }[];
-  topSources: { category: string; label: string; co2eKg: number; scope?: number; subCategory?: string | null }[];
+  topSources: {
+    category: string;
+    label: string;
+    co2eKg: number;
+    scope?: number;
+    subCategory?: string | null;
+  }[];
   previousTotalKg: number | null;
   calculatedAt: string | null;
 }
@@ -236,9 +253,9 @@ export interface ScenarioResult {
   reductionKg: number;
 }
 
-export type PassportStatus = "VALID" | "REVOKED";
+export type PassportStatus = "VALID" | "REVOKED" | "SUPERSEDED";
 
-export interface Passport {
+export interface Passport extends PassportVersionMetadata {
   id: string;
   publicCode: string;
   productId: string;
@@ -265,12 +282,13 @@ export interface MerkleProof {
   leafCount: number;
   fileSha256: string;
   leafIndex: number;
-  path: {position: "LEFT" | "RIGHT"; hash: string}[];
+  path: { position: "LEFT" | "RIGHT"; hash: string }[];
   status: PassportStatus;
   signatureValid: boolean;
 }
 
-export interface PublicVerification {
+export interface PublicVerification extends PassportVersionMetadata {
+  issuedAt?: string;
   merkle?: MerkleMetadata | null;
   status: PassportStatus;
   signatureValid: boolean;
@@ -293,4 +311,44 @@ export interface ApiErrorBody {
   code: string;
   message: string;
   details?: unknown;
+}
+export type CheckStatus = "PASSED" | "WARNING" | "FAILED" | "SKIPPED";
+export interface CheckResult {
+  code: string;
+  status: CheckStatus;
+  message: string;
+  messageEn: string;
+  expected: number | null;
+  actual: number | null;
+  unit: string | null;
+  details: Record<string, unknown>;
+  activityIds: string[];
+  documentIds: string[];
+}
+export interface ReconciliationReport {
+  periodId: string;
+  industry: Industry;
+  status: CheckStatus;
+  passed: number;
+  warnings: number;
+  failed: number;
+  skipped: number;
+  checks: CheckResult[];
+  checkedAt: string;
+}
+export interface OptimizerConstraint {
+  facilityId: string;
+  roofAreaM2: string | null;
+  budgetVnd: string | null;
+  targetReductionPct: string | null;
+  targetYear: number | null;
+  note: string | null;
+}
+export type UpdateOptimizerConstraintRequest = Omit<OptimizerConstraint, "facilityId">;
+
+export interface PassportVersionMetadata {
+  versionNumber?: number;
+  previousPublicCode?: string | null;
+  replacementPublicCode?: string | null;
+  latestPublicCode?: string | null;
 }

@@ -1,3 +1,4 @@
+import { FacilityConstraintsForm } from "@/pages/optimizer/FacilityConstraintsForm";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -35,10 +36,15 @@ export function OptimizerPage() {
     setRegenerating(true);
     setAiError(null);
     try {
-      const items = aiBatch.records.flatMap((r) => (r.extraction.data ? [{ name: r.id, data: r.extraction.data }] : []));
+      const items = aiBatch.records.flatMap((r) =>
+        r.extraction.data ? [{ name: r.id, data: r.extraction.data }] : [],
+      );
       const estimate = await aiApi.estimate(items);
       const byId = new Map(estimate.documents.map((d) => [d.name, d]));
-      setBatch(aiBatch.records.map((r) => ({ ...r, estimate: byId.get(r.id) ?? r.estimate })), estimate);
+      setBatch(
+        aiBatch.records.map((r) => ({ ...r, estimate: byId.get(r.id) ?? r.estimate })),
+        estimate,
+      );
     } catch (err: unknown) {
       setAiError(err instanceof Error ? err.message : "AI chưa tạo được gợi ý");
     } finally {
@@ -68,6 +74,7 @@ export function OptimizerPage() {
         )}
       </div>
 
+      <FacilityConstraintsForm />
       {aiError && <div className="rounded-md bg-danger-light p-2 text-xs text-danger-dark">{aiError}</div>}
 
       {aiBatch && aiBatch.estimate.optimization.suggestions.length > 0 && (

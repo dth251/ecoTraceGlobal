@@ -51,8 +51,15 @@ public class PassportController {
 
     @PostMapping("/passports/{id}/revoke")
     @PreAuthorize("hasRole('OWNER')")
-    public void revoke(@PathVariable UUID id) {
-        service.revoke(id);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void revoke(@PathVariable UUID id, @Valid @RequestBody ReasonRequest req) {
+        service.revoke(id,req.reason());
     }
+    public record ReasonRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=1000) String reason){}
+    @PostMapping("/passports/{id}/replace")
+    @PreAuthorize("hasRole('OWNER')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PassportService.PassportView replace(@PathVariable UUID id,@Valid @RequestBody ReasonRequest req){return service.replace(id,req.reason());}
+
 }
 

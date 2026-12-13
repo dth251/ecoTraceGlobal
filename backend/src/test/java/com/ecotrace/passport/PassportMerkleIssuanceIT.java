@@ -66,7 +66,7 @@ class PassportMerkleIssuanceIT extends PostgresIntegrationTestSupport {
         var view = service.issue(periodId, productId);
         var passport = passports.findById(view.id()).orElseThrow();
         var snapshot = snapshots.findByPassportId(view.id()).orElseThrow();
-        assertThat(passport.getPayload().get("schemaVersion")).isEqualTo(2);
+        assertThat(passport.getPayload().get("schemaVersion")).isEqualTo(3);
         assertThat(passport.getPayload().get("merkle")).isEqualTo(Map.of("algorithm", "ET-MERKLE-SHA256-V1",
                 "root", snapshot.getTree().root(), "leafCount", 1, "scope", "REPORTING_PERIOD"));
         assertThat(snapshot.getOrganizationId()).isEqualTo(orgId);

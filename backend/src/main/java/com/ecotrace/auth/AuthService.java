@@ -72,7 +72,7 @@ public class AuthService {
     private AuthResponse issueTokens(AppUser user) {
         Organization org = user.getOrganization();
         UserDto dto = new UserDto(user.getId().toString(), user.getEmail(), user.getFullName(), user.getRole().name(),
-                org.getId().toString(), org.getName());
+                org.getId().toString(), org.getName(), user.getEmailVerifiedAt());
         return new AuthResponse(jwtService.createAccessToken(user), jwtService.createRefreshToken(user),
                 jwtService.accessTokenTtlSeconds(), dto);
     }

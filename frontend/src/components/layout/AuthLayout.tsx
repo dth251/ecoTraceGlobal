@@ -1,4 +1,4 @@
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { Logo } from "@/components/layout/Logo";
@@ -9,17 +9,20 @@ import { Photo, PHOTOS } from "@/components/media/Photo";
 export function AuthLayout() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const tokenPage = ["/reset-password", "/verify-email"].includes(useLocation().pathname);
 
   return (
     <div className="flex min-h-screen bg-ink">
       <aside className="hidden w-[44%] max-w-[620px] flex-col justify-between p-10 text-white lg:flex">
         <Logo dark />
         <div>
-          <Photo photo={PHOTOS.workshop} lang={lang} dark aspect="aspect-[16/10]" />
+          {!tokenPage && <Photo photo={PHOTOS.workshop} lang={lang} dark aspect="aspect-[16/10]" />}
           <h2 className="mt-8 max-w-md text-3xl font-extrabold leading-tight tracking-[-0.02em]">
             {t("authLayout.panelTitle")}
           </h2>
-          <p className="mt-3 max-w-md text-base leading-relaxed text-ink-muted">{t("authLayout.panelSubtitle")}</p>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-ink-muted">
+            {t("authLayout.panelSubtitle")}
+          </p>
         </div>
         <p className="text-sm text-ink-muted">© {new Date().getFullYear()} EcoTrace Global</p>
       </aside>

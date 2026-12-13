@@ -67,6 +67,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", null, null);
     }
 
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethod(org.springframework.web.HttpRequestMethodNotSupportedException ex) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "Method not allowed", null);
+    }
+
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String code, String fallback, Object details) {
         String message = messages.getMessage("errors." + code, null,
                 fallback != null ? fallback : code, LocaleContextHolder.getLocale());

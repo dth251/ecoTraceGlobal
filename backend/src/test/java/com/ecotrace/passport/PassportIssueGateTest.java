@@ -25,7 +25,8 @@ class PassportIssueGateTest {
 
     private final OrganizationService organizations = mock(OrganizationService.class);
     private final PassportReadinessService readiness = mock(PassportReadinessService.class);
-    private final PassportService service = new PassportService(mock(PassportRepository.class), organizations, readiness);
+    private final ProductRepository productRepository=mock(ProductRepository.class);
+    private final PassportService service = new PassportService(mock(PassportRepository.class),organizations,readiness,null,productRepository,null,null,null,null,null,null);
     private final UUID periodId = UUID.randomUUID();
     private final UUID productId = UUID.randomUUID();
 
@@ -44,12 +45,19 @@ class PassportIssueGateTest {
         lockedPeriod();
         when(readiness.check(any(), any(), anyString())).thenReturn(response("NOT_ISSUED", false));
 
+        UUID tenantOrg=UUID.randomUUID();
+        var product=mock(com.ecotrace.product.domain.Product.class);
+        when(product.getOrganizationId()).thenReturn(tenantOrg);when(product.getId()).thenReturn(productId);
+        when(productRepository.lockById(productId)).thenReturn(java.util.Optional.of(product));
+        try(var tenant=org.mockito.Mockito.mockStatic(com.ecotrace.common.tenant.TenantContext.class)){
+            tenant.when(com.ecotrace.common.tenant.TenantContext::organizationId).thenReturn(tenantOrg);
         assertThatThrownBy(() -> service.issue(periodId, productId))
                 .isInstanceOfSatisfying(ApiException.class, e -> {
                     assertThat(e.getStatus()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
                     assertThat(e.getCode()).isEqualTo("PASSPORT_NOT_READY");
                     assertThat(e.getDetails()).isInstanceOf(PassportReadinessResponse.class);
                 });
+        }
     }
 
     @Test

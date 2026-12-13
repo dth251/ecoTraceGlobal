@@ -1,4 +1,15 @@
 spring:
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:11025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
   application:
     name: ecotrace-backend
   profiles:
@@ -55,6 +66,12 @@ springdoc:
     path: /v3/api-docs
 
 app:
+  account-mail:
+    enabled: ${ACCOUNT_MAIL_ENABLED:false}
+    public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5173}
+    from: ${MAIL_FROM:noreply@ecotrace.test}
+    reset-ttl: ${ACCOUNT_RESET_TTL:PT30M}
+    verify-ttl: ${ACCOUNT_VERIFY_TTL:PT24H}
   jwt:
     secret: ${JWT_SECRET:change-me-at-least-32-characters-long!!}
     access-token-ttl: PT30M       # 30 phút (mục 22)

@@ -38,7 +38,7 @@ class PublicMerkleProofIT extends PassportMerkleIssuanceIT {
         mvc.perform(get(route(issued.publicCode())).param("sha256", "02".repeat(32))).andExpect(status().isNotFound())
                 .andExpect(header().string("Cache-Control", "no-store")).andExpect(jsonPath("$.code").value("DOCUMENT_NOT_IN_PASSPORT"));
         org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(ownerAuth);
-        service.revoke(issued.id());
+        service.revoke(issued.id(),"Test revocation");
         mvc.perform(get(route(issued.publicCode())).param("sha256", hash)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REVOKED"));
         mvc.perform(get(route(issued.publicCode())).param("sha256", "02".repeat(32))).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.details.status").value("REVOKED")).andExpect(jsonPath("$.details.signatureValid").value(true));
@@ -76,7 +76,7 @@ class PublicMerkleProofIT extends PassportMerkleIssuanceIT {
                 com.ecotrace.document.domain.Document.DocType.ELECTRICITY_BILL, java.util.UUID.randomUUID().toString(),
                 "second.pdf", "application/pdf", 1, "02".repeat(32), owner);
         second.markEntered(owner); documents.saveAndFlush(second);
-        var newer = service.issue(periodId, productId);
+        var newer = service.replace(issued.id(),"Newer document set");
         assertThat(proofs.proof(newer.publicCode(), "02".repeat(32)).leafCount()).isEqualTo(2);
         mvc.perform(get(route(issued.publicCode())).param("sha256", "02".repeat(32))).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("DOCUMENT_NOT_IN_PASSPORT"));
     }
