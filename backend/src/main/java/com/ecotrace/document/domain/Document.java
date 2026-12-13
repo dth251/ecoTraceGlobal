@@ -98,10 +98,11 @@ public class Document extends AuditableEntity {
         this.uploadedBy = uploadedBy;
     }
 
-    /** Lưu bản nháp AI; nếu chứng từ đang để loại OTHER thì nhận loại AI nhận diện được. */
+    /** Khi đọc lại, cập nhật loại đã lấy từ bản nháp trước; giữ loại đã chọn riêng. */
     public void attachAiDraft(Map<String, Object> extraction, DocType detectedType) {
+        boolean previouslyDetected = aiExtraction != null && docType.name().equals(aiExtraction.get("doc_type"));
         this.aiExtraction = extraction;
-        if (detectedType != null && this.docType == DocType.OTHER) {
+        if (detectedType != null && (this.docType == DocType.OTHER || previouslyDetected)) {
             this.docType = detectedType;
         }
     }

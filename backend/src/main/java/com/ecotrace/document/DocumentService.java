@@ -112,6 +112,9 @@ public class DocumentService {
         if (doc.getStatus() == Document.Status.ENTERED) {
             throw new ApiException(HttpStatus.CONFLICT, "DOCUMENT_ALREADY_ENTERED", "Document data was already confirmed");
         }
+        if (doc.getStatus() == Document.Status.REJECTED) {
+            throw new ApiException(HttpStatus.CONFLICT, "DOCUMENT_REJECTED", "Document was rejected");
+        }
         doc.attachAiDraft(extraction, EntryMapper.docTypeOf(extraction));
         return toDto(doc);
     }

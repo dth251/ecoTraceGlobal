@@ -30,7 +30,13 @@ Quy tắc:
 - amount: TỔNG TIỀN THANH TOÁN của cả chứng từ (đã gồm VAT), không phải thành tiền một dòng. currency: VND/USD/...
 - FREIGHT: origin, destination, transport_mode (SEA/ROAD/AIR/RAIL), distance_km nếu có ghi.
   weight_kg = trọng lượng thực tế cả bì (Gross weight), đổi sang kg. KHÔNG dùng Net weight hay Chargeable weight.
-- Chỉ điền origin, destination, transport_mode, weight_kg, distance_km khi activity_type = FREIGHT.
+  shipper_name: chép tên bên gửi hàng ở ô Shipper, Consignor hoặc Bên gửi. Để null nếu thiếu hoặc không đọc rõ vai trò.
+  Tên Carrier, hãng tàu, bên cung cấp dịch vụ vận chuyển và Consignee (bên nhận) không phải tên bên gửi.
+  cargo_group: chọn nhóm hàng thực chở theo mô tả hàng trên vận đơn, bỏ qua chất liệu container hoặc bao bì.
+  Các nhóm hợp lệ: COTTON, POLYESTER, STEEL, STEEL_EAF, ALUMINIUM, PLASTIC, PAPER, MDF, PLYWOOD, WOOD_SAWN.
+  "Cotton yarn" hoặc "sợi bông" là COTTON. "Sợi" đứng riêng thì để null.
+  Chỉ chọn STEEL_EAF khi mô tả ghi rõ thép lò điện/EAF. Nếu không xác định rõ một nhóm, để null.
+- Chỉ điền origin, destination, transport_mode, weight_kg, distance_km, shipper_name, cargo_group khi activity_type = FREIGHT.
   Xuất xứ hàng hóa hay điều kiện giao hàng (CIF, FOB...) trên hóa đơn mua hàng KHÔNG phải origin/destination.
 - MATERIAL: điền material_type (ví dụ thép, bông, nhựa, giấy).
 - confidences: với MỖI trường bạn đã điền, cho điểm tin cậy 0..1 (chữ mờ, số khó đọc, phải suy đoán => thấp).

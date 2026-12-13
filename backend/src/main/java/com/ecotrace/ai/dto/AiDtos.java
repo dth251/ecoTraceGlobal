@@ -1,10 +1,36 @@
 package com.ecotrace.ai.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public final class AiDtos {
+
+    public enum EvidenceMatch { MATCH, UNKNOWN, DIFFERENT }
+
+    public record ShipmentMatchRequest(List<ShipmentToCompare> shipments) {}
+
+    public record ShipmentToCompare(
+            @JsonProperty("shipment_id") UUID shipmentId,
+            @JsonProperty("shipper_name") @JsonInclude(JsonInclude.Include.ALWAYS) String shipperName,
+            @JsonProperty("cargo_group") @JsonInclude(JsonInclude.Include.ALWAYS) String cargoGroup,
+            List<MaterialToCompare> candidates) {}
+
+    public record MaterialToCompare(
+            @JsonProperty("material_id") UUID materialId,
+            @JsonProperty("seller_name") @JsonInclude(JsonInclude.Include.ALWAYS) String sellerName,
+            @JsonProperty("material_group") @JsonInclude(JsonInclude.Include.ALWAYS) String materialGroup) {}
+
+    public record ShipmentMatchResponse(List<ShipmentComparisons> shipments) {}
+
+    public record ShipmentComparisons(
+            @JsonProperty("shipment_id") UUID shipmentId, List<MaterialComparison> comparisons) {}
+
+    public record MaterialComparison(
+            @JsonProperty("material_id") UUID materialId, EvidenceMatch party, EvidenceMatch cargo) {}
     private AiDtos() {}
 
     public record ClassifyRequest(

@@ -56,7 +56,8 @@ DISTANCE_RANGE = (1, 25_000)
 # thành tiền / (số lượng x đơn giá) nằm trong khoảng này là bình thường (chiết khấu tới ~15%, VAT tới ~10%)
 ARITH_RATIO = (0.85, 1.12)
 PRICE_SLACK = (0.6, 1.5)  # nới khoảng giá vì tổng tiền có thể gồm VAT và dòng phí phụ
-TRANSPORT_FIELDS = ("origin", "destination", "transport_mode", "weight_kg", "distance_km")
+TRANSPORT_FIELDS = ("origin", "destination", "transport_mode", "weight_kg", "distance_km",
+                    "shipper_name", "cargo_group")
 
 
 class ExtractionInputError(Exception):
@@ -196,6 +197,7 @@ def analyze(raw: RawExtraction) -> tuple[RawExtraction, ExtractedInvoice, dict[s
 
     transport = {f: getattr(raw, f) for f in TRANSPORT_FIELDS}
     if raw.activity_type == ActivityType.FREIGHT:
+        transport["shipper_name"] = (raw.shipper_name or "").strip() or None
         if transport["weight_kg"] is None and unit == "kg":
             transport["weight_kg"] = qty
     else:

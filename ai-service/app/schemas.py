@@ -1,8 +1,9 @@
 """Hợp đồng dữ liệu giữa AI service và backend Spring Boot (AiExtractionPort)."""
 from enum import Enum
 from typing import Optional
+from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.factors import FACTOR_SCOPE, activity_value_of_code, resolve_inventory_key
 
@@ -20,6 +21,19 @@ class TransportMode(str, Enum):
     ROAD = "ROAD"
     AIR = "AIR"
     RAIL = "RAIL"
+
+
+class CargoGroup(str, Enum):
+    COTTON = "COTTON"
+    POLYESTER = "POLYESTER"
+    STEEL = "STEEL"
+    STEEL_EAF = "STEEL_EAF"
+    ALUMINIUM = "ALUMINIUM"
+    PLASTIC = "PLASTIC"
+    PAPER = "PAPER"
+    MDF = "MDF"
+    PLYWOOD = "PLYWOOD"
+    WOOD_SAWN = "WOOD_SAWN"
 
 
 class FieldConfidence(BaseModel):
@@ -50,6 +64,8 @@ class RawExtraction(BaseModel):
     transport_mode: Optional[TransportMode] = None
     weight_kg: Optional[float] = None
     distance_km: Optional[float] = None
+    shipper_name: Optional[str] = None
+    cargo_group: Optional[CargoGroup] = None
     # Nguyên liệu
     material_type: Optional[str] = None
     confidences: list[FieldConfidence] = []
@@ -76,6 +92,8 @@ class ExtractedInvoice(BaseModel):
     transport_mode: Optional[TransportMode] = None
     weight_kg: Optional[float] = None
     distance_km: Optional[float] = None
+    shipper_name: Optional[str] = None
+    cargo_group: Optional[CargoGroup] = None
     material_type: Optional[str] = None
     confidence: dict[str, float] = {}
     needs_review: bool = False
@@ -196,6 +214,61 @@ class ClassifyResponse(BaseModel):
     confidence: Optional[float] = None
     reasoning: Optional[str] = None
     factor_match: Optional[FactorMatch] = None
+
+
+# ---------- /ai/match-shipments ----------
+class _ShipmentMatchInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ShipmentCandidate(_ShipmentMatchInput):
+    material_id: UUID
+    seller_name: Optional[str] = Field(max_length=256)
+    material_group: Optional[CargoGroup]
+
+
+class ShipmentCandidates(_ShipmentMatchInput):
+    shipment_id: UUID
+    shipper_name: Optional[str] = Field(max_length=256)
+    cargo_group: Optional[CargoGroup]
+    candidates: list[ShipmentCandidate] = Field(min_length=1, max_length=32)
+
+    @model_validator(mode="after")
+    def validate_material_ids(self):
+        if len({candidate.material_id for candidate in self.candidates}) != len(self.candidates):
+            raise ValueError("material_id must be unique within each shipment")
+        return self
+
+
+class ShipmentMatchRequest(_ShipmentMatchInput):
+    shipments: list[ShipmentCandidates] = Field(max_length=32)
+
+    @model_validator(mode="after")
+    def validate_shipment_ids(self):
+        if len({row.shipment_id for row in self.shipments}) != len(self.shipments):
+            raise ValueError("shipment_id must be unique")
+        return self
+
+
+class MatchEvidence(str, Enum):
+    MATCH = "MATCH"
+    UNKNOWN = "UNKNOWN"
+    DIFFERENT = "DIFFERENT"
+
+
+class ShipmentComparison(BaseModel):
+    material_id: UUID
+    party: MatchEvidence
+    cargo: MatchEvidence
+
+
+class ShipmentComparisons(BaseModel):
+    shipment_id: UUID
+    comparisons: list[ShipmentComparison]
+
+
+class ShipmentMatchResponse(BaseModel):
+    shipments: list[ShipmentComparisons]
 
 
 # ---------- /ai/optimize ----------

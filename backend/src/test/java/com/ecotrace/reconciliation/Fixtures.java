@@ -7,6 +7,7 @@ import com.ecotrace.organization.domain.NormMetric;
 import com.ecotrace.organization.domain.ReportingPeriod;
 import com.ecotrace.reconciliation.EffectiveNorms.NormRange;
 import com.ecotrace.reconciliation.EffectiveNorms.Origin;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,8 +32,10 @@ public final class Fixtures {
 
     public static ActivityData activity(ActivityCategory category, String subCategory, String quantity, String unit,
                                         LocalDate date) {
-        return new ActivityData(ORG, UUID.randomUUID(), FACILITY, ActivityData.EntryMethod.MANUAL, category, subCategory,
+        ActivityData activity = new ActivityData(ORG, UUID.randomUUID(), FACILITY, ActivityData.EntryMethod.MANUAL, category, subCategory,
                 new BigDecimal(quantity), unit, date);
+        ReflectionTestUtils.setField(activity, "id", UUID.randomUUID());
+        return activity;
     }
 
     public static ActivityData activity(ActivityCategory category, String subCategory, String quantity, String unit,

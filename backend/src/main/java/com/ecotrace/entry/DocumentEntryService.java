@@ -12,6 +12,7 @@ import com.ecotrace.document.domain.Document;
 import com.ecotrace.document.domain.Document.DocType;
 import com.ecotrace.organization.domain.ReportingPeriod;
 import com.ecotrace.organization.service.OrganizationService;
+import com.ecotrace.reconciliation.ShipmentEvidence;
 import com.ecotrace.validation.ValidationIssue;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -99,6 +100,9 @@ public class DocumentEntryService {
         metadata.put("form", form);
         metadata.put("aiDraft", doc.getAiExtraction() != null);
         metadata.put("warningsAcknowledged", ack && !issues.isEmpty());
+        if (doc.getDocType() == DocType.BILL_OF_LADING) {
+            metadata.put("shipmentEvidence", ShipmentEvidence.snapshot(form, doc.getAiExtraction()));
+        }
         ActivityData activity = activities.save(new ActivityData(doc.getOrganizationId(), doc.getPeriodId(),
                 doc.getFacilityId(), ActivityData.EntryMethod.DOCUMENT, draft.category(), draft.subCategory(),
                 draft.quantity(), draft.unit(), draft.activityDate())

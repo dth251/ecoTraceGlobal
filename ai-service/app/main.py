@@ -38,8 +38,10 @@ from app.schemas import (
     OptimizeResponse,
     PassportReadiness,
     ReadinessSnapshot,
+    ShipmentMatchRequest,
+    ShipmentMatchResponse,
 )
-from app.services import anomaly, classification, optimization, passport
+from app.services import anomaly, classification, optimization, passport, shipment_matching
 from app.services.extraction import ExtractionInputError, extract_invoice
 
 setup_logging(settings.log_format, settings.log_level)
@@ -135,6 +137,11 @@ def optimize(req: OptimizeRequest):
 def anomalies(req: AnomalyRequest):
     """M2: bất thường theo tháng của một kỳ so với lịch sử của chính doanh nghiệp (chỉ cảnh báo)."""
     return anomaly.detect(req)
+
+
+@app.post("/ai/match-shipments", response_model=ShipmentMatchResponse)
+def match_shipments(req: ShipmentMatchRequest):
+    return shipment_matching.compare_shipments(req)
 
 
 @app.post("/ai/passport-readiness", response_model=PassportReadiness)
