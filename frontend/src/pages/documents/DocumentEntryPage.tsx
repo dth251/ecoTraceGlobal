@@ -87,6 +87,7 @@ export function DocumentEntryPage() {
       setIssues(res.issues ?? []);
       toast.success(t("entry.saved"));
       void queryClient.invalidateQueries({ queryKey: keys.entry(id) });
+      void queryClient.invalidateQueries({ queryKey: ["reconciliation"] });
       if (periodId) {
         void queryClient.invalidateQueries({ queryKey: keys.summary(periodId) });
         void queryClient.invalidateQueries({ queryKey: ["documents"] });
@@ -118,10 +119,17 @@ export function DocumentEntryPage() {
         </div>
         {entry && (
           <div className="flex items-center gap-3">
-            {draftPending && <Badge variant="info">Bản nháp AI · đối chiếu với file gốc rồi lưu để xác nhận</Badge>}
+            {draftPending && (
+              <Badge variant="info">Bản nháp AI · đối chiếu với file gốc rồi lưu để xác nhận</Badge>
+            )}
             {entry.status === "ENTERED" && <Badge variant="success">Đã xác nhận</Badge>}
             <div className="w-56">
-              <DocTypeSelect value={activeDocType} onChange={setDocType} disabled={isLocked || saving} label="" />
+              <DocTypeSelect
+                value={activeDocType}
+                onChange={setDocType}
+                disabled={isLocked || saving}
+                label=""
+              />
             </div>
           </div>
         )}
@@ -129,7 +137,9 @@ export function DocumentEntryPage() {
 
       <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
         {failed ? (
-          <div className="card-surface flex items-center justify-center p-8 text-sm text-slate-600">{t("entry.noFile")}</div>
+          <div className="card-surface flex items-center justify-center p-8 text-sm text-slate-600">
+            {t("entry.noFile")}
+          </div>
         ) : (
           <DocumentViewer fileUrl={file?.url} contentType={file?.contentType} fileName={entry?.fileName} />
         )}

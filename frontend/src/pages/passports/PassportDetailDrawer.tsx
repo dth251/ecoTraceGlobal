@@ -1,3 +1,5 @@
+import { PassportLifecycleActions } from "@/pages/passports/PassportLifecycleActions";
+import { PassportVersionLinks } from "@/pages/passports/PassportVersionLinks";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
@@ -10,18 +12,16 @@ import type { Passport } from "@/types/domain";
 export interface PassportDetailDrawerProps {
   passport: Passport | null;
   onClose: () => void;
-  onRevoke?: (id: string) => void;
+  onChanged: (passport: Passport | null) => void;
 }
 
-export function PassportDetailDrawer({ passport, onClose, onRevoke }: PassportDetailDrawerProps) {
+export function PassportDetailDrawer({ passport, onClose, onChanged }: PassportDetailDrawerProps) {
   const { t, i18n } = useTranslation();
   const isVi = !i18n.language.startsWith("en");
   const [copied, setCopied] = useState(false);
   const canvasWrapRef = useRef<HTMLDivElement>(null);
 
-  const verifyUrl = passport
-    ? `${window.location.origin}/verify/${passport.publicCode}`
-    : "";
+  const verifyUrl = passport ? `${window.location.origin}/verify/${passport.publicCode}` : "";
 
   const handleCopyLink = async () => {
     if (!verifyUrl) return;
@@ -70,22 +70,12 @@ export function PassportDetailDrawer({ passport, onClose, onRevoke }: PassportDe
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-              <QRCodeSVG
-                value={verifyUrl}
-                size={168}
-                level="H"
-                includeMargin={false}
-              />
+              <QRCodeSVG value={verifyUrl} size={168} level="H" includeMargin={false} />
             </div>
 
             {/* Canvas ẩn độ phân giải cao để tải ảnh PNG */}
             <div ref={canvasWrapRef} className="hidden">
-              <QRCodeCanvas
-                value={verifyUrl}
-                size={512}
-                level="H"
-                includeMargin={true}
-              />
+              <QRCodeCanvas value={verifyUrl} size={512} level="H" includeMargin={true} />
             </div>
 
             <p className="mt-2 font-mono text-xs font-bold tracking-wider text-slate-900">
@@ -102,13 +92,7 @@ export function PassportDetailDrawer({ passport, onClose, onRevoke }: PassportDe
                 {isVi ? "Tải mã QR (PNG)" : "Download QR (PNG)"}
               </Button>
               <Button size="sm" variant="secondary" onClick={handleCopyLink}>
-                {copied
-                  ? isVi
-                    ? "Đã sao chép!"
-                    : "Copied!"
-                  : isVi
-                    ? "Sao chép link"
-                    : "Copy link"}
+                {copied ? (isVi ? "Đã sao chép!" : "Copied!") : isVi ? "Sao chép link" : "Copy link"}
               </Button>
               <a
                 href={verifyUrl}
@@ -126,7 +110,13 @@ export function PassportDetailDrawer({ passport, onClose, onRevoke }: PassportDe
             <div className="flex items-center justify-between">
               <span className="text-slate-500">{isVi ? "Trạng thái" : "Status"}</span>
               <Badge variant={passport.status === "VALID" ? "success" : "danger"}>
-                {passport.status}
+                {t(
+                  passport.status === "SUPERSEDED"
+                    ? "passportVersions.superseded"
+                    : passport.status === "REVOKED"
+                      ? "verify.revoked"
+                      : "verify.valid",
+                )}
               </Badge>
             </div>
             <div className="flex items-center justify-between">
@@ -140,9 +130,7 @@ export function PassportDetailDrawer({ passport, onClose, onRevoke }: PassportDe
               </div>
             )}
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">
-                {isVi ? "Phát thải nhúng / đơn vị" : "Emissions / unit"}
-              </span>
+              <span className="text-slate-500">{isVi ? "Phát thải nhúng / đơn vị" : "Emissions / unit"}</span>
               <Co2eValue kg={passport.totalPerUnit} />
             </div>
             <div className="border-t border-slate-200/80 pt-2">
@@ -164,13 +152,8 @@ export function PassportDetailDrawer({ passport, onClose, onRevoke }: PassportDe
             </div>
           </div>
 
-          {onRevoke && passport.status === "VALID" && (
-            <div className="pt-2">
-              <Button variant="danger" size="sm" onClick={() => onRevoke(passport.id)}>
-                {t("passports.revoke")}
-              </Button>
-            </div>
-          )}
+          <PassportVersionLinks {...passport} />
+          <PassportLifecycleActions passport={passport} onChanged={onChanged} />
         </div>
       )}
     </Drawer>

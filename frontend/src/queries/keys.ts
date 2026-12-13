@@ -1,5 +1,8 @@
 // Query key tập trung (mục 20.4)
 export const keys = {
+  optimizerConstraints: (session: string, facilityId: string) =>
+    ["optimizer-constraints", session, facilityId] as const,
+  reconciliation: (session: string, periodId: string) => ["reconciliation", session, periodId] as const,
   industryProfile: (session: string) => ["industry-profile", session] as const,
   effectiveNorms: (session: string) => ["effective-norms", session] as const,
   organization: () => ["organization"] as const,

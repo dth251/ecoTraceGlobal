@@ -18,6 +18,21 @@ import java.util.UUID;
 @Entity
 @Table(name = "passport")
 public class Passport extends BaseEntity {
+    @Column(name="version_number",nullable=false)
+    private int versionNumber=1;
+    @Column(name="previous_passport_id")
+    private UUID previousPassportId;
+    @Column(name="revocation_reason",length=1000)
+    private String revocationReason;
+    @Column(name="revoked_by")
+    private UUID revokedBy;
+
+    public int getVersionNumber(){return versionNumber;}
+    public UUID getPreviousPassportId(){return previousPassportId;}
+    public String getRevocationReason(){return revocationReason;}
+    public UUID getRevokedBy(){return revokedBy;}
+    public Passport asVersion(int number,UUID previous){versionNumber=number;previousPassportId=previous;return this;}
+    public void revoke(String reason,UUID actor){if(revokedAt==null){revocationReason=reason;revokedBy=actor;revoke();}}
 
     public enum Verification {
         SELF_DECLARED,

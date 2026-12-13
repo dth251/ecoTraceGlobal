@@ -14,6 +14,15 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "app_user")
 public class AppUser extends AuditableEntity {
+    @Column(name="email_verified_at")
+    private java.time.Instant emailVerifiedAt;
+    @Column(name="credential_version",nullable=false)
+    private long credentialVersion;
+
+    public java.time.Instant getEmailVerifiedAt(){return emailVerifiedAt;}
+    public long getCredentialVersion(){return credentialVersion;}
+    public void verifyEmail(java.time.Instant now){if(emailVerifiedAt==null)emailVerifiedAt=now;}
+    public void resetPassword(String encoded){passwordHash=encoded;credentialVersion++;}
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organization_id", nullable = false)

@@ -1,3 +1,4 @@
+import { EmailVerificationNotice } from "@/components/auth/EmailVerificationNotice";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -40,11 +41,9 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface lg:my-3 lg:mr-3 lg:rounded-[32px]">
         <div className="flex-1 overflow-y-auto">
           <Topbar onMenuClick={() => setNavOpen(true)} />
+          <EmailVerificationNotice />
           {isLocked && (
-            <div
-              role="status"
-              className="bg-warning-light px-6 py-2 text-sm font-semibold text-warning-dark"
-            >
+            <div role="status" className="bg-warning-light px-6 py-2 text-sm font-semibold text-warning-dark">
               {t("common.lockedPeriod")}
             </div>
           )}

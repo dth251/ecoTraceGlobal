@@ -1,8 +1,8 @@
+import { useIndustrySession } from "@/queries/useIndustryProfile";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { passportsApi } from "@/api/passports";
 import { Co2eValue } from "@/components/emissions/Co2eValue";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -17,11 +17,17 @@ import { useProducts } from "@/queries/useProducts";
 import type { Passport } from "@/types/domain";
 
 export function PassportsPage() {
+  const session = useIndustrySession();
+  const { periodId } = useCurrentContext();
+  return session ? <SessionPage key={`${session}:${periodId}`} /> : null;
+}
+function SessionPage() {
   const { t, i18n } = useTranslation();
   const isVi = !i18n.language.startsWith("en");
   const queryClient = useQueryClient();
   const { periodId } = useCurrentContext();
-  const { isOwner } = usePermission();
+  const { role } = usePermission();
+  const isOwner = role === "OWNER";
   const passports = usePassports(periodId);
   const products = useProducts();
   const [issueOpen, setIssueOpen] = useState(false);
@@ -69,11 +75,15 @@ export function PassportsPage() {
 
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-slate-900">
-                      {p.publicCode}
-                    </span>
+                    <span className="font-mono text-sm font-bold text-slate-900">{p.publicCode}</span>
                     <Badge variant={p.status === "VALID" ? "success" : "danger"}>
-                      {p.status}
+                      {t(
+                        p.status === "SUPERSEDED"
+                          ? "passportVersions.superseded"
+                          : p.status === "REVOKED"
+                            ? "verify.revoked"
+                            : "verify.valid",
+                      )}
                     </Badge>
                   </div>
                   <p className="text-sm font-semibold text-slate-800">{p.productName}</p>
@@ -133,17 +143,10 @@ export function PassportsPage() {
       <PassportDetailDrawer
         passport={selected}
         onClose={() => setSelected(null)}
-        onRevoke={
-          isOwner
-            ? async (id) => {
-                await passportsApi.revoke(id, "Revoked by owner");
-                setSelected(null);
-                if (periodId) {
-                  await queryClient.invalidateQueries({ queryKey: keys.passports(periodId) });
-                }
-              }
-            : undefined
-        }
+        onChanged={(updated) => {
+          setSelected(updated);
+          if (periodId) void queryClient.invalidateQueries({ queryKey: keys.passports(periodId) });
+        }}
       />
     </div>
   );

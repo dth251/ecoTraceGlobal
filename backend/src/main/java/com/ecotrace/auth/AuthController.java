@@ -18,16 +18,29 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 public class AuthController {
 
+    private final com.ecotrace.auth.recovery.AccountEmailService emails;
     private final AuthService authService;
+    private final com.ecotrace.auth.recovery.AccountRecoveryService recovery;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, com.ecotrace.auth.recovery.AccountRecoveryService recovery, com.ecotrace.auth.recovery.AccountEmailService emails) {
+        this.emails=emails;
         this.authService = authService;
+        this.recovery = recovery;
     }
+
+    public record ResetPasswordRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=256) String token,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min=8,max=72) String password) {}
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest req){recovery.resetPassword(req.token(),req.password());}
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest req) {
-        return authService.register(req);
+        AuthResponse response=authService.register(req);
+        emails.initialVerification(java.util.UUID.fromString(response.user().id()));
+        return response;
     }
 
     @PostMapping("/login")
