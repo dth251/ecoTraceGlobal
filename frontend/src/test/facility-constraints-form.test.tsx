@@ -6,6 +6,7 @@ import i18n from "@/i18n";
 import { FacilityConstraintsForm } from "@/pages/optimizer/FacilityConstraintsForm";
 import { facilitiesApi } from "@/api/facilities";
 import { optimizerApi } from "@/api/optimizer";
+import { keys } from "@/queries/keys";
 import { useAuthStore } from "@/stores/authStore";
 import { sampleAuthResponse, sampleFacilities } from "@/test/fixtures/sample";
 import type { OptimizerConstraint, Role } from "@/types/domain";
@@ -69,6 +70,19 @@ it("saves and reloads zero and an exact decimal", async () => {
     expect.objectContaining({ budgetVnd: "9007199254740993.25", roofAreaM2: "0", targetYear: null }),
   );
   expect(screen.getByLabelText("Budget (VND)")).toHaveValue("9007199254740993.25");
+});
+it("refreshes the simulator defaults only for the saved facility", async () => {
+  mount();
+  const { sessionVersion, user } = useAuthStore.getState();
+  const current = keys.budgetConstraints(sessionVersion, user!.id, "fac-1");
+  const other = keys.budgetConstraints(sessionVersion, user!.id, "fac-2");
+  client.setQueryData(current, { budgetVnd: 100 });
+  client.setQueryData(other, { budgetVnd: 200 });
+  fireEvent.change(await screen.findByLabelText("Budget (VND)"), { target: { value: "42" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save constraints" }));
+  await screen.findByText(/Saved for this facility/);
+  expect(client.getQueryState(current)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(other)?.isInvalidated).toBe(false);
 });
 it("requires confirmation to discard a draft when switching facilities", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);

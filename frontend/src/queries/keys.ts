@@ -16,6 +16,8 @@ export const keys = {
   activities: (periodId: string, filters: object) => ["activities", periodId, filters] as const,
   footprints: (periodId: string) => ["footprints", periodId] as const,
   recommendations: (periodId: string) => ["recommendations", periodId] as const,
+  budgetConstraints: (sessionVersion: number, userId: string, facilityId: string) =>
+    ["budget-constraints", sessionVersion, userId, facilityId] as const,
   passports: (periodId: string) => ["passports", periodId] as const,
   verify: (code: string) => ["verify", code] as const,
 };

@@ -3,6 +3,7 @@ import { ApiError } from "@/api/client";
 import { optimizerApi } from "@/api/optimizer";
 import { industrySessionKey, useIndustrySession } from "@/queries/useIndustryProfile";
 import { keys } from "@/queries/keys";
+import { useAuthStore } from "@/stores/authStore";
 import type { UpdateOptimizerConstraintRequest } from "@/types/domain";
 
 export function useOptimizerConstraints(facilityId: string | null) {
@@ -32,7 +33,13 @@ export function useOptimizerConstraints(facilityId: string | null) {
       if (origin !== industrySessionKey()) return;
       const savedKey = keys.optimizerConstraints(origin, id);
       await client.cancelQueries({ queryKey: savedKey });
-      if (origin === industrySessionKey()) client.setQueryData(savedKey, value);
+      if (origin !== industrySessionKey()) return;
+      client.setQueryData(savedKey, value);
+      // D3 reads numbers, while the form keeps decimal strings for precision.
+      const { sessionVersion, user } = useAuthStore.getState();
+      if (user) {
+        void client.invalidateQueries({ queryKey: keys.budgetConstraints(sessionVersion, user.id, id) });
+      }
     },
   });
   return { session, query, save };

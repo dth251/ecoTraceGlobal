@@ -1,6 +1,6 @@
 """Hợp đồng dữ liệu giữa AI service và backend Spring Boot (AiExtractionPort)."""
 from enum import Enum
-from typing import Optional
+from typing import Annotated, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -269,6 +269,74 @@ class ShipmentComparisons(BaseModel):
 
 class ShipmentMatchResponse(BaseModel):
     shipments: list[ShipmentComparisons]
+
+
+# ---------- /ai/plan ----------
+PLANNER_MAX_MAGNITUDE = 10**18
+PlannerCode = Literal["BIOMASS_BOILER", "LED_LIGHTING", "SOLAR_ROOFTOP", "VFD_MOTOR"]
+PlannerPool = Literal["GRID", "DIESEL"]
+PlannerMode = Literal["MAX_REDUCTION", "MIN_COST"]
+PlannerStatus = Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE"]
+PlannerNonNegative = Annotated[int, Field(ge=0, le=PLANNER_MAX_MAGNITUDE)]
+PlannerPositive = Annotated[int, Field(gt=0, le=PLANNER_MAX_MAGNITUDE)]
+PlannerLots = Annotated[int, Field(ge=1, le=1_000_000)]
+
+
+class _PlannerPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class PlannerOption(_PlannerPayload):
+    code: PlannerCode
+    pool: PlannerPool
+    limit: PlannerLots
+    cost_milli_vnd: PlannerNonNegative
+    reduction_micro_kg: PlannerPositive
+
+    @model_validator(mode="after")
+    def validate_pool(self):
+        expected_pool = "DIESEL" if self.code == "BIOMASS_BOILER" else "GRID"
+        if self.pool != expected_pool:
+            raise ValueError(f"{self.code} must use the {expected_pool} pool")
+        return self
+
+
+class PlannerRequest(_PlannerPayload):
+    mode: PlannerMode
+    budget_milli_vnd: PlannerNonNegative | None = None
+    caps_micro_kg: dict[PlannerPool, PlannerNonNegative] | None = None
+    target_micro_kg: PlannerPositive | None = None
+    options: list[PlannerOption] = Field(min_length=1, max_length=4)
+
+    @model_validator(mode="after")
+    def validate_problem(self):
+        if self.caps_micro_kg is not None and self.caps_micro_kg.keys() != {"GRID", "DIESEL"}:
+            raise ValueError("caps_micro_kg must contain GRID and DIESEL")
+        if self.mode == "MAX_REDUCTION":
+            if self.budget_milli_vnd is None:
+                raise ValueError("MAX_REDUCTION requires a budget")
+            if self.target_micro_kg is not None:
+                raise ValueError("MAX_REDUCTION cannot constrain the reduction target")
+        elif self.caps_micro_kg is None or self.target_micro_kg is None:
+            raise ValueError("MIN_COST requires both caps and a reduction target")
+
+        if len({option.code for option in self.options}) != len(self.options):
+            raise ValueError("Option codes must be unique")
+        total_cost = sum(option.limit * option.cost_milli_vnd for option in self.options)
+        total_reduction = sum(option.limit * option.reduction_micro_kg for option in self.options)
+        if max(total_cost, total_reduction) > PLANNER_MAX_MAGNITUDE:
+            raise ValueError("Combined cost or reduction exceeds the solver range")
+        return self
+
+
+class PlannerSelection(_PlannerPayload):
+    code: PlannerCode
+    lots: PlannerLots
+
+
+class PlannerResponse(_PlannerPayload):
+    status: PlannerStatus
+    selection: list[PlannerSelection]
 
 
 # ---------- /ai/optimize ----------

@@ -1,0 +1,8 @@
+{
+  "status": "OPTIMAL",
+  "selection": [
+    {"code": "LED_LIGHTING", "lots": 100},
+    {"code": "SOLAR_ROOFTOP", "lots": 2},
+    {"code": "VFD_MOTOR", "lots": 3}
+  ]
+}

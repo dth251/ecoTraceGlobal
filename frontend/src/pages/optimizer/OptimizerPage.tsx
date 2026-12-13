@@ -1,4 +1,3 @@
-import { FacilityConstraintsForm } from "@/pages/optimizer/FacilityConstraintsForm";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -10,6 +9,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useCurrentContext } from "@/hooks/useCurrentContext";
 import { usePermission } from "@/hooks/usePermission";
 import { SuggestionCard } from "@/pages/ai/SuggestionCard";
+import { BudgetSimulator } from "@/pages/optimizer/BudgetSimulator";
+import { FacilityConstraintsForm } from "@/pages/optimizer/FacilityConstraintsForm";
 import { RecommendationCard } from "@/pages/optimizer/RecommendationCard";
 import { ScenarioSimulator } from "@/pages/optimizer/ScenarioSimulator";
 import { keys } from "@/queries/keys";
@@ -20,7 +21,8 @@ import type { Recommendation } from "@/types/domain";
 export function OptimizerPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { periodId } = useCurrentContext();
+  const context = useCurrentContext();
+  const { periodId } = context;
   const { canEdit } = usePermission();
   const recommendations = useRecommendations(periodId);
   const aiBatch = useAiBatchStore((s) => s.batch);
@@ -75,6 +77,8 @@ export function OptimizerPage() {
       </div>
 
       <FacilityConstraintsForm />
+      <BudgetSimulator context={context} />
+
       {aiError && <div className="rounded-md bg-danger-light p-2 text-xs text-danger-dark">{aiError}</div>}
 
       {aiBatch && aiBatch.estimate.optimization.suggestions.length > 0 && (

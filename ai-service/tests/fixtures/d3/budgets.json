@@ -1,0 +1,16 @@
+[
+  {"budgetVnd":0,"led":0,"motors":0,"solarKwp":0,"investmentVnd":0,"reductionMicroKg":0,"savingVnd":0},
+  {"budgetVnd":299999,"led":0,"motors":0,"solarKwp":0,"investmentVnd":0,"reductionMicroKg":0,"savingVnd":0},
+  {"budgetVnd":300000,"led":1,"motors":0,"solarKwp":0,"investmentVnd":300000,"reductionMicroKg":66819600,"savingVnd":197964},
+  {"budgetVnd":10000000,"led":33,"motors":0,"solarKwp":0,"investmentVnd":9900000,"reductionMicroKg":2205046800,"savingVnd":6532812},
+  {"budgetVnd":17000000,"led":0,"motors":1,"solarKwp":0,"investmentVnd":17000000,"reductionMicroKg":4949600000,"savingVnd":14664000},
+  {"budgetVnd":50000000,"led":53,"motors":2,"solarKwp":0,"investmentVnd":49900000,"reductionMicroKg":13440638800,"savingVnd":39820092},
+  {"budgetVnd":80000000,"led":96,"motors":3,"solarKwp":0,"investmentVnd":79800000,"reductionMicroKg":21263481600,"savingVnd":62996544},
+  {"budgetVnd":81000000,"led":100,"motors":3,"solarKwp":0,"investmentVnd":81000000,"reductionMicroKg":21530760000,"savingVnd":63788400},
+  {"budgetVnd":90000000,"led":98,"motors":3,"solarKwp":1,"investmentVnd":89900000,"reductionMicroKg":22201430800,"savingVnd":65775372},
+  {"budgetVnd":99999999,"led":99,"motors":3,"solarKwp":2,"investmentVnd":99700000,"reductionMicroKg":23072560400,"savingVnd":68356236},
+  {"budgetVnd":100000000,"led":100,"motors":3,"solarKwp":2,"investmentVnd":100000000,"reductionMicroKg":23139380000,"savingVnd":68554200},
+  {"budgetVnd":120000000,"led":100,"motors":3,"solarKwp":4,"investmentVnd":119000000,"reductionMicroKg":24748000000,"savingVnd":73320000},
+  {"budgetVnd":176000000,"led":100,"motors":3,"solarKwp":10,"investmentVnd":176000000,"reductionMicroKg":29573860000,"savingVnd":87617400},
+  {"budgetVnd":200000000,"led":100,"motors":3,"solarKwp":10,"investmentVnd":176000000,"reductionMicroKg":29573860000,"savingVnd":87617400}
+]

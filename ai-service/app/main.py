@@ -3,8 +3,11 @@ import time
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app import usage
 from app.config import settings
@@ -37,11 +40,13 @@ from app.schemas import (
     OptimizeRequest,
     OptimizeResponse,
     PassportReadiness,
+    PlannerRequest,
+    PlannerResponse,
     ReadinessSnapshot,
     ShipmentMatchRequest,
     ShipmentMatchResponse,
 )
-from app.services import anomaly, classification, optimization, passport, shipment_matching
+from app.services import anomaly, classification, optimization, passport, planner, shipment_matching
 from app.services.extraction import ExtractionInputError, extract_invoice
 
 setup_logging(settings.log_format, settings.log_level)
@@ -131,6 +136,26 @@ def classify(req: ClassifyRequest):
 @app.post("/ai/optimize", response_model=OptimizeResponse)
 def optimize(req: OptimizeRequest):
     return optimization.optimize(req)
+
+
+@app.post("/ai/plan", response_model=PlannerResponse)
+def plan(req: PlannerRequest):
+    try:
+        return planner.solve(req)
+    except planner.PlannerTimeout as error:
+        raise HTTPException(status_code=504, detail={"code": "PLANNER_TIMEOUT"}) from error
+    except planner.PlannerModelError as error:
+        log.error("D3 planner failed: %s", error)
+        raise HTTPException(status_code=500, detail={"code": "PLANNER_MODEL_ERROR"}) from error
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, error: RequestValidationError):
+    if request.scope.get("endpoint") is not plan:
+        return await request_validation_exception_handler(request, error)
+    # The default handler echoes invalid values, including Infinity which JSON cannot serialize.
+    details = [{key: issue[key] for key in ("loc", "msg", "type")} for issue in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": details})
 
 
 @app.post("/ai/anomalies", response_model=AnomalyResponse)
