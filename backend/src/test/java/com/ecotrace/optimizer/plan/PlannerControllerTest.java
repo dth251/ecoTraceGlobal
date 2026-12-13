@@ -1,0 +1,115 @@
+package com.ecotrace.optimizer.plan;
+
+import com.ecotrace.auth.AuthPrincipal;
+import com.ecotrace.auth.JwtAuthFilter;
+import com.ecotrace.auth.JwtService;
+import com.ecotrace.config.SecurityConfig;
+import com.ecotrace.optimizer.plan.PlannerDtos.Basis;
+import com.ecotrace.optimizer.plan.PlannerDtos.Mode;
+import com.ecotrace.optimizer.plan.PlannerDtos.PlanResponse;
+import com.ecotrace.optimizer.plan.PlannerDtos.Status;
+import com.ecotrace.organization.domain.Role;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+import static com.ecotrace.optimizer.plan.PlannerInputsTest.FACILITY;
+import static com.ecotrace.optimizer.plan.PlannerInputsTest.PERIOD;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.core.context.SecurityContextHolder.clearContext;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(PlannerController.class)
+@Import({SecurityConfig.class, JwtAuthFilter.class})
+class PlannerControllerTest {
+    private static final String PATH = "/periods/" + PERIOD + "/optimizer/plan";
+    private static final String VALID_BODY = """
+            {"facilityId":"%s","mode":"MAX_REDUCTION","budgetVnd":0,"basis":"EQUIPMENT_ONLY",
+             "ledCount":1,"motorCount":0,"motorKwEach":0,"oilBoilerTph":0}
+            """.formatted(FACILITY);
+
+    @Autowired MockMvc mvc;
+    @MockitoBean PlannerService planner;
+    @MockitoBean JwtService jwt;
+
+    @BeforeEach
+    void authResponses() {
+        clearContext();
+        for (var role : Role.values()) {
+            when(jwt.parseAccessToken(role.name())).thenReturn(new AuthPrincipal(
+                    UUID.randomUUID(), UUID.randomUUID(), "d3@example.com", role));
+        }
+    }
+
+    @Test
+    void endpointRequiresAuthentication() throws Exception {
+        mvc.perform(post(PATH).contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(planner);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"VIEWER", "SYSTEM_ADMIN"})
+    void endpointRejectsReadOnlyAndAdminRoles(String role) throws Exception {
+        mvc.perform(post(PATH).header("Authorization", "Bearer " + role)
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(planner);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"OWNER", "EDITOR"})
+    void endpointPermitsOwnersAndEditors(String role) throws Exception {
+        when(planner.plan(eq(PERIOD), any())).thenReturn(new PlanResponse(PERIOD, FACILITY,
+                Mode.MAX_REDUCTION, Basis.EQUIPMENT_ONLY, Status.OPTIMAL, BigDecimal.ZERO,
+                null, null, null, null, null, null, null, false, List.of(), List.of(), null));
+        mvc.perform(post(PATH).header("Authorization", "Bearer " + role)
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.budgetVnd").value(0))
+                .andExpect(jsonPath("$.baselineKg").doesNotExist());
+    }
+
+    @Test
+    void validatesUnknownFieldsWrongTypesAndCrossFieldRules() throws Exception {
+        for (String body : List.of(
+                VALID_BODY.replace(FACILITY.toString(), "abc"),
+                VALID_BODY.replace("\"ledCount\":1", "\"ledCount\":1.5"),
+                VALID_BODY.replace("\"ledCount\":1", "\"ledCount\":true"),
+                VALID_BODY.replace("\"mode\":\"MAX_REDUCTION\"", "\"mode\":0"),
+                VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":\"100\""),
+                VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":null"),
+                VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":0.1"),
+                VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":10000000000001"),
+                VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":0,\"capex\":99"),
+                VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":0,\"targetReductionPct\":10"),
+                VALID_BODY.replace("\"motorKwEach\":0", "\"motorKwEach\":10"),
+                VALID_BODY.replace("\"oilBoilerTph\":0", "\"oilBoilerTph\":0.11"),
+                "null", "{} {}", "")) {
+            mvc.perform(post(PATH).header("Authorization", "Bearer OWNER")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                    .andExpect(jsonPath("$.details[0].field").exists());
+        }
+        verifyNoInteractions(planner);
+    }
+}

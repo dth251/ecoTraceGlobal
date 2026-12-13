@@ -1,5 +1,6 @@
 import { api, json } from "@/api/client";
 import type { Recommendation, ScenarioRequest, ScenarioResult } from "@/types/domain";
+import type { OptimizerConstraints, PlanRequest, PlanResponse } from "@/types/planner";
 
 /** Hình dạng backend trả về cho POST /scenarios/simulate */
 interface ScenarioResponse {
@@ -8,6 +9,10 @@ interface ScenarioResponse {
 }
 
 export const optimizerApi = {
+  getConstraints: (facilityId: string, signal?: AbortSignal) =>
+    api<OptimizerConstraints>(`/facilities/${facilityId}/optimizer-constraints`, { signal }),
+  plan: (periodId: string, body: PlanRequest, signal?: AbortSignal) =>
+    api<PlanResponse>(`/periods/${periodId}/optimizer/plan`, { method: "POST", ...json(body), signal }),
   generate: (periodId: string) =>
     api<Recommendation[]>(`/periods/${periodId}/recommendations/generate`, { method: "POST" }),
   list: (periodId: string) => api<Recommendation[]>(`/periods/${periodId}/recommendations`),

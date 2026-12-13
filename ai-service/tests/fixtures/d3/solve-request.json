@@ -1,0 +1,10 @@
+{
+  "mode": "MAX_REDUCTION",
+  "budget_milli_vnd": 100000000000,
+  "caps_micro_kg": {"GRID": 247480000000, "DIESEL": 0},
+  "options": [
+    {"code": "LED_LIGHTING", "pool": "GRID", "limit": 100, "cost_milli_vnd": 300000000, "reduction_micro_kg": 66819600},
+    {"code": "SOLAR_ROOFTOP", "pool": "GRID", "limit": 10, "cost_milli_vnd": 9500000000, "reduction_micro_kg": 804310000},
+    {"code": "VFD_MOTOR", "pool": "GRID", "limit": 3, "cost_milli_vnd": 17000000000, "reduction_micro_kg": 4949600000}
+  ]
+}
