@@ -49,6 +49,20 @@ export interface PlanTotals {
   reductionPct?: number | null;
 }
 
+export interface MaccBar {
+  code: string;
+  lifetimeYears: number;
+  annualReductionTonnes: number;
+  startTonnes: number;
+  endTonnes: number;
+  costPerTonneCo2eVnd: number;
+  simplePaybackYears?: number | null;
+}
+
+export type MaccCurve =
+  | { status: "READY"; bars: MaccBar[]; totalReductionTonnes: number }
+  | { status: "OUT_OF_RANGE"; bars: []; totalReductionTonnes?: never };
+
 export interface PlanResponse {
   periodId: string;
   facilityId: string;
@@ -67,4 +81,5 @@ export interface PlanResponse {
   targetKg?: number | null;
   targetMet?: boolean | null;
   targetYear?: number | null;
+  macc?: MaccCurve | null;
 }

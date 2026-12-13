@@ -159,6 +159,27 @@ class PlannerInputsTest {
         assertCode(() -> inputs.load(PERIOD, request), "EMPTY_CATALOG");
     }
 
+    @Test
+    void skipsZeroReductionAndRejectsInvalidRatesBeforeComputingOptionMetrics() {
+        var request = request("100000000", Basis.EQUIPMENT_ONLY, "0", 0, "0", "0");
+        var option = led(null);
+        when(catalog.findAllByOrderByCodeAsc()).thenReturn(List.of(option));
+        when(option.getAnnualCo2eReductionKgPerUnit()).thenReturn(ZERO);
+
+        var snapshot = inputs.load(PERIOD, request);
+        assertThat(snapshot.solverRequest().options()).isEmpty();
+        assertThat(snapshot.warnings()).contains(new Warning("ZERO_REDUCTION", "LED_LIGHTING"));
+
+        when(option.getAnnualCo2eReductionKgPerUnit()).thenReturn(BigDecimal.ONE.negate());
+        assertCode(() -> inputs.load(PERIOD, request), "INVALID_CATALOG");
+        when(option.getAnnualCo2eReductionKgPerUnit()).thenReturn(BigDecimal.ONE);
+        when(option.getLifetimeYears()).thenReturn(0);
+        assertCode(() -> inputs.load(PERIOD, request), "INVALID_CATALOG");
+        when(option.getLifetimeYears()).thenReturn(10);
+        when(option.getCapexPerUnitVnd()).thenReturn(BigDecimal.ONE.negate());
+        assertCode(() -> inputs.load(PERIOD, request), "INVALID_CATALOG");
+    }
+
     static PlanRequest request(String budget, Basis basis, String roof, int motors, String kw, String boiler) {
         return new PlanRequest(FACILITY, Mode.MAX_REDUCTION, decimal(budget), basis, decimal(roof),
                 100, motors, decimal(kw), decimal(boiler), null);

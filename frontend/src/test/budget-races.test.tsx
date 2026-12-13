@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/client";
 import { optimizerApi } from "@/api/optimizer";
+import { readPlanMacc } from "@/pages/optimizer/planMacc";
 import { useBudgetPlan } from "@/pages/optimizer/useBudgetPlan";
 import { useAuthStore } from "@/stores/authStore";
 import type { PlanRequest, PlanResponse } from "@/types/planner";
@@ -57,27 +58,53 @@ it("debounces 20 changes and does not rerun for equivalent input", async () => {
   expect(plan).toHaveBeenCalledTimes(1);
 });
 
-it.each(["success", "error"])("ignores stale %s through a change back to the starting budget", async (kind) => {
+it.each(["success", "error"])("ignores stale %s and its MACC through a change back to the starting budget", async (kind) => {
   const a = hold(), b = hold(), c = hold();
   const plan = vi.spyOn(optimizerApi, "plan").mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise).mockReturnValueOnce(c.promise);
-  const mounted = renderHook((req: PlanRequest) => useBudgetPlan("p", req), { initialProps: body });
+  const start = { ...body, budgetVnd: 300_000 };
+  const mounted = renderHook((req: PlanRequest) => {
+    const { state } = useBudgetPlan("p", req);
+    return { state, macc: state.kind === "ready" ? readPlanMacc(state.data) : null };
+  }, { initialProps: start });
+  const emptyMacc = { status: "READY", bars: [], totalReductionTonnes: 0 } satisfies PlanResponse["macc"];
+  const selected: PlanResponse = {
+    ...response(start),
+    assumption: true,
+    items: [{
+      code: "LED_LIGHTING", nameVi: "Đèn LED", nameEn: "LED lights", lots: 1, units: 1, unit: "bộ đèn",
+      investmentVnd: 300_000, annualSavingVnd: 197_964, annualReductionKg: 66.8196, roofUsedM2: 0,
+      assumption: true, assumptions: "Giả định V15", source: "Danh mục V15",
+    }],
+    totals: { investmentVnd: 300_000, annualSavingVnd: 197_964, annualReductionKg: 66.8196, roofUsedM2: 0 },
+    macc: {
+      status: "READY", totalReductionTonnes: 0.0668196, bars: [{
+        code: "LED_LIGHTING", lifetimeYears: 10, annualReductionTonnes: 0.0668196, startTonnes: 0, endTonnes: 0.0668196,
+        costPerTonneCo2eVnd: -2_513_694, simplePaybackYears: 1.52,
+      }],
+    },
+  };
   await clock(300);
-  const other = { ...body, budgetVnd: 200 };
+  const other = { ...start, budgetVnd: 0 };
   mounted.rerender(other);
   expect(plan.mock.calls[0][2]?.aborted).toBe(true);
   await clock(300);
-  await act(async () => b.finish(response(other)));
-  expect(mounted.result.current.state).toMatchObject({ kind: "ready", data: { budgetVnd: 200 } });
-  mounted.rerender({ ...body, ledCount: 2 });
+  await act(async () => b.finish({ ...response(other), macc: emptyMacc }));
+  expect(mounted.result.current).toMatchObject({
+    state: { kind: "ready", data: { budgetVnd: 0 } }, macc: { kind: "empty" },
+  });
+  const returnToStart = { ...start, ledCount: 0 };
+  mounted.rerender(returnToStart);
   await clock(300);
   await act(async () => {
-    if (kind === "success") a.finish({ ...response(body), assumption: true });
+    if (kind === "success") a.finish(selected);
     else a.fail(new ApiError(0, "NETWORK_ERROR", ""));
   });
-  expect(mounted.result.current.state.kind).toBe("pending");
-  await act(async () => c.finish(response(body)));
-  expect(mounted.result.current.state).toMatchObject({ kind: "ready", data: { budgetVnd: 100, assumption: false } });
-  expect(plan.mock.calls[2][1].ledCount).toBe(2);
+  expect(mounted.result.current).toMatchObject({ state: { kind: "pending" }, macc: null });
+  await act(async () => c.finish({ ...response(returnToStart), macc: emptyMacc }));
+  expect(mounted.result.current).toMatchObject({
+    state: { kind: "ready", data: { budgetVnd: 300_000, assumption: false } }, macc: { kind: "empty" },
+  });
+  expect(plan.mock.calls[2][1].ledCount).toBe(0);
 });
 
 it("cancels on invalid input, period or session changes and unmount", async () => {

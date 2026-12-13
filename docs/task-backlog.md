@@ -166,7 +166,7 @@ Bài toán: giảm nhiều CO2 nhất trong ngân sách cho trước, hoặc đ�
 | D1 | Chuẩn bị chi phí đầu tư, tiền tiết kiệm mỗi năm, mức giảm CO₂ và ràng buộc của từng giải pháp. Dùng giá giả lập cho đợt 19/12 và cập nhật khi có báo giá đã xác nhận. | Thạch (thu thập giá), Thắng (bảng dữ liệu, migration) | Backend `optimizer`, migration | 5 ngày | P2 | [x] |
 | D2 | Khai báo ràng buộc của nhà máy: diện tích mái, ngân sách, mục tiêu giảm | Thắng (backend), Vanh (giao diện) | Backend `organization`; `pages/optimizer/` | 3 ngày | B1 | [~] |
 | D3 | Bộ giải MILP chọn tổ hợp giải pháp, endpoint mới | Hoàng | File mới `app/services/planner.py`, `main.py` | 5 ngày | D1, D2 | [ ] |
-| D4 | Tính và vẽ đường cong chi phí cho mỗi tấn CO2 giảm (MACC) | Hoàng (tính), Vanh (vẽ biểu đồ) | `planner.py`; `pages/optimizer/` (Recharts) | 4 ngày | D3 | [ ] |
+| D4 | Tính và vẽ đường cong chi phí cho mỗi tấn CO2 giảm (MACC) | Hoàng (tính), Vanh (vẽ biểu đồ) | `backend/.../optimizer/plan`; `pages/optimizer/` (Recharts) | 4 ngày | D3 | [~] Hoàng đã nghiệm thu dữ liệu, Vanh phụ trách biểu đồ. [Kết quả D4](d4-kiem-thu.md) |
 | D5 | Màn hình nhập ngân sách hoặc mục tiêu, hiển thị kế hoạch và số năm hoàn vốn | Vanh | `pages/optimizer/OptimizerPage.tsx` | 4 ngày | D3 | [ ] |
 | D6 | AI giải thích kế hoạch bằng lời, chỉ dùng số do bộ giải trả về | Hoàng | `app/services/optimization.py`, `prompts.py` | 2 ngày | D3 | [ ] |
 
