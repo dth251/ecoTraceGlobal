@@ -12,7 +12,7 @@ log = logging.getLogger("ai.cache")
 CACHE_DIR = Path(__file__).resolve().parent.parent / ".cache"
 # Tăng khi đổi prompt hoặc schema đầu ra của Gemini để bỏ qua cache cũ.
 # Cache lưu đầu ra thô nên đổi hậu xử lý (build_result) không cần tăng.
-PROMPT_VERSION = "v8"
+PROMPT_VERSION = "v9"
 
 
 def file_key(file_bytes: bytes, doc_type_hint: Optional[str]) -> str:

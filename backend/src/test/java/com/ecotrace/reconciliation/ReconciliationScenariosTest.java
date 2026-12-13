@@ -37,7 +37,7 @@ class ReconciliationScenariosTest {
     private final List<ReconciliationCheck> checks = List.of(
             new MassBalanceCheck(new UnitConverter()),
             new EnergyIntensityCheck(new UnitConverter()),
-            new ShipmentMatchCheck(new UnitConverter()),
+            new ShipmentMatchCheck(new UnitConverter(), org.mockito.Mockito.mock(ShipmentMatchClient.class)),
             PeriodContinuityCheck.withClock(END_OF_2026));
 
     private static List<ActivityData> cleanYear() {
