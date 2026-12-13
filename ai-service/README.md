@@ -99,6 +99,8 @@ Phản hồi giữ nguyên khối `data` gốc và **thêm** các trường mà 
 - `/ai/optimize`: nhận cả `sources[]` và `inventory_summary` (map mã/nhóm -> kg CO2e); mỗi gợi ý thêm `description`,
   `target_factor_code`, `reduction_potential_pct`, `difficulty`; phản hồi thêm `summary`.
 - `/ai/classify-activity`: thêm `confidence`, `reasoning`.
+- `/ai/extract-invoice` (A6): `field_status` (trạng thái xanh/vàng, `p_error`, mã lý do của từng trường) và
+  `auto_approve` (mô hình tự duyệt đã dùng). Hợp đồng đầy đủ và payload mẫu: `docs/a6-hop-dong-tu-duyet.md`.
 
 `tests/test_contract.py` đọc thẳng `AiDtos.java` và `ai.ts` để phát hiện lệch tên trường (nếu thiếu, backend sẽ trả `{}` âm thầm).
 E2E toàn hệ thống: `scripts/e2e_full_stack.py` (cần frontend, backend, PostgreSQL và AI service đang chạy).

@@ -44,7 +44,9 @@ class EntryMapperTest {
         assertThat(form).containsEntry("supplierName", "EVN HCMC").containsEntry("startDate", "2026-08-01")
                 .containsEntry("endDate", "2026-08-05");
         assertThat((BigDecimal) form.get("totalKwh")).isEqualByComparingTo("12500");
-        assertThat(mapper.aiReviewFields(ai)).containsExactly("quantity");
+        // tên trường form của hóa đơn điện (ô kWh), không phải tên trường AI
+        assertThat(mapper.aiReviewFields(DocType.ELECTRICITY_BILL, ai)).containsExactly("totalKwh");
+        assertThat(mapper.aiReviewFields(DocType.FUEL_INVOICE, ai)).containsExactly("quantity");
         assertThat(EntryMapper.docTypeOf(ai)).isEqualTo(DocType.ELECTRICITY_BILL);
     }
 
@@ -118,5 +120,61 @@ class EntryMapperTest {
     void readsVietnameseDayMonthYearDates() {
         assertThat(EntryMapper.parseDate("05/08/2026")).isEqualTo(LocalDate.of(2026, 8, 5));
         assertThat(EntryMapper.parseDate("not a date")).isNull();
+    }
+
+    private static Map<String, Object> review(String status, Double pError, String... reasons) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("status", status);
+        m.put("p_error", pError);
+        m.put("reasons", List.of(reasons));
+        return m;
+    }
+
+    @Test
+    void mapsAiFieldStatusToElectricityFormFieldsWorstWins() {
+        Map<String, Object> ai = Map.of("doc_type", "ELECTRICITY_BILL",
+                "field_status", Map.of(
+                        "quantity", review("AUTO_APPROVED", 0.0017),
+                        "unit", review("NEEDS_REVIEW", 0.02, "unit_mismatch"),
+                        "invoice_date", review("AUTO_APPROVED", 0.0022),
+                        "supplier", review("NOT_SCORED", null, "not_scored"),
+                        "amount", review("AUTO_APPROVED", 0.003)),
+                "auto_approve", Map.of("available", true, "model_version", "a5-v1", "threshold", 0.0095,
+                        "target_error_rate", 0.01));
+
+        Map<String, Map<String, Object>> fs = mapper.formFieldStatus(DocType.ELECTRICITY_BILL, ai);
+        // số kWh lấy từ quantity + unit: đơn vị bị gắn cờ nên cả ô kWh vàng
+        assertThat(fs.get("totalKwh")).containsEntry("status", "NEEDS_REVIEW").containsEntry("pError", 0.02)
+                .containsEntry("reasons", List.of("unit_mismatch")).containsEntry("aiFields", List.of("quantity", "unit"));
+        assertThat(fs.get("endDate")).containsEntry("status", "AUTO_APPROVED").containsEntry("reasons", List.of());
+        assertThat(fs.get("supplierName")).containsEntry("status", "NOT_SCORED");
+        // trường không có trên form (amount) và trường form không lấy từ AI (startDate) không xuất hiện
+        assertThat(fs).containsOnlyKeys("totalKwh", "endDate", "supplierName");
+        assertThat(mapper.autoApproveInfo(ai)).containsEntry("available", true).containsEntry("modelVersion", "a5-v1")
+                .containsEntry("targetErrorRate", 0.01);
+    }
+
+    @Test
+    void missingOrInvalidFieldStatusMeansReviewEverything() {
+        Map<String, Object> oldDraft = Map.of("doc_type", "FUEL_INVOICE", "data", Map.of("quantity", 100));
+        assertThat(mapper.formFieldStatus(DocType.FUEL_INVOICE, oldDraft)).isEmpty();
+        assertThat(mapper.autoApproveInfo(oldDraft)).containsEntry("available", false);
+        assertThat(mapper.autoApproveInfo(null)).containsEntry("available", false);
+
+        Map<String, Object> odd = Map.of("field_status", Map.of("quantity", review("GREEN", 0.001)));
+        assertThat(mapper.formFieldStatus(DocType.FUEL_INVOICE, odd).get("quantity")).containsEntry("status", "NOT_SCORED");
+        assertThat(mapper.formFieldStatus(DocType.OTHER, odd)).isEmpty();
+    }
+
+    @Test
+    void mapsBillOfLadingAndMaterialFields() {
+        Map<String, Object> bol = Map.of("field_status", Map.of("weight_kg", review("AUTO_APPROVED", 0.001),
+                "distance_km", review("NEEDS_REVIEW", null, "missing_distance"), "transport_mode", review("AUTO_APPROVED", 0.001)));
+        assertThat(mapper.formFieldStatus(DocType.BILL_OF_LADING, bol)).containsOnlyKeys("weightKg", "distanceKm", "mode");
+
+        Map<String, Object> mat = Map.of("field_status", Map.of("material_type", review("AUTO_APPROVED", 0.001),
+                "factor_code", review("NEEDS_REVIEW", 0.3, "generic_factor")));
+        assertThat(mapper.formFieldStatus(DocType.MATERIAL_INVOICE, mat).get("materialGroup"))
+                .containsEntry("status", "NEEDS_REVIEW").containsEntry("reasons", List.of("generic_factor"));
     }
 }

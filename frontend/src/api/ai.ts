@@ -29,6 +29,25 @@ export interface ExtractionResponse {
   currency: string;
   lines: LineItem[];
   overall_confidence: number;
+  /** A6: trạng thái từng trường theo tên trường của AI; màn hình nhập liệu dùng `DocumentEntry.fieldStatus` */
+  field_status?: Record<string, AiFieldReview>;
+  auto_approve?: AiAutoApprove;
+}
+
+/** A6: AUTO_APPROVED = xanh; NEEDS_REVIEW và NOT_SCORED = vàng (cần người xem). */
+export type FieldReviewStatus = "AUTO_APPROVED" | "NEEDS_REVIEW" | "NOT_SCORED";
+
+export interface AiFieldReview {
+  status: FieldReviewStatus;
+  p_error: number | null;
+  reasons: string[];
+}
+
+export interface AiAutoApprove {
+  available: boolean;
+  model_version: string | null;
+  threshold: number | null;
+  target_error_rate: number | null;
 }
 
 export interface ClassifyRequest {

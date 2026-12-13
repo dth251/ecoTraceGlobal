@@ -34,6 +34,21 @@ public class EntryMapper {
             "weight_kg", "weightKg", "transport_mode", "mode", "material_type", "materialGroup",
             "origin", "origin", "destination", "destination", "factor_code", "fuelType");
 
+    /** A6: trường AI (khóa trong field_status) -> trường form của từng loại chứng từ. */
+    private static final Map<DocType, Map<String, String>> AI_TO_FORM = Map.of(
+            DocType.ELECTRICITY_BILL, Map.of("supplier", "supplierName", "invoice_date", "endDate",
+                    "quantity", "totalKwh", "unit", "totalKwh"),
+            DocType.FUEL_INVOICE, Map.of("supplier", "supplier", "invoice_date", "date", "factor_code", "fuelType",
+                    "quantity", "quantity", "unit", "unit"),
+            DocType.MATERIAL_INVOICE, Map.of("supplier", "supplier", "invoice_date", "date",
+                    "material_type", "materialGroup", "factor_code", "materialGroup", "quantity", "quantityKg",
+                    "unit", "quantityKg"),
+            DocType.BILL_OF_LADING, Map.of("invoice_no", "bolNumber", "transport_mode", "mode", "origin", "origin",
+                    "destination", "destination", "weight_kg", "weightKg", "distance_km", "distanceKm",
+                    "invoice_date", "date"));
+    /** Thứ tự "xấu dần": một trường form lấy từ nhiều trường AI thì nhận trạng thái xấu nhất. */
+    private static final List<String> STATUS_ORDER = List.of("AUTO_APPROVED", "NOT_SCORED", "NEEDS_REVIEW");
+
     private final ElectricityRules electricityRules;
     private final FuelRules fuelRules;
 
@@ -100,15 +115,75 @@ public class EntryMapper {
         return f;
     }
 
-    /** Các trường AI chưa chắc (review_fields), đổi sang tên trường form. */
-    public List<String> aiReviewFields(Map<String, Object> extraction) {
+    /** Các trường AI chưa chắc (review_fields), đổi sang tên trường form của loại chứng từ (vd. điện: quantity -> totalKwh). */
+    public List<String> aiReviewFields(DocType type, Map<String, Object> extraction) {
         Object rf = data(extraction).get("review_fields");
+        Map<String, String> byType = type == null ? Map.of() : AI_TO_FORM.getOrDefault(type, Map.of());
         List<String> out = new ArrayList<>();
         if (rf instanceof List<?> list) {
             for (Object o : list) {
-                out.add(AI_REVIEW_TO_FORM.getOrDefault(String.valueOf(o), String.valueOf(o)));
+                String ai = String.valueOf(o);
+                String form = byType.getOrDefault(ai, AI_REVIEW_TO_FORM.getOrDefault(ai, ai));
+                if (!out.contains(form)) {
+                    out.add(form);
+                }
             }
         }
+        return out;
+    }
+
+    /**
+     * A6: trạng thái xanh/vàng của từng trường form, từ `field_status` của AI. Chỉ có trường form lấy từ AI; trường
+     * không có trong kết quả (vd. ngày đầu kỳ, mã khách hàng) hoặc bản nháp cũ chưa có `field_status` thì giao diện
+     * coi như cần xem. Trạng thái lạ coi là NOT_SCORED.
+     */
+    public Map<String, Map<String, Object>> formFieldStatus(DocType type, Map<String, Object> extraction) {
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        if (type == null || extraction == null || !(extraction.get("field_status") instanceof Map<?, ?> fs)) {
+            return out;
+        }
+        AI_TO_FORM.getOrDefault(type, Map.of()).entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(e -> {
+                    if (fs.get(e.getKey()) instanceof Map<?, ?> s) {
+                        mergeStatus(out, e.getValue(), e.getKey(), s);
+                    }
+                });
+        return out;
+    }
+
+    private static void mergeStatus(Map<String, Map<String, Object>> out, String formField, String aiField, Map<?, ?> s) {
+        String status = STATUS_ORDER.contains(String.valueOf(s.get("status"))) ? String.valueOf(s.get("status")) : "NOT_SCORED";
+        Double p = s.get("p_error") instanceof Number n ? n.doubleValue() : null;
+        List<String> reasons = s.get("reasons") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();
+        Map<String, Object> cur = out.computeIfAbsent(formField, k -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("status", "AUTO_APPROVED");
+            m.put("pError", null);
+            m.put("reasons", new ArrayList<String>());
+            m.put("aiFields", new ArrayList<String>());
+            return m;
+        });
+        if (STATUS_ORDER.indexOf(status) > STATUS_ORDER.indexOf((String) cur.get("status"))) {
+            cur.put("status", status);
+        }
+        if (p != null && (cur.get("pError") == null || p > (Double) cur.get("pError"))) {
+            cur.put("pError", p);
+        }
+        @SuppressWarnings("unchecked") List<String> rs = (List<String>) cur.get("reasons");
+        reasons.stream().filter(r -> !rs.contains(r)).forEach(rs::add);
+        @SuppressWarnings("unchecked") List<String> fields = (List<String>) cur.get("aiFields");
+        fields.add(aiField);
+    }
+
+    /** A6: mô hình tự duyệt đã chấm bản nháp; không có thì available=false (mọi trường cần xem). */
+    public Map<String, Object> autoApproveInfo(Map<String, Object> extraction) {
+        Map<?, ?> a = extraction != null && extraction.get("auto_approve") instanceof Map<?, ?> m ? m : Map.of();
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("available", Boolean.TRUE.equals(a.get("available")));
+        out.put("modelVersion", a.get("model_version"));
+        out.put("threshold", a.get("threshold"));
+        out.put("targetErrorRate", a.get("target_error_rate"));
         return out;
     }
 

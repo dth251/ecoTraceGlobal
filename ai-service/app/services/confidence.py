@@ -132,6 +132,39 @@ def load_model(path: Path = MODEL_PATH) -> Optional[ConfidenceModel]:
         return None
 
 
+def field_review(data: Any, reasons: dict[str, list[str]], features: Any = None,
+                 fields: Optional[list[str]] = None) -> tuple[dict[str, dict], dict]:
+    """A6: trạng thái từng trường cho màn hình nhập liệu.
+
+    Chỉ xanh (AUTO_APPROVED) khi không có lý do nào cần xem và mô hình đã chấm p_error <= ngưỡng. Có lý do -> vàng
+    (NEEDS_REVIEW, kèm mã lý do); mô hình chấm p_error cao hơn ngưỡng -> vàng với lý do `model_uncertain`; chưa chấm
+    được (không có mô hình, chế độ mẫu, trường mô hình không học) -> NOT_SCORED, giao diện hiển thị như vàng.
+    Trả kèm thông tin mô hình. Chỉ liệt kê trường có giá trị hoặc có lý do cần xem.
+    """
+    by_field = {f.field: f for f in (features.fields if features is not None else [])}
+    model_version = getattr(features, "model_version", None) if features is not None else None
+    model = load_model() if model_version else None
+    status: dict[str, dict] = {}
+    for name in fields or list(by_field):
+        why = list(dict.fromkeys(reasons.get(name, [])))
+        if getattr(data, name, None) is None and not why:
+            continue
+        f = by_field.get(name)
+        p = None if f is None or f.p_error is None else round(float(f.p_error), 4)
+        if why:
+            status[name] = {"status": "NEEDS_REVIEW", "p_error": p, "reasons": why}
+        elif f is not None and f.auto_approved:
+            status[name] = {"status": "AUTO_APPROVED", "p_error": p, "reasons": []}
+        elif p is None:
+            status[name] = {"status": "NOT_SCORED", "p_error": None, "reasons": ["not_scored"]}
+        else:
+            status[name] = {"status": "NEEDS_REVIEW", "p_error": p, "reasons": ["model_uncertain"]}
+    info = {"available": model is not None and model.threshold is not None, "model_version": model_version,
+            "threshold": model.threshold if model else None,
+            "target_error_rate": model.spec.get("alpha") if model else None}
+    return status, info
+
+
 def score_features(features: Any, model: Optional[ConfidenceModel] = None) -> None:
     """Điền p_error và auto_approved vào ExtractionFeatures (tại chỗ). Không có mô hình thì để None."""
     model = model or load_model()
