@@ -85,7 +85,9 @@ public class SigningService {
 
     public boolean verifyPayload(java.util.Map<String, Object> payload, String hash, String signature, String keyId, String publicCode) {
         try {
-            if (java.util.Objects.equals(payload.get("schemaVersion"), 2)
+            Object schema=payload.get("schemaVersion");
+            if(schema!=null&&!java.util.Set.of(1,2,3).contains(schema))return false;
+            if ((java.util.Objects.equals(schema, 2)||java.util.Objects.equals(schema,3))
                     && (!(payload.get("publicCode") instanceof String signedCode) || !signedCode.equals(publicCode))) return false;
             String canonical = canonicalJson(payload);
             return hash != null && sha256Hex(canonical).equals(hash.trim()) && verify(canonical, signature, keyId);

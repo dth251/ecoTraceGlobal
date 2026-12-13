@@ -14,10 +14,11 @@ Bàn giao phần Thắng ngày 13/12/2026. Phạm vi nghiệm thu đợt 19/12 d
 | --- | --- |
 | Hoàn thành | B1–B4, B6, B9, B10, K3 |
 | Hoàn thành cho đợt demo | P2, D1. V15 đã chạy trên PostgreSQL kiểm thử. Dữ liệu đầu vào và các số còn chờ xác nhận được ghi trong [bộ dữ liệu dệt may](./du-lieu-det-may.md). |
-| Backend hoàn thành, task chung còn mở | B5 chờ AI ghép cặp của Hoàng. B8 và D2 chờ giao diện của Vanh. |
+| Đã triển khai trên nhánh, chờ merge | B8 (giao diện), D2 (giao diện), K4, K6 trên `b8-d2-k4-k6-doi-chieu-rang-buoc-tai-khoan-ho-chieu`. Đã đồng bộ P3/B5 từ origin/main; backend 102 unit + 62 integration PostgreSQL, AI 216 test, frontend 136 test/lint/build và desktop/mobile đều đạt. Xem [báo cáo đồng bộ](superpowers/verification/2026-12-13-origin-main-sync.md). Chưa đánh dấu `[x]` trước merge. |
+| Backend hoàn thành, task chung còn mở | B5 chờ AI ghép cặp của Hoàng. B8/D2 đã có giao diện trên nhánh Native, chờ merge như dòng trên. |
 
-- Migration mới nhất trong bản làm việc là **V15**. V14 trên main thuộc G2.
-- Kiểm tra ngày 13/12 đạt 92 unit test backend và 33 integration test trên PostgreSQL 18 riêng. Hai test Vault cần Docker chưa chạy trong đợt này. Frontend đạt 66 test, lint và build. AI service đạt 182 test ở chế độ giả lập. Bộ Postman Scope 2 đạt 19/19 xác nhận.
+- Migration mới nhất trên nhánh Native là **V17**: V16 cho K4, V17 cho K6. Bản bàn giao backend trước đó dùng V15; V14 thuộc G2.
+- Kết quả bàn giao backend ban đầu ngày 13/12 đạt 92 unit test backend và 33 integration test trên PostgreSQL 18 riêng. Hai test Vault cần Docker chưa chạy trong đợt này. Frontend đạt 66 test, lint và build. AI service đạt 182 test ở chế độ giả lập. Bộ Postman Scope 2 đạt 19/19 xác nhận.
 - API mới cho giao diện: `GET/PUT /organizations/me/industry-profile` (B1), `GET /reconciliation?periodId=` và `GET /reconciliation/norms` (B8), `GET /optimizer/options` (D1), `GET/PUT /facilities/{id}/optimizer-constraints` (D2).
 - Ký hộ chiếu qua Vault (K3): xem [passport-signing-vault.md](./passport-signing-vault.md).
 
@@ -187,9 +188,9 @@ Người mua kiểm tra được một hóa đơn có nằm trong hộ chiếu h
 | K1 | Bật HTTPS cho Nginx production | Vanh | `infra/nginx.prod.conf` | 1 ngày | – | [~] |
 | K2 | Bỏ giá trị mặc định của `JWT_SECRET`, `S3_SECRET_KEY` ở môi trường production: thiếu biến thì ứng dụng dừng | Vanh | `application-prod.yml` | 0,5 ngày | – | [x] |
 | K3 | Chuyển khóa ký hộ chiếu từ file sang dịch vụ quản lý khóa (KMS), có quy trình đổi khóa | Thắng | `SigningService`, `application-prod.yml` | 5 ngày | – | [x] |
-| K4 | Quên mật khẩu và xác thực email | Vanh | Backend `auth`; `pages/auth/` | 4 ngày | – | [ ] |
+| K4 | Quên mật khẩu và xác thực email | Vanh | Backend `auth`; `pages/auth/` | 4 ngày | – | [~] |
 | K5 | Sao lưu cơ sở dữ liệu, giám sát lỗi, log có cấu trúc, theo dõi chi phí gọi Gemini | Khải | `infra/`, `docker-compose.yml`, `ai-service` | 3 ngày | – | [~] |
-| K6 | Phiên bản và thu hồi hộ chiếu, QR cũ báo "đã có bản mới" | Vanh | Backend `passport`; `pages/passports/`, `pages/verify/` | 4 ngày | – | [ ] |
+| K6 | Phiên bản và thu hồi hộ chiếu, QR cũ báo "đã có bản mới" | Vanh | Backend `passport`; `pages/passports/`, `pages/verify/` | 4 ngày | – | [~] |
 
 ## Thuyết trình và kinh doanh
 

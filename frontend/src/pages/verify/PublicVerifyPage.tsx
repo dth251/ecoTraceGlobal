@@ -1,3 +1,4 @@
+import { PassportVersionLinks } from "@/pages/passports/PassportVersionLinks";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -21,6 +22,7 @@ export function PublicVerifyPage() {
   const [auditResult, setAuditResult] = useState<PassportReadiness | null>(null);
   const [loadingAudit, setLoadingAudit] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [supersededCode, setSupersededCode] = useState<string | null>(null);
   const [revokedCode, setRevokedCode] = useState<string | null>(null);
 
   const handleRunAiAudit = async () => {
@@ -58,7 +60,8 @@ export function PublicVerifyPage() {
 
   const d = verification.data;
   const revoked = d.status === "REVOKED" || revokedCode === code;
-  const isValid = !revoked && d.signatureValid;
+  const superseded = d.status === "SUPERSEDED" || supersededCode === code;
+  const isValid = !revoked && !superseded && d.signatureValid;
   const lang = i18n.language.startsWith("en") ? "en" : "vi";
   const verifyUrl = `${window.location.origin}/verify/${code ?? ""}`;
 
@@ -69,7 +72,13 @@ export function PublicVerifyPage() {
           <h1 className="text-base font-bold text-slate-900">{t("verify.title")}</h1>
           <p className="font-mono text-xs font-semibold text-emerald-700">{code}</p>
           <Badge variant={isValid ? "success" : "danger"}>
-            {revoked ? t("verify.revoked") : d.signatureValid ? t("verify.valid") : t("verify.membership.invalid")}
+            {revoked
+              ? t("verify.revoked")
+              : d.signatureValid && superseded
+                ? t("passportVersions.superseded")
+                : d.signatureValid
+                  ? t("verify.valid")
+                  : t("verify.membership.invalid")}
           </Badge>
         </div>
 
@@ -78,6 +87,7 @@ export function PublicVerifyPage() {
         </div>
       </div>
 
+      <PassportVersionLinks publicCode={code ?? ""} {...d} />
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between">
           <dt className="text-slate-500">{t("verify.company")}</dt>
@@ -98,9 +108,7 @@ export function PublicVerifyPage() {
           <dd className="text-slate-900">{d.periodName}</dd>
         </div>
         <div className="border-t border-slate-100 pt-2">
-          <p className="mb-1 text-xs font-semibold text-slate-500">
-            {t("verify.embeddedEmissions")}
-          </p>
+          <p className="mb-1 text-xs font-semibold text-slate-500">{t("verify.embeddedEmissions")}</p>
           <div className="flex justify-between text-xs">
             <span>{t("verify.direct")}</span>
             <Co2eValue kg={d.directPerUnit} />
@@ -128,7 +136,16 @@ export function PublicVerifyPage() {
         </div>
       </dl>
 
-      <DocumentMembershipCard key={code} code={code ?? ""} verification={d} onRevoked={() => setRevokedCode(code ?? null)} />
+      <DocumentMembershipCard
+        key={code}
+        code={code ?? ""}
+        verification={d}
+        onRevoked={() => setRevokedCode(code ?? null)}
+        onSuperseded={() => {
+          setSupersededCode(code ?? null);
+          void verification.refetch();
+        }}
+      />
 
       <div className="border-t border-slate-100 pt-2">
         <Button
@@ -142,9 +159,7 @@ export function PublicVerifyPage() {
         </Button>
       </div>
 
-      {auditError && (
-        <p className="rounded-md bg-danger-light p-2 text-xs text-danger-dark">{auditError}</p>
-      )}
+      {auditError && <p className="rounded-md bg-danger-light p-2 text-xs text-danger-dark">{auditError}</p>}
       {auditResult && (
         <div className="mt-3 rounded-lg border border-brand/20 bg-brand/5 p-3.5">
           <PassportReadinessView result={auditResult} lang={lang} />

@@ -36,6 +36,7 @@ export function ImportsPage() {
     if (periodId) {
       await queryClient.invalidateQueries({ queryKey: keys.imports(periodId) });
       await queryClient.invalidateQueries({ queryKey: keys.summary(periodId) });
+      void queryClient.invalidateQueries({ queryKey: ["reconciliation"] });
     }
   };
 
@@ -57,10 +58,7 @@ export function ImportsPage() {
             <Button
               variant="secondary"
               onClick={() =>
-                void downloadFile(
-                  importsApi.templatePath(templateType),
-                  `${templateType.toLowerCase()}.xlsx`,
-                )
+                void downloadFile(importsApi.templatePath(templateType), `${templateType.toLowerCase()}.xlsx`)
               }
             >
               {t("imports.downloadTemplate")} ↓
@@ -76,13 +74,7 @@ export function ImportsPage() {
         </Card>
       )}
 
-      {preview && (
-        <ImportPreview
-          batch={preview}
-          onCommit={handleCommit}
-          onCancel={() => setPreview(null)}
-        />
-      )}
+      {preview && <ImportPreview batch={preview} onCommit={handleCommit} onCancel={() => setPreview(null)} />}
 
       <ImportHistoryTable
         batches={imports.data ?? []}

@@ -37,7 +37,7 @@ public class PassportService {
     /** Hộ chiếu trả cho frontend (khớp Passport ở frontend/src/types/domain.ts). */
     public record PassportView(UUID id, String publicCode, UUID productId, String productName, UUID periodId,
                                String periodName, BigDecimal totalPerUnit, String status, String verificationLevel,
-                               Instant issuedAt, Instant revokedAt, String hash) {
+                               Instant issuedAt, Instant revokedAt, String hash, int versionNumber, String previousPublicCode, String replacementPublicCode, String latestPublicCode) {
     }
 
     private final PassportRepository passports;
@@ -90,19 +90,40 @@ public class PassportService {
      */
     @Transactional
     public PassportView issue(UUID periodId, UUID productId) {
-        ReportingPeriod p = organizationService.requirePeriod(periodId);
-        if (!p.isLocked()) {
-            throw new ApiException(HttpStatus.CONFLICT, "PERIOD_MUST_BE_LOCKED",
-                    "Period must be locked before issuing a passport");
-        }
-        PassportReadinessResponse readiness = readinessService.check(periodId, productId, "vi");
-        if (!readiness.canIssue()) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "PASSPORT_NOT_READY",
-                    "Passport requirements are not met", readiness);
-        }
-        UUID orgId = TenantContext.organizationId();
-        Product product = products.findById(productId).filter(x -> orgId.equals(x.getOrganizationId()))
-                .orElseThrow(() -> ApiException.notFound("Product", productId));
+        ReportingPeriod period = organizationService.requirePeriod(periodId);
+        requireLocked(period);
+        UUID orgId=TenantContext.organizationId();
+        Product product=products.lockById(productId).filter(x->orgId.equals(x.getOrganizationId()))
+                .orElseThrow(()->ApiException.notFound("Product",productId));
+        if(!chain(orgId,periodId,productId).isEmpty())throw conflict("PASSPORT_ALREADY_EXISTS","Use replacement to issue another version");
+        return issueVersion(period,product,null,null);
+    }
+
+    @Transactional
+    public PassportView replace(UUID passportId,String reason) {
+        reason=requireReason(reason);
+        UUID orgId=TenantContext.organizationId();
+        Passport candidate=passports.findById(passportId).filter(x->orgId.equals(x.getOrganizationId()))
+                .orElseThrow(()->ApiException.notFound("Passport",passportId));
+        Product product=products.lockById(candidate.getProductId()).filter(x->orgId.equals(x.getOrganizationId()))
+                .orElseThrow(()->ApiException.notFound("Product",candidate.getProductId()));
+        var versions=chain(orgId,candidate.getPeriodId(),candidate.getProductId());
+        Passport previous=versions.getLast();
+        if(!previous.getId().equals(passportId))throw conflict("PASSPORT_ALREADY_REPLACED","Replace the latest version instead");
+        ReportingPeriod period=organizationService.requirePeriod(previous.getPeriodId());
+        requireLocked(period);
+        return issueVersion(period,product,previous,reason);
+    }
+
+    private java.util.List<Passport> chain(UUID org,UUID period,UUID product){return passports.findAllByOrganizationIdAndPeriodIdAndProductIdOrderByVersionNumberAsc(org,period,product);}
+    private static ApiException conflict(String code,String message){return new ApiException(HttpStatus.CONFLICT,code,message);}
+    private static void requireLocked(ReportingPeriod period){if(!period.isLocked())throw conflict("PERIOD_MUST_BE_LOCKED","Period must be locked before issuing a passport");}
+    private static String requireReason(String reason){if(reason==null||reason.trim().isEmpty()||reason.trim().length()>1000)throw new ApiException(HttpStatus.BAD_REQUEST,"REASON_REQUIRED","Provide a reason of 1–1000 characters");return reason.trim();}
+
+    private PassportView issueVersion(ReportingPeriod p,Product product,Passport previous,String reason) {
+        UUID periodId=p.getId(), productId=product.getId(),orgId=TenantContext.organizationId();
+        PassportReadinessResponse readiness=readinessService.check(periodId,productId,"vi");
+        if(!readiness.canIssue())throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,"PASSPORT_NOT_READY","Passport requirements are not met",readiness);
         ProductFootprint fp = footprints.findByPeriodIdAndProductId(periodId, productId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "FOOTPRINT_MISSING",
                         "Product footprint has not been allocated"));
@@ -110,7 +131,10 @@ public class PassportService {
         String code = newPublicCode();
         Map<String, Object> payload = new LinkedHashMap<>();
         var snapshot = merkle.snapshot(periodId);
-        payload.put("schemaVersion", 2);
+        payload.put("schemaVersion", 3);
+        int version=previous==null?1:previous.getVersionNumber()+1;
+        payload.put("versionNumber", version);
+        payload.put("previousPublicCode",previous==null?null:previous.getPublicCode());
         payload.put("merkle", Map.of("algorithm", snapshot.tree().algorithm(), "root", snapshot.tree().root(),
                 "leafCount", snapshot.tree().leafCount(), "scope", "REPORTING_PERIOD"));
         payload.put("publicCode", code);
@@ -139,10 +163,11 @@ public class PassportService {
         String canonical = SigningService.canonicalJson(normalized);
         var signed = signing.signWithKeyId(canonical);
         Passport passport = passports.save(new Passport(orgId, periodId, productId, normalized, signing.sha256Hex(canonical),
-                signed.signatureBase64(), code, Passport.Verification.SELF_DECLARED).signedWith(signed.keyId()));
+                signed.signatureBase64(), code, Passport.Verification.SELF_DECLARED).signedWith(signed.keyId()).asVersion(version,previous==null?null:previous.getId()));
         snapshots.save(new PassportMerkleSnapshot(passport.getId(), orgId, periodId, snapshot.tree()));
         audit.record(AuditService.ISSUE_PASSPORT, "passport", passport.getId(), null,
-                Map.of("publicCode", code, "decision", readiness.decision(), "score", readiness.score()));
+                Map.of("publicCode", code, "decision", readiness.decision(), "score", readiness.score(), "version",version));
+        if(previous!=null)audit.record("REPLACE_PASSPORT","passport",passport.getId(),Map.of("previousId",previous.getId()),Map.of("reason",reason));
         return view(passport);
     }
 
@@ -152,12 +177,13 @@ public class PassportService {
     }
 
     @Transactional
-    public void revoke(UUID passportId) {
-        Passport p = passports.findById(passportId)
-                .filter(x -> TenantContext.organizationId().equals(x.getOrganizationId()))
-                .orElseThrow(() -> ApiException.notFound("Passport", passportId));
-        p.revoke();
-        audit.record(AuditService.UPDATE, "passport", p.getId(), null, Map.of("revokedAt", p.getRevokedAt().toString()));
+    public void revoke(UUID passportId,String reason) {
+        reason=requireReason(reason);
+        Passport p=passports.lockById(passportId).filter(x->TenantContext.organizationId().equals(x.getOrganizationId()))
+                .orElseThrow(()->ApiException.notFound("Passport",passportId));
+        if(p.isRevoked())return;
+        p.revoke(reason,TenantContext.userId());
+        audit.record("REVOKE_PASSPORT","passport",p.getId(),null,Map.of("reason",reason,"revokedAt",p.getRevokedAt().toString()));
     }
 
     /** Trang xác minh công khai (khớp PublicVerification ở frontend). Chữ ký được kiểm tra lại mỗi lần xem. */
@@ -169,7 +195,12 @@ public class PassportService {
         boolean signatureValid = signing.verifyPayload(d, p.getPayloadHash(), p.getSignature(), p.getKeyId(), p.getPublicCode());
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("publicCode", p.getPublicCode());
-        out.put("status", p.isRevoked() ? "REVOKED" : "VALID");
+        var life=new PassportLifecycleService(passports).describe(p);
+        out.put("status", life.status());
+        out.put("versionNumber",life.versionNumber());
+        out.put("previousPublicCode",life.previousPublicCode());
+        out.put("replacementPublicCode",life.replacementPublicCode());
+        out.put("latestPublicCode",life.latestPublicCode());
         out.put("signatureValid", signatureValid);
         out.put("merkle", d.get("merkle"));
         out.put("companyName", d.get("companyName"));
@@ -192,10 +223,11 @@ public class PassportService {
     private PassportView view(Passport p) {
         Map<String, Object> d = p.getPayload();
         Object total = d.get("totalPerUnit");
+        var life=new PassportLifecycleService(passports).describe(p);
         return new PassportView(p.getId(), p.getPublicCode(), p.getProductId(), String.valueOf(d.get("productName")),
                 p.getPeriodId(), String.valueOf(d.get("periodName")),
-                total == null ? null : new BigDecimal(total.toString()), p.isRevoked() ? "REVOKED" : "VALID",
-                p.getVerification().name(), p.getIssuedAt(), p.getRevokedAt(), p.getPayloadHash());
+                total == null ? null : new BigDecimal(total.toString()), life.status(),
+                p.getVerification().name(), p.getIssuedAt(), p.getRevokedAt(), p.getPayloadHash(),life.versionNumber(),life.previousPublicCode(),life.replacementPublicCode(),life.latestPublicCode());
     }
 
     private String newPublicCode() {

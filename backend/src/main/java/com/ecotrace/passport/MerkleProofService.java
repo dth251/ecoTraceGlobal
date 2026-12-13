@@ -33,7 +33,7 @@ public class MerkleProofService {
         String hash = sha256.toLowerCase(Locale.ROOT);
         var leaf = tree.leaves().stream().filter(l -> l.fileSha256().equals(hash)).findFirst()
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_IN_PASSPORT", "File is not in this passport document set",
-                        Map.of("status", passport.isRevoked() ? "REVOKED" : "VALID", "signatureValid", true)));
+                        Map.of("status", new PassportLifecycleService(passports).describe(passport).status(), "signatureValid", true)));
         int index = leaf.index();
         var path = new ArrayList<Step>();
         for (int level = 0; level < tree.levels().size() - 1; level++) {
@@ -43,7 +43,7 @@ public class MerkleProofService {
             index /= 2;
         }
         return new Proof(tree.algorithm(), hash, leaf.index(), tree.leafCount(), tree.root(), List.copyOf(path),
-                passport.isRevoked() ? "REVOKED" : "VALID", true);
+                new PassportLifecycleService(passports).describe(passport).status(), true);
     }
 
     private MerkleTree.Tree validatedTree(Passport passport) {
@@ -54,7 +54,7 @@ public class MerkleProofService {
             var tree = snapshot.getTree();
             // ponytail: O(n) integrity check per lookup; immutable validated snapshot caching if large sets become a bottleneck.
             var rebuilt = MerkleTree.build(tree.leaves().stream().map(l -> new MerkleTree.Input(l.documentId(), l.fileSha256())).toList());
-            if (!rebuilt.equals(tree) || !Objects.equals(passport.getPayload().get("schemaVersion"), 2)
+            if (!rebuilt.equals(tree) || !java.util.Set.of(2,3).contains(passport.getPayload().get("schemaVersion"))
                     || !Objects.equals(passport.getPayload().get("merkle"), Map.of("algorithm", tree.algorithm(),
                     "root", tree.root(), "leafCount", tree.leafCount(), "scope", "REPORTING_PERIOD"))) throw integrity();
             return tree;

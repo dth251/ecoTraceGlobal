@@ -74,6 +74,9 @@ export function LoginPage() {
         </Button>
       </form>
 
+      <Link className="mt-4 block underline" to="/forgot-password">
+        {t("accountRecovery.forgot")}
+      </Link>
       <p className="mt-6 text-center text-sm text-slate-600">
         {t("auth.noAccount")}{" "}
         <Link to="/register" className="font-bold text-brand-700 underline-offset-4 hover:underline">

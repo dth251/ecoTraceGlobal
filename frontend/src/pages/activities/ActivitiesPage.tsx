@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,13 +28,17 @@ export function ActivitiesPage() {
     queryFn: () => activitiesApi.list(periodId!),
     enabled: !!periodId,
   });
-  const rows = activities.data ?? [];
+  const [search] = useSearchParams();
+  const selected = search.get("activityId");
+  const rows = (activities.data ?? []).filter((a) => !selected || a.id === selected);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-ink">{t("activities.title")}</h1>
-        {canEdit && !isLocked && periodId && <Button onClick={() => setDialogOpen(true)}>{t("activities.addManual")}</Button>}
+        {canEdit && !isLocked && periodId && (
+          <Button onClick={() => setDialogOpen(true)}>{t("activities.addManual")}</Button>
+        )}
       </div>
 
       <Card className="p-0">
@@ -103,6 +108,7 @@ export function ActivitiesPage() {
           onSaved={() => {
             void queryClient.invalidateQueries({ queryKey: keys.activities(periodId, {}) });
             void queryClient.invalidateQueries({ queryKey: keys.summary(periodId) });
+            void queryClient.invalidateQueries({ queryKey: ["reconciliation"] });
           }}
         />
       )}

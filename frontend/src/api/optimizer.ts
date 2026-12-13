@@ -1,5 +1,12 @@
 import { api, json } from "@/api/client";
-import type { Recommendation, ScenarioRequest, ScenarioResult } from "@/types/domain";
+import { parseConstraint } from "@/lib/optimizerConstraints";
+import type {
+  OptimizerConstraint,
+  Recommendation,
+  ScenarioRequest,
+  ScenarioResult,
+  UpdateOptimizerConstraintRequest,
+} from "@/types/domain";
 import type { OptimizerConstraints, PlanRequest, PlanResponse } from "@/types/planner";
 
 /** Hình dạng backend trả về cho POST /scenarios/simulate */
@@ -10,9 +17,23 @@ interface ScenarioResponse {
 
 export const optimizerApi = {
   getConstraints: (facilityId: string, signal?: AbortSignal) =>
-    api<OptimizerConstraints>(`/facilities/${facilityId}/optimizer-constraints`, { signal }),
+    api<OptimizerConstraints>(`/facilities/${encodeURIComponent(facilityId)}/optimizer-constraints`, { signal }),
   plan: (periodId: string, body: PlanRequest, signal?: AbortSignal) =>
     api<PlanResponse>(`/periods/${periodId}/optimizer/plan`, { method: "POST", ...json(body), signal }),
+  constraints: (facilityId: string) =>
+    api<OptimizerConstraint>(
+      `/facilities/${encodeURIComponent(facilityId)}/optimizer-constraints`,
+      {},
+      true,
+      parseConstraint,
+    ),
+  updateConstraints: (facilityId: string, body: UpdateOptimizerConstraintRequest) =>
+    api<OptimizerConstraint>(
+      `/facilities/${encodeURIComponent(facilityId)}/optimizer-constraints`,
+      { method: "PUT", ...json(body) },
+      true,
+      parseConstraint,
+    ),
   generate: (periodId: string) =>
     api<Recommendation[]>(`/periods/${periodId}/recommendations/generate`, { method: "POST" }),
   list: (periodId: string) => api<Recommendation[]>(`/periods/${periodId}/recommendations`),

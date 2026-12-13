@@ -27,7 +27,7 @@ public final class AuthDtos {
     }
 
     public record UserDto(String id, String email, String fullName, String role,
-                          String organizationId, String organizationName) {
+                          String organizationId, String organizationName, java.time.Instant emailVerifiedAt) {
     }
 
     public record AuthResponse(String accessToken, String refreshToken, long expiresIn, UserDto user) {

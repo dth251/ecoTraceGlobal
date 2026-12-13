@@ -1,5 +1,6 @@
+import { DocumentInspection } from "@/pages/documents/DocumentInspection";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { DocumentStatusBadge } from "@/components/documents/DocumentStatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -17,8 +18,12 @@ export function DocumentsPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith("en") ? "en" : "vi";
   const { periodId, period, facility, isLocked } = useCurrentContext();
-  const { canEdit } = usePermission();
+  const { canEdit, role } = usePermission();
+  const canWrite = (role === "OWNER" || role === "EDITOR") && !isLocked;
   const docs = useDocuments(periodId);
+  const [search] = useSearchParams();
+  const selected = search.get("documentId");
+  const rows = (docs.data ?? []).filter((d) => !selected || d.id === selected);
 
   return (
     <div className="space-y-4">
@@ -36,6 +41,7 @@ export function DocumentsPage() {
 
       <AiProcessedDocuments />
 
+      {selected && rows[0] && <DocumentInspection key={rows[0].id} document={rows[0]} />}
       <Card>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-sm">
@@ -49,32 +55,46 @@ export function DocumentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {(docs.data ?? []).map((doc) => (
+              {rows.map((doc) => (
                 <tr key={doc.id}>
-                  <td className="max-w-[16rem] truncate px-3 py-2 font-medium text-slate-900" title={doc.fileName}>
+                  <td
+                    className="max-w-[16rem] truncate px-3 py-2 font-medium text-slate-900"
+                    title={doc.fileName}
+                  >
                     {doc.fileName}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">{t(`documents.types.${doc.docType}`)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">
+                    {t(`documents.types.${doc.docType}`)}
+                  </td>
                   <td className="px-3 py-2">
                     <span className="flex items-center gap-1.5">
                       <DocumentStatusBadge status={doc.status} />
-                      {doc.aiDraft && doc.status === "PENDING_ENTRY" && <Badge variant="info">Bản nháp AI</Badge>}
+                      {doc.aiDraft && doc.status === "PENDING_ENTRY" && (
+                        <Badge variant="info">Bản nháp AI</Badge>
+                      )}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-500">{formatDate(doc.uploadedAt, lang)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-slate-500">
+                    {formatDate(doc.uploadedAt, lang)}
+                  </td>
                   <td className="px-3 py-2 text-right">
-                    <Link to={`/documents/${doc.id}/entry`}>
+                    <Link to={`/documents?documentId=${encodeURIComponent(doc.id)}`}>
                       <Button size="sm" variant={doc.status === "PENDING_ENTRY" ? "primary" : "secondary"}>
-                        {doc.status === "PENDING_ENTRY" ? "Xác nhận" : t("common.edit")}
+                        {t("reconciliation.view")}
                       </Button>
                     </Link>
+                    {canWrite && (
+                      <Link className="ml-3 underline" to={`/documents/${doc.id}/entry`}>
+                        {t("common.edit")}
+                      </Link>
+                    )}
                   </td>
                 </tr>
               ))}
-              {(docs.data ?? []).length === 0 && (
+              {rows.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
-                    {t("common.empty")}
+                    {selected ? t("reconciliation.notFound") : t("common.empty")}
                   </td>
                 </tr>
               )}

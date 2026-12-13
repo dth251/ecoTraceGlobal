@@ -1,3 +1,4 @@
+import { ReconciliationCard } from "@/pages/dashboard/ReconciliationCard";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -59,6 +60,7 @@ export function DashboardPage() {
       void queryClient.invalidateQueries({ queryKey: keys.summary(periodId) });
       void queryClient.invalidateQueries({ queryKey: ["footprints"] });
       void queryClient.invalidateQueries({ queryKey: ["activities"] });
+      void queryClient.invalidateQueries({ queryKey: ["reconciliation"] });
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : t("errors.UNKNOWN"));
     } finally {
@@ -67,9 +69,17 @@ export function DashboardPage() {
   };
 
   if (!periodId) {
-    return <EmptyState title={t("dashboard.noPeriodTitle")} description={t("dashboard.noPeriodDescription")} />;
+    return (
+      <EmptyState title={t("dashboard.noPeriodTitle")} description={t("dashboard.noPeriodDescription")} />
+    );
   }
-  if (summaryQuery.isError) return <ErrorState onRetry={() => void summaryQuery.refetch()} />;
+  if (summaryQuery.isError)
+    return (
+      <>
+        <ReconciliationCard periodId={periodId} />
+        <ErrorState onRetry={() => void summaryQuery.refetch()} />
+      </>
+    );
 
   const summary = summaryQuery.data;
   const documents = docsQuery.data ?? [];
@@ -79,7 +89,9 @@ export function DashboardPage() {
 
   // Phát thải theo nguồn gốc số liệu, tính theo khối lượng CO₂e
   const evidenceKg = EVIDENCE.map((m) =>
-    activities.filter((a) => (a.entryMethod ?? "MANUAL") === m).reduce((s, a) => s + Number(a.co2eKg ?? 0), 0),
+    activities
+      .filter((a) => (a.entryMethod ?? "MANUAL") === m)
+      .reduce((s, a) => s + Number(a.co2eKg ?? 0), 0),
   );
   const evidenceTotal = evidenceKg.reduce((s, v) => s + v, 0);
   const evidencedShare = evidenceTotal > 0 ? (evidenceKg[0] + evidenceKg[1]) / evidenceTotal : 0;
@@ -106,6 +118,7 @@ export function DashboardPage() {
     return (
       <div className="space-y-8">
         {header}
+        <ReconciliationCard periodId={periodId} />
         <Skeleton className="h-64 rounded-3xl" />
       </div>
     );
@@ -115,11 +128,15 @@ export function DashboardPage() {
     return (
       <div className="space-y-8">
         {header}
+        <ReconciliationCard periodId={periodId} />
         {aiBatch && (
           <p className="card-surface p-4 text-sm text-slate-700">
-            AI đã đọc {aiBatch.records.length} chứng từ, ước tính {formatEmission(aiBatch.estimate.total_co2e_kg)} (chưa chính
-            thức). Mở mục <Link to="/documents" className="font-semibold text-brand-700 hover:underline">Chứng từ</Link> để đối chiếu
-            và xác nhận, khi đó phát thải mới được tính vào tổng quan.
+            AI đã đọc {aiBatch.records.length} chứng từ, ước tính{" "}
+            {formatEmission(aiBatch.estimate.total_co2e_kg)} (chưa chính thức). Mở mục{" "}
+            <Link to="/documents" className="font-semibold text-brand-700 hover:underline">
+              Chứng từ
+            </Link>{" "}
+            để đối chiếu và xác nhận, khi đó phát thải mới được tính vào tổng quan.
           </p>
         )}
         <EmptyState
@@ -169,12 +186,15 @@ export function DashboardPage() {
   return (
     <div className="space-y-8">
       {header}
+      <ReconciliationCard periodId={periodId} />
 
       {/* Số tổng: không phải biểu đồ mà là con số chính */}
       <section className="card-surface grid gap-8 p-6 sm:grid-cols-3 sm:p-8">
         <div>
           <p className="text-sm font-medium text-slate-600">{t("dashboard.statTotal")}</p>
-          <p className="mt-1 text-4xl font-extrabold tracking-tight text-ink tabular-nums">{co2(summary.totalKg)}</p>
+          <p className="mt-1 text-4xl font-extrabold tracking-tight text-ink tabular-nums">
+            {co2(summary.totalKg)}
+          </p>
           {summary.calculatedAt && (
             <p className="mt-1 text-sm text-slate-600">
               {t("dashboard.calculatedAt")} {formatDate(summary.calculatedAt, lang)}
@@ -183,12 +203,16 @@ export function DashboardPage() {
         </div>
         <div>
           <p className="text-sm font-medium text-slate-600">{t("dashboard.statEvidenced")}</p>
-          <p className="mt-1 text-4xl font-extrabold tracking-tight text-ink tabular-nums">{pct(evidencedShare)}</p>
+          <p className="mt-1 text-4xl font-extrabold tracking-tight text-ink tabular-nums">
+            {pct(evidencedShare)}
+          </p>
           <p className="mt-1 text-sm text-slate-600">{t("dashboard.statEvidencedHint")}</p>
         </div>
         <div>
           <p className="text-sm font-medium text-slate-600">{t("dashboard.statActivities")}</p>
-          <p className="mt-1 text-4xl font-extrabold tracking-tight text-ink tabular-nums">{activities.length}</p>
+          <p className="mt-1 text-4xl font-extrabold tracking-tight text-ink tabular-nums">
+            {activities.length}
+          </p>
           <p className="mt-1 text-sm text-slate-600">
             {documents.length - pending}/{documents.length} {t("dashboard.documentsEntered")}
             {pending > 0 && (
@@ -222,10 +246,16 @@ export function DashboardPage() {
         <ChartCard
           title={t("dashboard.monthlyTrend")}
           description={t("dashboard.monthlyDesc")}
-          legend={SCOPES.map((s) => <LegendItem key={s} color={SCOPE_COLORS[s]} label={t(`common.${s}`)} />)}
+          legend={SCOPES.map((s) => (
+            <LegendItem key={s} color={SCOPE_COLORS[s]} label={t(`common.${s}`)} />
+          ))}
           table={
             <DataTable
-              head={[t("dashboard.col.month"), ...SCOPES.map((s) => t(`common.${s}`)), t("dashboard.col.total")]}
+              head={[
+                t("dashboard.col.month"),
+                ...SCOPES.map((s) => t(`common.${s}`)),
+                t("dashboard.col.total"),
+              ]}
               rows={summary.byMonth.map((m) => [
                 m.month,
                 co2(m.scope1),
@@ -242,7 +272,9 @@ export function DashboardPage() {
         <ChartCard
           title={t("dashboard.topSources")}
           description={t("dashboard.sourcesDesc")}
-          legend={SCOPES.map((s) => <LegendItem key={s} color={SCOPE_COLORS[s]} label={t(`common.${s}`)} />)}
+          legend={SCOPES.map((s) => (
+            <LegendItem key={s} color={SCOPE_COLORS[s]} label={t(`common.${s}`)} />
+          ))}
           table={
             <DataTable
               head={[t("dashboard.col.item"), t("dashboard.col.value"), t("dashboard.col.share")]}
@@ -250,11 +282,7 @@ export function DashboardPage() {
             />
           }
         >
-          <SourceBarChart
-            items={sourceItems}
-            format={tco2}
-            totalKg={summary.totalKg}
-          />
+          <SourceBarChart items={sourceItems} format={tco2} totalKg={summary.totalKg} />
         </ChartCard>
       </div>
 
@@ -265,7 +293,11 @@ export function DashboardPage() {
           table={
             <DataTable
               head={[t("dashboard.col.item"), t("dashboard.col.value"), t("dashboard.col.share")]}
-              rows={evidenceSegments.map((s) => [s.label, s.display, pct(evidenceTotal > 0 ? s.value / evidenceTotal : 0)])}
+              rows={evidenceSegments.map((s) => [
+                s.label,
+                s.display,
+                pct(evidenceTotal > 0 ? s.value / evidenceTotal : 0),
+              ])}
             />
           }
         >
@@ -287,7 +319,13 @@ export function DashboardPage() {
           table={
             footprints.length > 0 ? (
               <DataTable
-                head={[t("dashboard.col.product"), t("dashboard.parts.direct"), t("dashboard.parts.indirect"), t("dashboard.parts.precursor"), t("dashboard.col.total")]}
+                head={[
+                  t("dashboard.col.product"),
+                  t("dashboard.parts.direct"),
+                  t("dashboard.parts.indirect"),
+                  t("dashboard.parts.precursor"),
+                  t("dashboard.col.total"),
+                ]}
                 rows={footprints.map((f) => [
                   f.productName,
                   formatNumber(Number(f.directPerUnit), lang, 2),

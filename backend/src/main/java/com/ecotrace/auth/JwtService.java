@@ -3,6 +3,7 @@ package com.ecotrace.auth;
 import com.ecotrace.common.exception.ApiException;
 import com.ecotrace.organization.domain.AppUser;
 import com.ecotrace.organization.domain.Role;
+import com.ecotrace.organization.repository.AppUserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -29,9 +30,11 @@ public class JwtService {
 
     private final JwtProperties props;
     private final SecretKey key;
+    private final AppUserRepository users;
 
-    public JwtService(JwtProperties props) {
+    public JwtService(JwtProperties props, AppUserRepository users) {
         this.props = props;
+        this.users = users;
         this.key = Keys.hmacShaKeyFor(props.secret().getBytes(StandardCharsets.UTF_8));
     }
 
@@ -70,6 +73,7 @@ public class JwtService {
                 .claim(CLAIM_ROLE, user.getRole().name())
                 .claim(CLAIM_EMAIL, user.getEmail())
                 .claim(CLAIM_TYPE, type)
+                .claim("cv", user.getCredentialVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusSeconds(ttlSeconds)))
                 .signWith(key)
@@ -82,6 +86,11 @@ public class JwtService {
             if (!expectedType.equals(claims.get(CLAIM_TYPE, String.class))) {
                 throw invalid();
             }
+            var user = users.findById(UUID.fromString(claims.getSubject())).filter(AppUser::isActive).orElseThrow(JwtService::invalid);
+            Object version = claims.get("cv");
+            if (version != null && !(version instanceof Number)) throw invalid();
+            long cv = version == null ? 0 : ((Number)version).longValue();
+            if (cv != user.getCredentialVersion()) throw invalid();
             return claims;
         } catch (JwtException | IllegalArgumentException e) {
             throw invalid();

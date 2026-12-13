@@ -52,7 +52,7 @@ function BudgetSetup({ facility, period, session, userId }: {
 }) {
   const { t } = useTranslation();
   const constraints = useQuery({
-    queryKey: keys.optimizerConstraints(session, userId, facility.id),
+    queryKey: keys.budgetConstraints(session, userId, facility.id),
     queryFn: ({ signal }) => optimizerApi.getConstraints(facility.id, signal),
     refetchOnMount: "always",
     refetchOnWindowFocus: false,
