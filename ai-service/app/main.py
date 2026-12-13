@@ -3,8 +3,11 @@ import time
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app import usage
 from app.config import settings
@@ -31,6 +34,8 @@ from app.schemas import (
     EstimateDocument,
     EstimateRequest,
     EstimateResponse,
+    ExplainReconciliationRequest,
+    ExplainReconciliationResponse,
     ExtractionLogItem,
     ExtractionResponse,
     HistoryStatsResponse,
@@ -43,6 +48,7 @@ from app.schemas import (
 )
 from app.services import anomaly, classification, optimization, passport, shipment_matching
 from app.services.extraction import ExtractionInputError, extract_invoice
+from app.services import reconciliation_explanation
 
 setup_logging(settings.log_format, settings.log_level)
 log = logging.getLogger("ai.main")
@@ -142,6 +148,41 @@ def anomalies(req: AnomalyRequest):
 @app.post("/ai/match-shipments", response_model=ShipmentMatchResponse)
 def match_shipments(req: ShipmentMatchRequest):
     return shipment_matching.compare_shipments(req)
+
+
+@app.post("/ai/explain-reconciliation", response_model=ExplainReconciliationResponse)
+def explain_reconciliation(req: ExplainReconciliationRequest):
+    return reconciliation_explanation.explain_reconciliation(req)
+
+
+_B7_VALIDATION_PATH = {
+    "body", "items", "key", "code", "status", "reason", "document_ids", "facts",
+    "actual_kg", "expected_kg", "deviation_pct", "actual_kwh_t", "norm_min", "norm_max",
+    "weight_deviation_pct", "days_apart", "candidate_count",
+    "months_checked", "duplicate_groups", "missing_count", "multiple_count", "missing", "multiple",
+}
+
+
+# Giữ xử lý 422 đã đăng ký (kể cả D3) cho các API ngoài B7.
+_previous_validation_handler = app.exception_handlers.get(
+    RequestValidationError, request_validation_exception_handler
+)
+
+
+@app.exception_handler(RequestValidationError)
+async def validate_request(request: Request, error: RequestValidationError):
+    if request.scope.get("endpoint") is not explain_reconciliation:
+        return await _previous_validation_handler(request, error)
+    # Invalid field names can also contain input data.
+    issues = [
+        {
+            "loc": [part if isinstance(part, int) or part in _B7_VALIDATION_PATH else "unknown"
+                    for part in issue["loc"]],
+            "type": issue["type"],
+        }
+        for issue in error.errors()
+    ]
+    return JSONResponse({"detail": issues}, status_code=422)
 
 
 @app.post("/ai/passport-readiness", response_model=PassportReadiness)

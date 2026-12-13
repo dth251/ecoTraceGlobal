@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "key": "SHIPMENT_MATCH:0",
+      "code": "SHIPMENT_MATCH",
+      "status": "WARNING",
+      "reason": "AMBIGUOUS",
+      "facts": {"candidate_count": "2"},
+      "document_ids": [
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002"
+      ]
+    }
+  ]
+}
