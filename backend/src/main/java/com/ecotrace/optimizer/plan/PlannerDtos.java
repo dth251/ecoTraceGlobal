@@ -50,12 +50,24 @@ public final class PlannerDtos {
             BigDecimal remainingKg, BigDecimal reductionPct
     ) {}
 
+    public enum MaccStatus { READY, OUT_OF_RANGE }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record MaccBar(
+            String code, int lifetimeYears, BigDecimal annualReductionTonnes,
+            BigDecimal startTonnes, BigDecimal endTonnes, BigDecimal costPerTonneCo2eVnd,
+            BigDecimal simplePaybackYears
+    ) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record MaccCurve(MaccStatus status, List<MaccBar> bars, BigDecimal totalReductionTonnes) {}
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PlanResponse(
             UUID periodId, UUID facilityId, Mode mode, Basis basis, Status status,
             BigDecimal budgetVnd, BigDecimal roofAreaM2, BigDecimal baselineKg, Integer projectedFromMonths,
             BigDecimal targetReductionPct, BigDecimal targetKg, Integer targetYear, Boolean targetMet,
-            boolean assumption, List<Warning> warnings, List<PlanItem> items, PlanTotals totals
+            boolean assumption, List<Warning> warnings, List<PlanItem> items, PlanTotals totals, MaccCurve macc
     ) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)

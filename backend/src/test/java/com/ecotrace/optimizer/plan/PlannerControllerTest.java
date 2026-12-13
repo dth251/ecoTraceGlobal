@@ -5,8 +5,12 @@ import com.ecotrace.auth.JwtAuthFilter;
 import com.ecotrace.auth.JwtService;
 import com.ecotrace.config.SecurityConfig;
 import com.ecotrace.optimizer.plan.PlannerDtos.Basis;
+import com.ecotrace.optimizer.plan.PlannerDtos.MaccBar;
+import com.ecotrace.optimizer.plan.PlannerDtos.MaccCurve;
+import com.ecotrace.optimizer.plan.PlannerDtos.MaccStatus;
 import com.ecotrace.optimizer.plan.PlannerDtos.Mode;
 import com.ecotrace.optimizer.plan.PlannerDtos.PlanResponse;
+import com.ecotrace.optimizer.plan.PlannerDtos.PlanTotals;
 import com.ecotrace.optimizer.plan.PlannerDtos.Status;
 import com.ecotrace.organization.domain.Role;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +28,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import static java.math.BigDecimal.ZERO;
 import static com.ecotrace.optimizer.plan.PlannerInputsTest.FACILITY;
 import static com.ecotrace.optimizer.plan.PlannerInputsTest.PERIOD;
 import static org.mockito.ArgumentMatchers.any;
@@ -77,15 +82,71 @@ class PlannerControllerTest {
     @ParameterizedTest
     @ValueSource(strings = {"OWNER", "EDITOR"})
     void endpointPermitsOwnersAndEditors(String role) throws Exception {
+        var totals = new PlanTotals(ZERO, ZERO, ZERO, ZERO, ZERO, null, null, null);
         when(planner.plan(eq(PERIOD), any())).thenReturn(new PlanResponse(PERIOD, FACILITY,
                 Mode.MAX_REDUCTION, Basis.EQUIPMENT_ONLY, Status.OPTIMAL, BigDecimal.ZERO,
-                null, null, null, null, null, null, null, false, List.of(), List.of(), null));
+                null, null, null, null, null, null, null, false, List.of(), List.of(), totals,
+                new MaccCurve(MaccStatus.READY, List.of(), ZERO)));
         mvc.perform(post(PATH).header("Authorization", "Bearer " + role)
                         .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.budgetVnd").value(0))
-                .andExpect(jsonPath("$.baselineKg").doesNotExist());
+                .andExpect(jsonPath("$.baselineKg").doesNotExist())
+                .andExpect(jsonPath("$.macc.bars").isEmpty())
+                .andExpect(jsonPath("$.macc.totalReductionTonnes").value(0))
+                .andExpect(jsonPath("$.macc.totalReductionTonnes").isNumber());
+    }
+
+    @Test
+    void writesSignedCostAsNumberAndOmitsAbsentPayback() throws Exception {
+        var bar = new MaccBar("LED_LIGHTING", 10, BigDecimal.ONE, ZERO, BigDecimal.ONE,
+                new BigDecimal("-12"), null);
+        var totals = new PlanTotals(ZERO, ZERO, ZERO, new BigDecimal("1000"), ZERO, null, null, null);
+        when(planner.plan(eq(PERIOD), any())).thenReturn(new PlanResponse(PERIOD, FACILITY,
+                Mode.MAX_REDUCTION, Basis.EQUIPMENT_ONLY, Status.OPTIMAL, ZERO,
+                null, null, null, null, null, null, null, false, List.of(), List.of(), totals,
+                new MaccCurve(MaccStatus.READY, List.of(bar), BigDecimal.ONE)));
+
+        mvc.perform(post(PATH).header("Authorization", "Bearer OWNER")
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.macc.bars[0].costPerTonneCo2eVnd").value(-12))
+                .andExpect(jsonPath("$.macc.bars[0].costPerTonneCo2eVnd").isNumber())
+                .andExpect(jsonPath("$.macc.bars[0].simplePaybackYears").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void omitsMaccAndTotalsForInfeasibleTarget() throws Exception {
+        when(planner.plan(eq(PERIOD), any())).thenReturn(new PlanResponse(PERIOD, FACILITY,
+                Mode.MIN_COST, Basis.INVENTORY, Status.INFEASIBLE, ZERO,
+                null, BigDecimal.TEN, null, BigDecimal.TEN, BigDecimal.ONE, null, false,
+                false, List.of(), List.of(), null, null));
+
+        mvc.perform(post(PATH).header("Authorization", "Bearer OWNER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY.replace("MAX_REDUCTION", "MIN_COST").replace("EQUIPMENT_ONLY", "INVENTORY")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.targetMet").value(false))
+                .andExpect(jsonPath("$.totals").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.macc").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void keepsPlanTotalsWhenMaccIsOutOfRange() throws Exception {
+        var totals = new PlanTotals(ZERO, ZERO, ZERO, new BigDecimal("1000"), ZERO, null, null, null);
+        when(planner.plan(eq(PERIOD), any())).thenReturn(new PlanResponse(PERIOD, FACILITY,
+                Mode.MAX_REDUCTION, Basis.EQUIPMENT_ONLY, Status.OPTIMAL, ZERO,
+                null, null, null, null, null, null, null, false, List.of(), List.of(), totals,
+                new MaccCurve(MaccStatus.OUT_OF_RANGE, List.of(), null)));
+
+        mvc.perform(post(PATH).header("Authorization", "Bearer OWNER")
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totals.annualReductionKg").value(1000))
+                .andExpect(jsonPath("$.macc.status").value("OUT_OF_RANGE"))
+                .andExpect(jsonPath("$.macc.bars").isEmpty())
+                .andExpect(jsonPath("$.macc.totalReductionTonnes").doesNotHaveJsonPath());
     }
 
     @Test
@@ -100,6 +161,7 @@ class PlannerControllerTest {
                 VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":0.1"),
                 VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":10000000000001"),
                 VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":0,\"capex\":99"),
+                VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":0,\"macc\":{}"),
                 VALID_BODY.replace("\"budgetVnd\":0", "\"budgetVnd\":0,\"targetReductionPct\":10"),
                 VALID_BODY.replace("\"motorKwEach\":0", "\"motorKwEach\":10"),
                 VALID_BODY.replace("\"oilBoilerTph\":0", "\"oilBoilerTph\":0.11"),

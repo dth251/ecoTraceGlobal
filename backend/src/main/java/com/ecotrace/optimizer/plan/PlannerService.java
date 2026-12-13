@@ -45,6 +45,7 @@ public class PlannerService {
 
         var items = validateSelection(snapshot, solved);
         var totals = solved.status() == Status.INFEASIBLE ? null : totals(request, snapshot, items);
+        var macc = solved.status() == Status.INFEASIBLE ? null : PlanMacc.build(snapshot.candidates(), items, totals);
         boolean assumption = items.stream().anyMatch(PlanItem::assumption);
         var warnings = warnings(snapshot, solved.status(), items, assumption);
         var target = snapshot.target();
@@ -55,7 +56,7 @@ public class PlannerService {
                 snapshot.projectedFromMonths(), target == null ? null : target.pct(), targetKg,
                 target == null ? null : target.year(),
                 target == null ? null : totals != null && totals.annualReductionKg().compareTo(targetKg) >= 0,
-                assumption, warnings, items, totals);
+                assumption, warnings, items, totals, macc);
     }
 
     private static List<PlanItem> validateSelection(Snapshot snapshot, SolverResponse solved) {
