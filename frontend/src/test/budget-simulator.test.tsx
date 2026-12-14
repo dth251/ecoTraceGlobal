@@ -52,6 +52,25 @@ afterEach(() => {
   useAuthStore.getState().logout();
 });
 
+it("keeps an optional target cap distinct from zero and preserves inputs when infeasible", async () => {
+  vi.mocked(optimizerApi.plan).mockImplementation(async (_, body) => ({
+    ...selected, ...body, budgetVnd: body.budgetVnd ?? null, items: [], totals: null, status: "INFEASIBLE",
+  }));
+  mount();
+  fireEvent.change(await screen.findByLabelText("Cách tối ưu"), { target: { value: "MIN_COST" } });
+  const target = screen.getByLabelText("Mục tiêu giảm (%)");
+  fireEvent.change(target, { target: { value: "10,25" } });
+  await waitFor(() => expect(optimizerApi.plan).toHaveBeenLastCalledWith(p,
+    expect.objectContaining({ mode: "MIN_COST", targetReductionPct: 10.25 }), expect.anything()));
+  expect(vi.mocked(optimizerApi.plan).mock.lastCall?.[1]).not.toHaveProperty("budgetVnd");
+  expect(await screen.findByText(/Thử giảm mục tiêu\./)).toBeVisible();
+  fireEvent.change(screen.getByLabelText(/Trần ngân sách/), { target: { value: "0" } });
+  expect(await screen.findByText(/tăng trần ngân sách/)).toBeVisible();
+  expect(optimizerApi.plan).toHaveBeenLastCalledWith(p, expect.objectContaining({ budgetVnd: 0 }), expect.anything());
+  expect(target).toHaveValue("10,25");
+  expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+});
+
 it("hides controls by role and waits for matching period and facility", () => {
   login("VIEWER");
   const component = mount();

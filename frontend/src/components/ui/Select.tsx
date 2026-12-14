@@ -26,7 +26,8 @@ export interface SelectProps {
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { label, error, options, placeholder, id, name, value, defaultValue, disabled, className, onChange },
+  { label, error, options, placeholder, id, name, value, defaultValue, disabled, className, onChange,
+    "aria-describedby": ariaDescribedBy },
   ref,
 ) {
   const autoId = useId();
@@ -78,6 +79,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
             type="button"
             id={`${selectId}-trigger`}
             aria-invalid={!!error}
+            aria-describedby={ariaDescribedBy}
             disabled={disabled}
             className={clsx(
               "w-full rounded-xl border bg-white px-3.5 py-2.5 text-left text-sm font-medium text-slate-800 transition-all shadow-xs flex items-center justify-between",

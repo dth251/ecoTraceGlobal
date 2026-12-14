@@ -194,6 +194,30 @@
     "statusColumn": "Status"
   },
   "entry": {
+    "review": {
+      "approved": "AI approved",
+      "review": "Needs review",
+      "edited": "Edited",
+      "next": "Next field to review",
+      "reason": {
+        "missing_required": "Required field not found",
+        "low_llm_confidence": "AI reported low confidence",
+        "unstable_reads": "Re-reads disagree",
+        "ambiguous_number": "Number format is ambiguous",
+        "arithmetic": "Quantity × unit price differs from line amount",
+        "price_range": "Implied price is outside the reference range",
+        "series_year": "Invoice series year differs from invoice date year",
+        "plausible_range": "Value is outside the plausible range",
+        "unit_mismatch": "Unit does not match the factor",
+        "no_factor": "No factor was identified",
+        "generic_factor": "Only a generic factor was matched",
+        "missing_distance": "Missing transport distance",
+        "out_of_scope": "Document is outside inventory scope",
+        "model_uncertain": "Error probability is above the threshold",
+        "not_scored": "Not scored automatically",
+        "unknown": "Compare with the source document"
+      }
+    },
     "title": "Document Data Entry",
     "saveAndNext": "Save & next →",
     "rejectDoc": "Reject",
@@ -346,7 +370,28 @@
         "FALLBACK": "Fallback explanation"
       }
     },
+    "macc": {
+      "title": "Marginal abatement cost (MACC)",
+      "cost": "VND/t CO₂e",
+      "reduction": "t CO₂e/year",
+      "measure": "Measure",
+      "empty": "This plan has no measures to plot.",
+      "unavailable": "MACC data is unavailable for this plan.",
+      "out-of-range": "MACC values are out of range.",
+      "invalid": "The MACC data could not be read."
+    },
     "budgetSimulator": {
+      "mode": "Optimization mode",
+      "maxReduction": "Maximize reduction within budget",
+      "minCost": "Meet the target at minimum cost",
+      "targetInput": "Reduction target (%)",
+      "optionalCap": "Budget cap (million VND, optional)",
+      "invalidTarget": "Enter 0.01 to 100 with up to two decimal places.",
+      "targetNeedsBaseline": "A percentage target requires an emissions baseline.",
+      "targetResult": "Target-based plan",
+      "calculatingTarget": "Calculating the target-based plan…",
+      "adjustTarget": "Try a lower target.",
+      "adjustTargetOrCap": "Try a lower target or a higher budget cap.",
       "title": "Budget simulator",
       "preview": "Preview · Changes are temporary",
       "loading": "Loading facility settings…",

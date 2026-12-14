@@ -9,10 +9,11 @@ import { formatNumber } from "@/lib/format";
 import { keys } from "@/queries/keys";
 import { useAuthStore } from "@/stores/authStore";
 import type { Facility, Period } from "@/types/domain";
-import type { OptimizerConstraints, PlanBasis, PlanRequest, PlanResponse } from "@/types/planner";
-import { BUDGET_LIMIT, budgetScales, budgetText, fullMonths, parseBudget, parseEquipment, rangeBudget, scaleFor } from "./budgetInput";
+import type { OptimizerConstraints, PlanBasis, PlanMode, PlanRequest, PlanResponse } from "@/types/planner";
+import { BUDGET_LIMIT, budgetScales, budgetText, fullMonths, parseBudget, parseEquipment, parseReductionTarget, rangeBudget, scaleFor } from "./budgetInput";
 import { useBudgetPlan } from "./useBudgetPlan";
 import { PlanExplanationPanel } from "./PlanExplanationPanel";
+import { PlanMaccChart } from "./PlanMaccChart";
 
 const prefix = "optimizer.budgetSimulator";
 const equipment = {
@@ -95,8 +96,18 @@ function BudgetForm({ facility, period, constraints }: {
   const [scaleIndex, setScaleIndex] = useState(validSaved ? scaleFor(saved) : 0);
   const [fields, setFields] = useState(initialFields);
   const [basis, setBasis] = useState<PlanBasis>(originalBasis);
+  const [mode, setMode] = useState<PlanMode>("MAX_REDUCTION");
+  const [targetBasis, setTargetBasis] = useState<PlanBasis>(months === 12 ? "INVENTORY" : months ? "PROJECT_MONTHS" : "EQUIPMENT_ONLY");
+  const [target, setTarget] = useState(() => String(constraints.targetReductionPct ?? ""));
+  const [budgetCap, setBudgetCap] = useState("");
+  const minimumCost = mode === "MIN_COST";
+  const activeBasis = minimumCost ? targetBasis : basis;
   const limit = budgetScales[scaleIndex];
   const vnd = savedInvalid ? null : parseBudget(budget);
+  const targetPct = parseReductionTarget(target);
+  const cap = parseBudget(budgetCap);
+  const capInvalid = budgetCap.trim() !== "" && cap === null;
+  const modeValid = minimumCost ? activeBasis !== "EQUIPMENT_ONLY" && targetPct !== null && !capInvalid : vnd !== null;
 
   const roofAreaM2 = parseEquipment(fields.roofAreaM2, ...equipment.roofAreaM2);
   const ledCount = parseEquipment(fields.ledCount, ...equipment.ledCount);
@@ -108,9 +119,10 @@ function BudgetForm({ facility, period, constraints }: {
   const roofAvailable = Math.min(roofAreaM2 ?? Infinity, constraints.roofAreaM2 ?? Infinity);
   const hasEquipment = (Number.isFinite(roofAvailable) && roofAvailable > 0)
     || (ledCount ?? 0) > 0 || (motorCount ?? 0) > 0 || (oilBoilerTph ?? 0) > 0;
-  const request: PlanRequest | null = vnd !== null && roofValid && pairValid && hasEquipment
+  const request: PlanRequest | null = modeValid && roofValid && pairValid && (hasEquipment || minimumCost)
     && ledCount !== null && motorCount !== null && motorKwEach !== null && oilBoilerTph !== null
-    ? { facilityId: facility.id, mode: "MAX_REDUCTION", basis, budgetVnd: vnd,
+    ? { facilityId: facility.id, mode, basis: activeBasis, budgetVnd: (minimumCost ? cap : vnd) ?? undefined,
+        targetReductionPct: minimumCost ? targetPct ?? undefined : undefined,
         roofAreaM2: roofAreaM2 ?? undefined, ledCount, motorCount, motorKwEach, oilBoilerTph }
     : null;
   const { state, retry } = useBudgetPlan(period.id, request);
@@ -142,18 +154,34 @@ function BudgetForm({ facility, period, constraints }: {
     <div className="mt-4 grid gap-5 lg:grid-cols-2">
       <div className="min-w-0 space-y-4">
         <div>
+          <label className="block text-sm font-semibold" htmlFor={`${id}-mode`}>{msg("mode")}</label>
+          <select id={`${id}-mode`} className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-2 text-sm"
+            value={mode} onChange={(e) => setMode(e.target.value as PlanMode)}>
+            <option value="MAX_REDUCTION">{msg("maxReduction")}</option>
+            <option value="MIN_COST">{msg("minCost")}</option>
+          </select>
+        </div>
+        <div>
           <label className="block text-sm font-semibold" htmlFor={`${id}-basis`}>{msg("basis")}</label>
           <select id={`${id}-basis`} className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-2 text-sm"
-            value={basis} onChange={(e) => setBasis(e.target.value as PlanBasis)}>
+            value={activeBasis} onChange={(e) => (minimumCost ? setTargetBasis : setBasis)(e.target.value as PlanBasis)}>
             {months === 12 && <option value="INVENTORY">{msg("INVENTORY")}</option>}
             {months != null && months < 12 && <option value="PROJECT_MONTHS">{msg("PROJECT_MONTHS")}</option>}
-            <option value="EQUIPMENT_ONLY">{msg("EQUIPMENT_ONLY")}</option>
+            {(!minimumCost || months == null) && <option value="EQUIPMENT_ONLY">{msg("EQUIPMENT_ONLY")}</option>}
           </select>
-          {basis !== "INVENTORY" && <p className="mt-1 text-xs text-amber-800">
-            {msg(`warning.${basis === "PROJECT_MONTHS" ? "PROJECTED_BASELINE" : "EQUIPMENT_ONLY"}`, { months })}
+          {activeBasis !== "INVENTORY" && <p className="mt-1 text-xs text-amber-800">
+            {minimumCost && activeBasis === "EQUIPMENT_ONLY" ? msg("targetNeedsBaseline")
+              : msg(`warning.${activeBasis === "PROJECT_MONTHS" ? "PROJECTED_BASELINE" : "EQUIPMENT_ONLY"}`, { months })}
           </p>}
         </div>
-        <div className="space-y-2">
+        {minimumCost ? <div className="space-y-3">
+          <Input label={msg("targetInput")} inputMode="decimal" value={target}
+            error={(target.trim() && targetPct === null) || errorsByField.has("targetReductionPct") ? msg("invalidTarget") : undefined}
+            onChange={(e) => setTarget(e.target.value)} />
+          <Input label={msg("optionalCap")} inputMode="decimal" value={budgetCap}
+            error={capInvalid || errorsByField.has("budgetVnd") ? msg("invalidBudget") : undefined}
+            onChange={(e) => setBudgetCap(e.target.value)} />
+        </div> : <div className="space-y-2">
           <label className="block text-sm font-semibold" htmlFor={`${id}-budget`}>{msg("budget")}</label>
           <Input id={`${id}-budget`} inputMode="decimal" value={budget}
             aria-invalid={budgetError || errorsByField.has("budgetVnd")}
@@ -186,7 +214,7 @@ function BudgetForm({ facility, period, constraints }: {
               {msg("expand")}
             </Button>
           </div>
-        </div>
+        </div>}
         <fieldset className="grid gap-3 sm:grid-cols-2">
           <legend className="mb-1 text-sm font-semibold">{msg("equipment")}</legend>
           <p className="text-xs text-slate-600 sm:col-span-2">{msg("equipmentHelp")}</p>
@@ -221,11 +249,11 @@ function BudgetForm({ facility, period, constraints }: {
       </div>
       <div className="min-w-0 space-y-3 rounded-xl bg-slate-50 p-3 sm:p-4" aria-busy={state.kind === "pending"}>
         <p className="sr-only" aria-live="polite">
-          {state.kind === "ready" && msg("result", { amount: money(state.data.budgetVnd ?? 0) })}
+          {state.kind === "ready" && (minimumCost ? msg("targetResult") : msg("result", { amount: money(state.data.budgetVnd ?? 0) }))}
         </p>
         {state.kind === "idle" && <p className="text-sm text-slate-600">{msg("waiting")}</p>}
         {state.kind === "pending" && <>
-          <p>{msg("calculating", { amount: money(vnd ?? 0) })}</p>
+          <p>{minimumCost ? msg("calculatingTarget") : msg("calculating", { amount: money(vnd ?? 0) })}</p>
           <div aria-hidden="true" className="h-16 animate-pulse rounded-lg bg-slate-200" />
         </>}
         {state.kind === "error" && <>
@@ -237,6 +265,7 @@ function BudgetForm({ facility, period, constraints }: {
         </>}
         {state.kind === "ready" && request && <>
           <BudgetResult data={state.data} />
+          <PlanMaccChart plan={state.data} />
           <PlanExplanationPanel periodId={period.id} request={request} plan={state.data} onRefreshPlan={retry} />
         </>}
       </div>
@@ -255,11 +284,12 @@ function BudgetResult({ data }: { data: PlanResponse }) {
   const short = (value: number) => value > 0 && value < 0.005 ? `< ${n(0.01)}` : n(value);
   const totals = data.totals;
   const rows = totals ? [
+    ...(data.mode === "MIN_COST"
+      ? [[msg("investment"), money(totals.investmentVnd)], [msg("annualReduction"), emissions(totals.annualReductionKg)]]
+      : [[msg("annualReduction"), emissions(totals.annualReductionKg)], [msg("investment"), money(totals.investmentVnd)]]),
     [msg("payback"), totals.simplePaybackYears != null ? msg("years", { value: short(totals.simplePaybackYears) }) : msg("noPayback")],
-    [msg("investment"), money(totals.investmentVnd)],
     [msg("unspent"), totals.unspentVnd == null ? "—" : money(totals.unspentVnd)],
     [msg("annualSaving"), money(totals.annualSavingVnd)],
-    [msg("annualReduction"), emissions(totals.annualReductionKg)],
     ...(data.basis !== "EQUIPMENT_ONLY" && data.baselineKg != null && totals.remainingKg != null && totals.reductionPct != null
       ? [[msg("beforeAfter"), `${emissions(data.baselineKg)} → ${emissions(totals.remainingKg)}`],
          [msg("reductionPct"), `${short(totals.reductionPct)}%`]]
@@ -267,7 +297,7 @@ function BudgetResult({ data }: { data: PlanResponse }) {
   ] : [];
 
   return <div className="space-y-3" data-testid="budget-result" data-budget={data.budgetVnd}>
-    <h3 className="font-semibold">{msg("result", { amount: money(data.budgetVnd ?? 0) })}</h3>
+    <h3 className="font-semibold">{data.mode === "MIN_COST" ? msg("targetResult") : msg("result", { amount: money(data.budgetVnd ?? 0) })}</h3>
     {data.assumption && <span className="inline-block rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-900">
       {msg("warning.ASSUMED_DATA")}
     </span>}
@@ -275,11 +305,13 @@ function BudgetResult({ data }: { data: PlanResponse }) {
       .map(({ code, optionCode }) => <p key={`${code}:${optionCode ?? ""}`} className="text-sm text-amber-900">
         {t(`${prefix}.warning.${code}`, { optionCode, defaultValue: msg("warning.OTHER") })}
       </p>)}
-    {data.status === "INFEASIBLE" && <p>{msg("infeasible")}</p>}
+    {data.status === "INFEASIBLE" && <p role="status">
+      {msg("infeasible")} {msg(data.budgetVnd == null ? "adjustTarget" : "adjustTargetOrCap")}
+    </p>}
     {totals && <dl className="grid grid-cols-2 gap-3">
-      {rows.map(([label, value]) => <div className="min-w-0" key={label}>
+      {rows.map(([label, value], index) => <div className="min-w-0" key={label}>
         <dt className="text-xs text-slate-600">{label}</dt>
-        <dd className="break-words text-sm font-semibold tabular-nums">{value}</dd>
+        <dd className={`break-words font-semibold tabular-nums ${index === 0 ? "text-lg text-emerald-900" : "text-sm"}`}>{value}</dd>
       </div>)}
     </dl>}
     {data.basis !== "EQUIPMENT_ONLY" && data.targetMet != null && data.targetReductionPct != null &&

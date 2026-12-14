@@ -31,6 +31,11 @@ export function scaleFor(budget: number): number {
   return budgetScales.findIndex((cap) => cap >= budget);
 }
 
+export function parseReductionTarget(text: string): number | null {
+  const target = parseEquipment(text, 100, 2);
+  return target !== null && target > 0 ? target : null;
+}
+
 export function rangeBudget(current: number, max: number, key?: string): number {
   const step = max / 2000;
   const rounded = Math.round(current / step) * step;

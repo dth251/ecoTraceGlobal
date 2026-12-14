@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { budgetScales, budgetText, fullMonths, parseBudget, parseEquipment, rangeBudget, scaleFor } from "@/pages/optimizer/budgetInput";
+import { budgetScales, budgetText, fullMonths, parseBudget, parseEquipment, parseReductionTarget, rangeBudget, scaleFor } from "@/pages/optimizer/budgetInput";
 
 describe("budget input", () => {
+  it.each([["10,25", 10.25], ["100", 100], ["0", null], ["100.01", null], ["1.234", null]])(
+    "validates target %s", (value, expected) => expect(parseReductionTarget(value)).toBe(expected),
+  );
   it.each([
     ["0", 0], ["0,000001", 1], ["0.299999", 299999], ["99,999999", 99999999],
     ["100", 100000000], ["100,5", 100500000], ["100.5", 100500000],

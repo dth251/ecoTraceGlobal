@@ -122,6 +122,17 @@ test("uses the budget slider by mouse and keyboard on a narrow screen", async ({
     }
     if (path.endsWith("/optimizer/plan")) {
       const body = route.request().postDataJSON() as PlanRequest;
+      if (body.mode === "MIN_COST") {
+        const feasible = body.budgetVnd !== 0;
+        return route.fulfill({ json: {
+          periodId: PERIOD, facilityId: FACILITY, mode: body.mode, basis: body.basis,
+          status: feasible ? "OPTIMAL" : "INFEASIBLE", budgetVnd: body.budgetVnd,
+          targetReductionPct: body.targetReductionPct, targetMet: feasible,
+          assumption: false, warnings: [], items: [],
+          totals: feasible ? { investmentVnd: 49_000_000, annualSavingVnd: 10_000_000,
+            annualReductionKg: 200, roofUsedM2: 10, simplePaybackYears: 4.9 } : undefined,
+        } });
+      }
       requests.push(body.budgetVnd!);
       if (body.budgetVnd === 40_000_000) {
         await oldRequest;
@@ -171,6 +182,15 @@ test("uses the budget slider by mouse and keyboard on a narrow screen", async ({
   await expect(result(page)).toHaveAttribute("data-budget", "50000000");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath("budget-mobile-mock.png"), fullPage: true });
+  const simulator = page.getByRole("region", { name: "Budget simulator" });
+  await simulator.getByLabel("Optimization mode").selectOption("MIN_COST");
+  await simulator.getByLabel("Reduction target (%)").fill("10");
+  await expect(result(page)).toContainText("49,000,000");
+  await expect(result(page).locator("dl dt").first()).toHaveText("Investment");
+  await simulator.getByLabel(/Budget cap/).fill("0");
+  await expect(result(page)).toContainText("Try a lower target or a higher budget cap");
+  await expect(result(page)).not.toContainText("49,000,000");
+  await expect(simulator.getByLabel("Reduction target (%)")).toHaveValue("10");
 });
 
 test("solves the budget plan through PostgreSQL, Spring and FastAPI in Chromium", async ({ page, request }) => {

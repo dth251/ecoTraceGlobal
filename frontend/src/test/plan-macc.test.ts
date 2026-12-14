@@ -1,4 +1,7 @@
 import { expect, it } from "vitest";
+import { createElement } from "react";
+import { render, within } from "@testing-library/react";
+import { PlanMaccChart } from "@/pages/optimizer/PlanMaccChart";
 import { readPlanMacc } from "@/pages/optimizer/planMacc";
 import type { MaccBar, PlanItem, PlanResponse } from "@/types/planner";
 
@@ -43,6 +46,26 @@ const infeasible = { ...empty, status: "INFEASIBLE", mode: "MIN_COST", totals: u
 function withBars(changedBars: unknown[], total = 23.13938): PlanResponse {
   return { ...example, macc: { status: "READY", bars: changedBars as MaccBar[], totalReductionTonnes: total } };
 }
+
+it("plots cumulative widths and signed costs for the 100-million plan", () => {
+  const plan = withBars([...bars.slice(0, 2), { ...bars[2], costPerTonneCo2eVnd: 0 }]);
+  const view = render(createElement(PlanMaccChart, { plan }));
+  const svg = view.getByRole("img");
+  const [motorBar, ledBar, zeroBar] = Array.from(svg.querySelectorAll("rect"));
+  const zero = Number(svg.querySelector("line")?.getAttribute("y1"));
+  expect(Number(motorBar.getAttribute("width"))).toBeGreaterThan(Number(ledBar.getAttribute("width")));
+  expect(Number(motorBar.getAttribute("y"))).toBe(zero);
+  expect(Number(motorBar.getAttribute("height"))).toBeGreaterThan(0);
+  expect(Number(zeroBar.getAttribute("height"))).toBe(2);
+  expect(within(view.getByRole("table")).getAllByRole("row")).toHaveLength(4);
+  expect(svg).toHaveTextContent(/23[,.]13938/);
+
+  view.rerender(createElement(PlanMaccChart, { plan: { ...example, macc: { status: "OUT_OF_RANGE", bars: [] } } }));
+  expect(view.queryByRole("img")).not.toBeInTheDocument();
+  expect(view.container).toHaveTextContent(/vượt phạm vi|out of range/i);
+  view.rerender(createElement(PlanMaccChart, { plan: infeasible }));
+  expect(view.container).toBeEmptyDOMElement();
+});
 
 it("joins the 100-million plan by code and preserves the server order and source data", () => {
   const input = withBars([Object.freeze({ ...bars[0], nameVi: "Sai", source: "Sai", annualSavingVnd: -1 }), ...bars.slice(1)]);
