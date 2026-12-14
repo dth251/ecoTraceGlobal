@@ -147,6 +147,28 @@ export interface ValidationIssue {
   severity: "ERROR" | "WARNING";
 }
 
+/**
+ * A6: trạng thái một trường form của bản nháp AI. Chỉ "AUTO_APPROVED" được tô xanh; "NEEDS_REVIEW" và
+ * "NOT_SCORED" tô vàng. Trường không có trong `fieldStatus` cũng coi là cần xem.
+ */
+export interface EntryFieldStatus {
+  status: "AUTO_APPROVED" | "NEEDS_REVIEW" | "NOT_SCORED";
+  /** Xác suất AI đọc sai trường này (0..1), null nếu chưa chấm */
+  pError: number | null;
+  /** Mã lý do cần xem: missing_required, arithmetic, model_uncertain, not_scored... */
+  reasons: string[];
+  /** Các trường AI tạo nên trường form này (vd. totalKwh <- quantity, unit) */
+  aiFields: string[];
+}
+
+export interface EntryAutoApprove {
+  /** false: không có mô hình hoặc bản nháp cũ -> mọi trường cần xem */
+  available: boolean;
+  modelVersion: string | null;
+  threshold: number | null;
+  targetErrorRate: number | null;
+}
+
 export interface DocumentEntry {
   documentId: string;
   docType: DocType;
@@ -156,6 +178,9 @@ export interface DocumentEntry {
   data: Record<string, unknown>;
   issues: ValidationIssue[];
   activities?: Activity[];
+  /** A6: chỉ có khi đang là bản nháp AI chưa nhập; theo tên trường form */
+  fieldStatus?: Record<string, EntryFieldStatus>;
+  autoApprove?: EntryAutoApprove;
 }
 
 export type ImportTemplateType = "ELECTRICITY" | "FUEL" | "MATERIAL" | "TRANSPORT" | "PRODUCTION";

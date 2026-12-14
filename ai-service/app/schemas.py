@@ -158,6 +158,21 @@ class ExtractionFeatures(BaseModel):
     fields: list[FieldFeatures]
 
 
+class FieldReview(BaseModel):
+    """A6: trạng thái một trường trên màn hình nhập liệu (xanh = tự duyệt, vàng = cần người xem)."""
+    status: str  # AUTO_APPROVED (xanh) | NEEDS_REVIEW (vàng) | NOT_SCORED (chưa chấm được: hiển thị như vàng)
+    p_error: Optional[float] = None  # xác suất trường bị đọc sai (A4); None nếu chưa chấm
+    reasons: list[str] = []  # mã lý do cần xem (missing_required, arithmetic, model_uncertain, not_scored...)
+
+
+class AutoApproveInfo(BaseModel):
+    """A6: mô hình tự duyệt đã dùng cho chứng từ này."""
+    available: bool  # False: không có mô hình hoặc chưa chấm (chế độ mẫu) -> mọi trường là NOT_SCORED
+    model_version: Optional[str] = None
+    threshold: Optional[float] = None  # ngưỡng p_error để tự duyệt
+    target_error_rate: Optional[float] = None  # mục tiêu tỷ lệ sai trong nhóm tự duyệt (0.01 = 1%)
+
+
 class ExtractionResponse(BaseModel):
     status: str = "OK"  # OK | NEEDS_REVIEW
     mock: bool = False
@@ -171,6 +186,9 @@ class ExtractionResponse(BaseModel):
     currency: Optional[str] = None
     lines: list[LineItem] = []
     overall_confidence: Optional[float] = None  # 0..1; không vượt 0.79 khi còn trường cần xem lại
+    # A6: trạng thái từng trường (theo tên trường trong `data`) và thông tin mô hình tự duyệt
+    field_status: dict[str, FieldReview] = {}
+    auto_approve: Optional[AutoApproveInfo] = None
     # Đặc trưng nội bộ để train bộ phân loại: lưu vào CSDL và bộ eval, không trả qua API
     features: Optional[ExtractionFeatures] = Field(None, exclude=True)
 

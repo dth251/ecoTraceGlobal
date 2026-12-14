@@ -57,17 +57,25 @@ public class DocumentEntryService {
         ReportingPeriod period = organizationService.requirePeriod(doc.getPeriodId());
         Map<String, Object> data;
         List<ValidationIssue> issues = new ArrayList<>();
+        Map<String, Map<String, Object>> fieldStatus = Map.of();
+        Map<String, Object> autoApprove = mapper.autoApproveInfo(null);
         List<ActivityData> saved = activities.findAllBySourceDocumentId(doc.getId());
         if (!saved.isEmpty() && saved.get(0).getMetadata().get("form") instanceof Map<?, ?> form) {
             data = castMap(form);
         } else if (doc.getAiExtraction() != null && doc.getDocType() != DocType.OTHER) {
             data = mapper.formFromAi(doc.getDocType(), doc.getAiExtraction());
+            fieldStatus = mapper.formFieldStatus(doc.getDocType(), doc.getAiExtraction());
+            autoApprove = mapper.autoApproveInfo(doc.getAiExtraction());
             issues.addAll(aiWarnings(doc));
             issues.addAll(mapper.validate(doc.getDocType(), data, period.getStartDate(), period.getEndDate()));
         } else {
             data = new LinkedHashMap<>();
         }
-        return response(doc, data, issues);
+        Map<String, Object> out = response(doc, data, issues);
+        // A6: chỉ có khi đang là bản nháp AI; đã nhập (người dùng xác nhận) thì không còn xanh/vàng
+        out.put("fieldStatus", fieldStatus);
+        out.put("autoApprove", autoApprove);
+        return out;
     }
 
     @Transactional
@@ -143,7 +151,7 @@ public class DocumentEntryService {
 
     private List<ValidationIssue> aiWarnings(Document doc) {
         List<ValidationIssue> out = new ArrayList<>();
-        for (String field : mapper.aiReviewFields(doc.getAiExtraction())) {
+        for (String field : mapper.aiReviewFields(doc.getDocType(), doc.getAiExtraction())) {
             out.add(ValidationIssue.warning(field, "AI_UNCERTAIN", "AI chưa chắc trường này, hãy đối chiếu với chứng từ gốc"));
         }
         if (doc.getDocType() == DocType.ELECTRICITY_BILL) {

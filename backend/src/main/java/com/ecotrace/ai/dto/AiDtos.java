@@ -122,7 +122,24 @@ public final class AiDtos {
             List<LineItem> lines,
             @JsonProperty("overall_confidence") Double overallConfidence,
             // Khối dữ liệu đầy đủ của AI (scope, factor_code, review_fields...) cho bản nháp và ước tính CO2e
-            Map<String, Object> data
+            Map<String, Object> data,
+            // A6: trạng thái xanh/vàng của từng trường (theo tên trường trong `data`) và mô hình tự duyệt đã dùng
+            @JsonProperty("field_status") Map<String, FieldReview> fieldStatus,
+            @JsonProperty("auto_approve") AutoApproveInfo autoApprove
+    ) {}
+
+    /** A6: AUTO_APPROVED (xanh), NEEDS_REVIEW (vàng, có lý do), NOT_SCORED (chưa chấm được, hiển thị như vàng). */
+    public record FieldReview(
+            String status,
+            @JsonProperty("p_error") Double pError,
+            List<String> reasons
+    ) {}
+
+    public record AutoApproveInfo(
+            Boolean available,
+            @JsonProperty("model_version") String modelVersion,
+            Double threshold,
+            @JsonProperty("target_error_rate") Double targetErrorRate
     ) {}
 
     /** Ảnh chụp dữ liệu của kỳ và sản phẩm gửi sang AI service để xét điều kiện cấp hộ chiếu. Trường null nghĩa là chưa có dữ liệu. */

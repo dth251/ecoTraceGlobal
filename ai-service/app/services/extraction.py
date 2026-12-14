@@ -19,15 +19,17 @@ from app.normalize import invoice_number_candidates, normalize_currency, normali
 from app.prompts import EXTRACT_PROMPT
 from app.schemas import (
     ActivityType,
+    AutoApproveInfo,
     ExtractedInvoice,
     ExtractionResponse,
+    FieldReview,
     LineItem,
     RawExtraction,
 )
 from app.services.classification import classify_by_rule
-from app.services.confidence import score_features
+from app.services.confidence import field_review, score_features
 from app.services.consistency import field_agreement, unstable_fields
-from app.services.features import extraction_features
+from app.services.features import FEATURE_FIELDS, extraction_features
 
 log = logging.getLogger("ai.extract")
 
@@ -276,7 +278,10 @@ def extract_invoice(
 
     if settings.mock_mode or not settings.gemini_api_key:
         act = ActivityType(doc_type_hint) if doc_type_hint in ActivityType._value2member_map_ else ActivityType.ELECTRICITY
-        return add_compat_fields(ExtractionResponse(status="OK", mock=True, data=mock_extraction(act)))
+        resp = add_compat_fields(ExtractionResponse(status="OK", mock=True, data=mock_extraction(act)))
+        # dữ liệu mẫu không được chấm: mọi trường NOT_SCORED để giao diện mặc định cho người dùng kiểm tra
+        _set_field_status(resp, {}, None)
+        return resp
 
     key = cache.file_key(file_bytes, doc_type_hint)
     cached = cache.get(key)
@@ -308,7 +313,14 @@ def extract_invoice(
     result.features = extraction_features(
         resolved, data, reasons, REQUIRED[data.activity_type], file_bytes, mime_type, agreement, len(rereads))
     score_features(result.features)
+    _set_field_status(result, reasons, result.features)
     return result
+
+
+def _set_field_status(resp: ExtractionResponse, reasons: dict[str, list[str]], features) -> None:
+    status, info = field_review(resp.data, reasons, features, FEATURE_FIELDS)
+    resp.field_status = {k: FieldReview(**v) for k, v in status.items()}
+    resp.auto_approve = AutoApproveInfo(**info)
 
 
 def _should_reread(data: ExtractedInvoice) -> bool:
