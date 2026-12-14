@@ -194,6 +194,30 @@
     "statusColumn": "Trạng thái"
   },
   "entry": {
+    "review": {
+      "approved": "AI tự duyệt",
+      "review": "Cần kiểm tra",
+      "edited": "Đã chỉnh sửa",
+      "next": "Đến ô cần kiểm tra tiếp theo",
+      "reason": {
+        "missing_required": "AI chưa đọc được trường bắt buộc",
+        "low_llm_confidence": "AI chưa chắc về giá trị này",
+        "unstable_reads": "Các lần đọc cho kết quả khác nhau",
+        "ambiguous_number": "Dấu phân cách số có thể đọc theo nhiều cách",
+        "arithmetic": "Số lượng × đơn giá không khớp thành tiền",
+        "price_range": "Đơn giá ngoài khoảng tham khảo",
+        "series_year": "Năm trong ký hiệu khác năm lập hóa đơn",
+        "plausible_range": "Giá trị nằm ngoài khoảng hợp lý",
+        "unit_mismatch": "Đơn vị không khớp hệ số",
+        "no_factor": "Chưa xác định được hệ số",
+        "generic_factor": "Chỉ tìm thấy hệ số chung",
+        "missing_distance": "Vận đơn thiếu quãng đường",
+        "out_of_scope": "Chứng từ ngoài phạm vi kiểm kê",
+        "model_uncertain": "Xác suất sai cao hơn ngưỡng",
+        "not_scored": "Chưa có đánh giá tự động",
+        "unknown": "Hãy đối chiếu với chứng từ"
+      }
+    },
     "title": "Nhập liệu chứng từ",
     "saveAndNext": "Lưu & tiếp →",
     "rejectDoc": "Không dùng",

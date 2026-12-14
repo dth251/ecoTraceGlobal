@@ -148,6 +148,8 @@ export function DocumentEntryPage() {
             key={`${entry.documentId}-${activeDocType}`}
             docType={activeDocType}
             initialData={activeDocType === entry.docType ? entry.data : undefined}
+            showFieldReview={draftPending}
+            fieldStatus={activeDocType === entry.docType ? entry.fieldStatus : undefined}
             issues={issues}
             disabled={isLocked || saving}
             onSave={(data, ack) => void handleSave(data, ack)}
