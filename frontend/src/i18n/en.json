@@ -329,6 +329,23 @@
     "footprintTitle": "Embedded emissions per product unit"
   },
   "optimizer": {
+    "planExplanation": {
+      "open": "Explain plan",
+      "reopen": "Show explanation",
+      "pending": "Preparing explanation…",
+      "title": "Plan explanation",
+      "collapse": "Collapse",
+      "changed": "The plan has changed. Recalculate before viewing the explanation.",
+      "refresh": "Recalculate plan",
+      "unavailable": "The explanation is unavailable. Your simulation results are unchanged.",
+      "retry": "Retry",
+      "baselineRequired": "Select a period with a complete inventory to assess the target.",
+      "source": {
+        "GEMINI": "AI-selected highlights from calculated results",
+        "TEMPLATE": "Template explanation",
+        "FALLBACK": "Fallback explanation"
+      }
+    },
     "budgetSimulator": {
       "title": "Budget simulator",
       "preview": "Preview · Changes are temporary",

@@ -1,0 +1,12 @@
+{
+  "mode": "MAX_REDUCTION",
+  "basis": "INVENTORY",
+  "status": "OPTIMAL",
+  "target_state": "MISSED",
+  "assumption": true,
+  "focus_choices": [
+    "MAIN_REDUCTION",
+    "PAYBACK",
+    "ROOF_USE"
+  ]
+}

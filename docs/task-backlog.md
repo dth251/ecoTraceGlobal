@@ -168,7 +168,7 @@ Bài toán: giảm nhiều CO2 nhất trong ngân sách cho trước, hoặc đ�
 | D3 | Bộ giải MILP chọn tổ hợp giải pháp, endpoint mới | Hoàng | File mới `app/services/planner.py`, `main.py` | 5 ngày | D1, D2 | [ ] |
 | D4 | Tính và vẽ đường cong chi phí cho mỗi tấn CO2 giảm (MACC) | Hoàng (tính), Vanh (vẽ biểu đồ) | `backend/.../optimizer/plan`; `pages/optimizer/` (Recharts) | 4 ngày | D3 | [~] Hoàng đã nghiệm thu dữ liệu, Vanh phụ trách biểu đồ. [Kết quả D4](d4-kiem-thu.md) |
 | D5 | Màn hình nhập ngân sách hoặc mục tiêu, hiển thị kế hoạch và số năm hoàn vốn | Vanh | `pages/optimizer/OptimizerPage.tsx` | 4 ngày | D3 | [ ] |
-| D6 | AI giải thích kế hoạch bằng lời, chỉ dùng số do bộ giải trả về | Hoàng | `app/services/optimization.py`, `prompts.py` | 2 ngày | D3 | [ ] |
+| D6 | AI giải thích kế hoạch bằng lời, chỉ dùng số do bộ giải trả về | Hoàng | `app/services/optimization.py`, `prompts.py` | 2 ngày | D3 | [~] Đã triển khai và kiểm thử với mẫu, còn xác minh Gemini thật. [Kết quả D6](d6-kiem-thu.md) |
 
 ## Module G: cây Merkle cho hộ chiếu
 

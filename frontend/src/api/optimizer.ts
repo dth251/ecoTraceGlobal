@@ -7,7 +7,7 @@ import type {
   ScenarioResult,
   UpdateOptimizerConstraintRequest,
 } from "@/types/domain";
-import type { OptimizerConstraints, PlanRequest, PlanResponse } from "@/types/planner";
+import type { ExplainedPlan, OptimizerConstraints, PlanRequest, PlanResponse } from "@/types/planner";
 
 /** Hình dạng backend trả về cho POST /scenarios/simulate */
 interface ScenarioResponse {
@@ -20,6 +20,10 @@ export const optimizerApi = {
     api<OptimizerConstraints>(`/facilities/${encodeURIComponent(facilityId)}/optimizer-constraints`, { signal }),
   plan: (periodId: string, body: PlanRequest, signal?: AbortSignal) =>
     api<PlanResponse>(`/periods/${periodId}/optimizer/plan`, { method: "POST", ...json(body), signal }),
+  explainPlan: (periodId: string, body: PlanRequest, signal?: AbortSignal) =>
+    api<ExplainedPlan>(`/periods/${encodeURIComponent(periodId)}/optimizer/plan/explanation`, {
+      method: "POST", ...json(body), signal,
+    }),
   constraints: (facilityId: string) =>
     api<OptimizerConstraint>(
       `/facilities/${encodeURIComponent(facilityId)}/optimizer-constraints`,

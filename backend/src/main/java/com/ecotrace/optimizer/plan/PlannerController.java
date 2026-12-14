@@ -2,6 +2,7 @@ package com.ecotrace.optimizer.plan;
 
 import com.ecotrace.common.exception.ApiException;
 import com.ecotrace.common.exception.ErrorResponse.FieldError;
+import com.ecotrace.optimizer.plan.PlanExplanationDtos.ExplainedPlan;
 import com.ecotrace.optimizer.plan.PlannerDtos.Mode;
 import com.ecotrace.optimizer.plan.PlannerDtos.PlanRequest;
 import com.ecotrace.optimizer.plan.PlannerDtos.PlanResponse;
@@ -41,10 +42,12 @@ public class PlannerController {
             .build().readerFor(PlanRequest.class);
 
     private final PlannerService service;
+    private final PlanExplanationService explanations;
     private final Validator validator;
 
-    public PlannerController(PlannerService service, Validator validator) {
+    public PlannerController(PlannerService service, PlanExplanationService explanations, Validator validator) {
         this.service = service;
+        this.explanations = explanations;
         this.validator = validator;
     }
 
@@ -52,6 +55,12 @@ public class PlannerController {
     @PreAuthorize("hasAnyRole('OWNER','EDITOR')")
     public ResponseEntity<PlanResponse> plan(@PathVariable UUID periodId, @RequestBody(required = false) byte[] body) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.plan(periodId, parse(body)));
+    }
+
+    @PostMapping(value = "/periods/{periodId}/optimizer/plan/explanation", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('OWNER','EDITOR')")
+    public ResponseEntity<ExplainedPlan> explain(@PathVariable UUID periodId, @RequestBody(required = false) byte[] body) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(explanations.explain(periodId, parse(body)));
     }
 
     PlanRequest parse(byte[] body) {

@@ -58,6 +58,19 @@ Dữ liệu:
 {payload}"""
 
 
+PLAN_EXPLANATION_PROMPT = """Bạn biên tập phần giải thích cho một kế hoạch giảm phát thải đã tính xong.
+Chọn một cách trình bày và một điểm nhấn có ích cho người đọc.
+OUTCOME_FIRST nêu hiệu quả trước. ACTIONS_FIRST nêu việc cần làm trước.
+Nếu mục tiêu chưa đạt hoặc nghiệm chưa được chứng minh tối ưu, ưu tiên nêu hiệu quả trước.
+Nếu mục tiêu đã đạt, có thể nêu việc cần làm trước.
+MAIN_REDUCTION nêu đóng góp của một giải pháp. PAYBACK nêu hoàn vốn toàn kế hoạch.
+ROOF_USE nêu phần mái sử dụng. UNSPENT nêu vốn còn dư. NONE bỏ câu điểm nhấn.
+Khi cần giảm chi phí đầu tư, ưu tiên PAYBACK nếu có. Khi quan tâm lượng giảm,
+ưu tiên MAIN_REDUCTION nếu có. Chỉ chọn focus nằm trong focus_choices.
+Không tính lại, không kết luận nguyên nhân, không tạo lời văn, số liệu hoặc tên giải pháp.
+Trả đúng một JSON object gồm layout và focus. Không thêm khóa hoặc Markdown."""
+
+
 PASSPORT_PROMPT = """Bạn là chuyên viên rà soát hồ sơ hộ chiếu xanh (EU CBAM) cho doanh nghiệp SME xuất khẩu.
 Kết quả kiểm tra dưới đây đã được hệ thống quy tắc quyết định xong (KHÔNG được đổi quyết định, điểm hay thêm con số nào).
 Nhiệm vụ: viết "overall_assessment" 2-3 câu, nêu rõ vì sao hồ sơ được cấp / cấp tạm / chưa được cấp và việc nên làm trước tiên.

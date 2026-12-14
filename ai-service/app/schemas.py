@@ -612,6 +612,48 @@ class AnomalyResponse(BaseModel):
     methods: list[str]  # phương pháp đã chạy được với lượng dữ liệu hiện có
 
 
+PlanNarrativeLayout = Literal["OUTCOME_FIRST", "ACTIONS_FIRST"]
+PlanNarrativeFocus = Literal["MAIN_REDUCTION", "PAYBACK", "ROOF_USE", "UNSPENT", "NONE"]
+_PLAN_FOCUS_ORDER: tuple[PlanNarrativeFocus, ...] = (
+    "MAIN_REDUCTION", "PAYBACK", "ROOF_USE", "UNSPENT", "NONE",
+)
+
+
+class ExplainPlanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    mode: Literal["MAX_REDUCTION", "MIN_COST"]
+    basis: Literal["INVENTORY", "PROJECT_MONTHS", "EQUIPMENT_ONLY"]
+    status: Literal["OPTIMAL", "FEASIBLE"]
+    target_state: Literal["NONE", "MET", "MISSED"]
+    assumption: bool
+    focus_choices: list[PlanNarrativeFocus] = Field(min_length=1, max_length=4)
+
+    @model_validator(mode="after")
+    def validate_context(self):
+        if self.basis == "EQUIPMENT_ONLY" and (self.mode != "MAX_REDUCTION" or self.target_state != "NONE"):
+            raise ValueError("equipment-only plans require MAX_REDUCTION and no target")
+        if self.mode == "MIN_COST" and self.target_state != "MET":
+            raise ValueError("minimum-cost plans must meet the target")
+        if "NONE" in self.focus_choices and len(self.focus_choices) != 1:
+            raise ValueError("NONE must be the only choice")
+        ordered = [focus for focus in _PLAN_FOCUS_ORDER if focus in self.focus_choices]
+        if self.focus_choices != ordered:
+            raise ValueError("focus choices must be unique and in contract order")
+        return self
+
+
+class PlanNarrativeChoice(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    layout: PlanNarrativeLayout
+    focus: PlanNarrativeFocus
+
+
+class ExplainPlanResponse(PlanNarrativeChoice):
+    source: Literal["GEMINI", "TEMPLATE", "FALLBACK"]
+
+
 ExplanationCode = Literal["MASS_BALANCE", "ENERGY_INTENSITY", "SHIPMENT_MATCH", "PERIOD_CONTINUITY"]
 ExplanationStatus = Literal["PASSED", "WARNING", "FAILED", "SKIPPED"]
 ExplanationReason = Literal[

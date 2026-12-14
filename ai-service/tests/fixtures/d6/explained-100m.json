@@ -1,0 +1,119 @@
+{
+  "plan": {
+    "periodId": "22222222-2222-4222-8222-222222222222",
+    "facilityId": "11111111-1111-4111-8111-111111111111",
+    "mode": "MAX_REDUCTION",
+    "basis": "INVENTORY",
+    "status": "OPTIMAL",
+    "budgetVnd": 100000000,
+    "roofAreaM2": 60,
+    "baselineKg": 247480.0,
+    "targetReductionPct": 10.0,
+    "targetKg": 24748.0,
+    "targetYear": 2030,
+    "targetMet": false,
+    "assumption": true,
+    "warnings": [
+      {
+        "code": "ASSUMED_DATA"
+      }
+    ],
+    "items": [
+      {
+        "code": "LED_LIGHTING",
+        "nameVi": "Thay đèn huỳnh quang bằng đèn LED",
+        "nameEn": "Replace fluorescent lighting with LED",
+        "lots": 100,
+        "units": 100,
+        "unit": "bộ đèn",
+        "investmentVnd": 30000000.0,
+        "annualSavingVnd": 19796400.0,
+        "annualReductionKg": 6681.96,
+        "roofUsedM2": 0,
+        "assumption": true,
+        "assumptions": "Một bộ hai bóng, mỗi bóng giảm 18 W × 3.000 giờ/năm: 108 kWh × 1.833 đ/kWh (giá mẫu 2025); giảm phát thải theo 0,6187 kg CO2/kWh.",
+        "source": "GIẢ ĐỊNH – thông số đèn Rạng Đông, chi phí bộ đèn theo V11; docs/du-lieu-det-may.md §3"
+      },
+      {
+        "code": "SOLAR_ROOFTOP",
+        "nameVi": "Điện mặt trời áp mái tự dùng",
+        "nameEn": "Rooftop solar for self-consumption",
+        "lots": 2,
+        "units": 2,
+        "unit": "kWp",
+        "investmentVnd": 19000000.0,
+        "annualSavingVnd": 4765800.0,
+        "annualReductionKg": 1608.62,
+        "roofUsedM2": 12.0,
+        "assumption": true,
+        "assumptions": "1.300 kWh/kWp/năm × 1.833 đ/kWh (giá mẫu 2025); giảm phát thải theo 0,6187 kg CO2/kWh.",
+        "source": "GIẢ ĐỊNH – 9,5 triệu đ/kWp, khoảng 8,5–10,5 triệu của nhà cung cấp; docs/du-lieu-det-may.md §3"
+      },
+      {
+        "code": "VFD_MOTOR",
+        "nameVi": "Lắp biến tần cho động cơ bơm, quạt",
+        "nameEn": "Variable frequency drives for pumps and fans",
+        "lots": 3,
+        "units": 30,
+        "unit": "kW động cơ",
+        "investmentVnd": 51000000.0,
+        "annualSavingVnd": 43992000.0,
+        "annualReductionKg": 14848.8,
+        "roofUsedM2": 0,
+        "assumption": true,
+        "assumptions": "Tiết kiệm 20% × 4.000 giờ = 800 kWh/kW động cơ/năm × 1.833 đ/kWh (giá mẫu 2025); giảm phát thải theo 0,6187 kg CO2/kWh.",
+        "source": "GIẢ ĐỊNH – trung điểm giá thiết bị LS 1,4–2 triệu đ/kW, chưa gồm lắp đặt; docs/du-lieu-det-may.md §3"
+      }
+    ],
+    "totals": {
+      "investmentVnd": 100000000.0,
+      "unspentVnd": 0.0,
+      "annualSavingVnd": 68554200.0,
+      "annualReductionKg": 23139.38,
+      "roofUsedM2": 12.0,
+      "simplePaybackYears": 1.46,
+      "remainingKg": 224340.62,
+      "reductionPct": 9.35
+    },
+    "macc": {
+      "status": "READY",
+      "bars": [
+        {
+          "code": "VFD_MOTOR",
+          "lifetimeYears": 10,
+          "annualReductionTonnes": 14.8488,
+          "startTonnes": 0,
+          "endTonnes": 14.8488,
+          "costPerTonneCo2eVnd": -2619202,
+          "simplePaybackYears": 1.16
+        },
+        {
+          "code": "LED_LIGHTING",
+          "lifetimeYears": 10,
+          "annualReductionTonnes": 6.68196,
+          "startTonnes": 14.8488,
+          "endTonnes": 21.53076,
+          "costPerTonneCo2eVnd": -2513694,
+          "simplePaybackYears": 1.52
+        },
+        {
+          "code": "SOLAR_ROOFTOP",
+          "lifetimeYears": 25,
+          "annualReductionTonnes": 1.60862,
+          "startTonnes": 21.53076,
+          "endTonnes": 23.13938,
+          "costPerTonneCo2eVnd": -2490209,
+          "simplePaybackYears": 3.99
+        }
+      ],
+      "totalReductionTonnes": 23.13938
+    }
+  },
+  "explanation": {
+    "source": "TEMPLATE",
+    "layout": "OUTCOME_FIRST",
+    "focus": "PAYBACK",
+    "textVi": "Với ngân sách 100 triệu đồng, phương án này giảm phát thải nhiều nhất trong các giới hạn đã nhập. Vốn đầu tư 100 triệu đồng, dự kiến giảm 23,14 tấn CO₂e/năm, tương đương 9,35%. Kế hoạch gồm thay 100 bộ đèn bằng đèn LED, lắp 2 kWp điện mặt trời áp mái và lắp biến tần cho 3 động cơ có tổng công suất 30 kW. Phương án chưa đạt mục tiêu giảm 10% vào năm 2030.\nThời gian hoàn vốn đơn giản của cả kế hoạch là 1,46 năm. Chi phí giảm phát thải thấp nhất trong các giải pháp đã chọn là −2.619.202 đồng/tấn CO₂e (Biến tần). Chi phí âm vì tiền tiết kiệm mỗi năm lớn hơn vốn đầu tư phân bổ cho một năm.\nKế hoạch dùng số liệu giả định. Hãy kiểm tra báo giá trước khi quyết định.",
+    "textEn": "With a budget of VND 100 million, this plan maximizes emission reductions within the given limits. The investment is VND 100 million, with an estimated reduction of 23.14 t CO₂e/year, equivalent to 9.35%. The plan is to replace 100 light fixtures with LEDs, install 2 kWp of rooftop solar and install variable frequency drives for 3 motors totalling 30 kW. The plan falls short of the reduction target of 10% by 2030.\nThe simple payback period for the plan is 1.46 years. The lowest abatement cost among the selected measures is VND −2,619,202/t CO₂e (Variable frequency drives). The cost is negative because annual savings exceed the investment allocated to one year.\nThis plan uses assumed data. Check supplier quotes before deciding."
+  }
+}

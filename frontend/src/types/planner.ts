@@ -83,3 +83,20 @@ export interface PlanResponse {
   targetYear?: number | null;
   macc?: MaccCurve | null;
 }
+
+export type PlanExplanationSource = "GEMINI" | "TEMPLATE" | "FALLBACK";
+export type PlanExplanationLayout = "OUTCOME_FIRST" | "ACTIONS_FIRST" | "NOTICE";
+export type PlanExplanationFocus = "MAIN_REDUCTION" | "PAYBACK" | "ROOF_USE" | "UNSPENT" | "NONE";
+
+export interface PlanExplanation {
+  source: PlanExplanationSource;
+  layout: PlanExplanationLayout;
+  focus: PlanExplanationFocus;
+  textVi: string;
+  textEn: string;
+}
+
+export interface ExplainedPlan {
+  plan: PlanResponse;
+  explanation: PlanExplanation;
+}

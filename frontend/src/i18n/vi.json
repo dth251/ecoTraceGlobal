@@ -329,6 +329,23 @@
     "footprintTitle": "Phát thải nhúng trên mỗi đơn vị sản phẩm"
   },
   "optimizer": {
+    "planExplanation": {
+      "open": "Giải thích kế hoạch",
+      "reopen": "Xem lại giải thích",
+      "pending": "Đang chuẩn bị giải thích…",
+      "title": "Giải thích kế hoạch",
+      "collapse": "Thu gọn",
+      "changed": "Kế hoạch đã thay đổi. Hãy tính lại trước khi xem giải thích.",
+      "refresh": "Tính lại kế hoạch",
+      "unavailable": "Chưa thể tải giải thích. Kết quả mô phỏng vẫn được giữ nguyên.",
+      "retry": "Thử lại",
+      "baselineRequired": "Chọn kỳ đã tính đủ phát thải để đánh giá mục tiêu.",
+      "source": {
+        "GEMINI": "AI chọn nội dung từ kết quả tính",
+        "TEMPLATE": "Diễn giải theo mẫu",
+        "FALLBACK": "Diễn giải dự phòng"
+      }
+    },
     "budgetSimulator": {
       "title": "Mô phỏng ngân sách",
       "preview": "Chỉ xem thử · Không lưu",

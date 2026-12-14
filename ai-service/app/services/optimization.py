@@ -3,9 +3,11 @@ import json
 import logging
 
 from app.config import settings
-from app.gemini_client import GeminiError, generate_structured
-from app.prompts import OPTIMIZE_PROMPT
+from app.gemini_client import GeminiError, generate_plan_choice, generate_structured
+from app.prompts import OPTIMIZE_PROMPT, PLAN_EXPLANATION_PROMPT
 from app.schemas import (
+    ExplainPlanRequest,
+    ExplainPlanResponse,
     LlmOptimizeOutput,
     OptimizeRequest,
     OptimizeResponse,
@@ -129,3 +131,19 @@ def optimize(req: OptimizeRequest) -> OptimizeResponse:
         s.reduction_potential_pct = s.estimated_reduction_pct
     return OptimizeResponse(mock=mock, total_co2e_kg=round(total, 1), suggestions=items,
                             summary=_summary(total, items, req.language))
+
+
+_DEFAULT_PLAN_FOCUS = ("PAYBACK", "MAIN_REDUCTION", "ROOF_USE", "UNSPENT", "NONE")
+
+
+def explain_plan(req: ExplainPlanRequest) -> ExplainPlanResponse:
+    """Select a presentation without changing or receiving the plan's figures."""
+    default_focus = next(focus for focus in _DEFAULT_PLAN_FOCUS if focus in req.focus_choices)
+    if settings.mock_mode or not settings.gemini_api_key.strip():
+        return ExplainPlanResponse(source="TEMPLATE", layout="OUTCOME_FIRST", focus=default_focus)
+    payload = json.dumps(req.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    try:
+        choice = generate_plan_choice(PLAN_EXPLANATION_PROMPT + "\n" + payload, req.focus_choices)
+    except GeminiError:
+        return ExplainPlanResponse(source="FALLBACK", layout="OUTCOME_FIRST", focus=default_focus)
+    return ExplainPlanResponse(source="GEMINI", layout=choice.layout, focus=choice.focus)

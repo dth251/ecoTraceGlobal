@@ -12,6 +12,7 @@ import type { Facility, Period } from "@/types/domain";
 import type { OptimizerConstraints, PlanBasis, PlanRequest, PlanResponse } from "@/types/planner";
 import { BUDGET_LIMIT, budgetScales, budgetText, fullMonths, parseBudget, parseEquipment, rangeBudget, scaleFor } from "./budgetInput";
 import { useBudgetPlan } from "./useBudgetPlan";
+import { PlanExplanationPanel } from "./PlanExplanationPanel";
 
 const prefix = "optimizer.budgetSimulator";
 const equipment = {
@@ -234,7 +235,10 @@ function BudgetForm({ facility, period, constraints }: {
           {(state.error.status === 0 || state.error.status >= 500) &&
             <Button type="button" variant="secondary" size="sm" onClick={retry}>{msg("retry")}</Button>}
         </>}
-        {state.kind === "ready" && <BudgetResult data={state.data} />}
+        {state.kind === "ready" && request && <>
+          <BudgetResult data={state.data} />
+          <PlanExplanationPanel periodId={period.id} request={request} plan={state.data} onRefreshPlan={retry} />
+        </>}
       </div>
     </div>
   </>;

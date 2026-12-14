@@ -34,6 +34,8 @@ from app.schemas import (
     EstimateDocument,
     EstimateRequest,
     EstimateResponse,
+    ExplainPlanRequest,
+    ExplainPlanResponse,
     ExplainReconciliationRequest,
     ExplainReconciliationResponse,
     ExtractionLogItem,
@@ -141,6 +143,11 @@ def optimize(req: OptimizeRequest):
     return optimization.optimize(req)
 
 
+@app.post("/ai/explain-plan", response_model=ExplainPlanResponse)
+def explain_plan(req: ExplainPlanRequest):
+    return optimization.explain_plan(req)
+
+
 @app.post("/ai/plan", response_model=PlannerResponse)
 def plan(req: PlannerRequest):
     try:
@@ -193,7 +200,10 @@ _previous_validation_handler = app.exception_handlers.get(
 
 @app.exception_handler(RequestValidationError)
 async def validate_request(request: Request, error: RequestValidationError):
-    if request.scope.get("endpoint") is not explain_reconciliation:
+    endpoint = request.scope.get("endpoint")
+    if endpoint is explain_plan:
+        return JSONResponse({"detail": {"code": "INVALID_PLAN_EXPLANATION_REQUEST"}}, status_code=422)
+    if endpoint is not explain_reconciliation:
         return await _previous_validation_handler(request, error)
     # Invalid field names can also contain input data.
     issues = [

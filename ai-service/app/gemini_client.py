@@ -1,7 +1,7 @@
 import json
 import logging
 import time
-from typing import Optional, Type, TypeVar
+from typing import Optional, Sequence, Type, TypeVar, get_args
 
 import httpx
 from google import genai
@@ -10,7 +10,13 @@ from pydantic import BaseModel
 
 from app import usage
 from app.config import settings
-from app.schemas import ExplanationAction, ExplanationChoices
+from app.schemas import (
+    ExplanationAction,
+    ExplanationChoices,
+    PlanNarrativeChoice,
+    PlanNarrativeFocus,
+    PlanNarrativeLayout,
+)
 
 log = logging.getLogger("ai.gemini")
 T = TypeVar("T", bound=BaseModel)
@@ -165,3 +171,65 @@ def generate_explanation_choices(
     if error is not None:
         raise GeminiError(error)
     return result
+
+
+def generate_plan_choice(prompt: str, allowed: Sequence[PlanNarrativeFocus]) -> PlanNarrativeChoice:
+    """Request and validate exactly one layout and one focus for D6."""
+    try:
+        schema = types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "layout": types.Schema(type=types.Type.STRING, enum=list(get_args(PlanNarrativeLayout))),
+                "focus": types.Schema(type=types.Type.STRING, enum=list(allowed)),
+            },
+            required=["layout", "focus"],
+        )
+        config = types.GenerateContentConfig(
+            temperature=0,
+            response_mime_type="application/json",
+            response_schema=schema,
+            http_options=types.HttpOptions(
+                timeout=4000,
+                headers={"X-Server-Timeout": "10"},
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
+        )
+        generate = _get_client().models.generate_content
+    except Exception:
+        log.warning("D6_PLAN_EXPLANATION PROVIDER_ERROR")
+        raise GeminiError("PROVIDER_ERROR") from None
+
+    start = time.monotonic()
+    response = None
+    error = None
+    choice = None
+    try:
+        response = generate(model=settings.gemini_model, contents=prompt, config=config)
+    except (TimeoutError, httpx.TimeoutException):
+        error = "TIMEOUT"
+    except Exception:
+        error = "PROVIDER_ERROR"
+    else:
+        try:
+            candidates = response.candidates or []
+            feedback = getattr(response, "prompt_feedback", None)
+            blocked = getattr(feedback, "block_reason", None) not in (None, "BLOCKED_REASON_UNSPECIFIED")
+            if blocked or len(candidates) != 1 or candidates[0].finish_reason != types.FinishReason.STOP:
+                raise ValueError("unfinished Gemini result")
+            decoded = json.loads(response.text, object_pairs_hook=_unique_json_object)
+            choice = PlanNarrativeChoice.model_validate(decoded)
+            if choice.focus not in allowed:
+                raise ValueError("focus is outside the allowed choices")
+        except (AttributeError, TypeError, ValueError, RecursionError):
+            error = "INVALID_CHOICE"
+
+    try:
+        usage.record(
+            settings.gemini_model, "D6_PLAN_EXPLANATION", response,
+            (time.monotonic() - start) * 1000, ok=error is None, error=error,
+        )
+    except Exception:
+        log.warning("D6_PLAN_EXPLANATION USAGE_RECORD_ERROR")
+    if error is not None:
+        raise GeminiError(error)
+    return choice
