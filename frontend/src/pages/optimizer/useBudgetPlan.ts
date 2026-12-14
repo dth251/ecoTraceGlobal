@@ -51,7 +51,9 @@ export function useBudgetPlan(periodId: string, request: PlanRequest | null) {
         const data = await optimizerApi.plan(periodId, payload, controller.signal);
         if (!current() || controller.signal.aborted) return;
         if (!data || data.periodId !== periodId || data.facilityId !== payload.facilityId
-          || data.mode !== payload.mode || data.basis !== payload.basis || data.budgetVnd !== payload.budgetVnd
+          || data.mode !== payload.mode || data.basis !== payload.basis
+          || (data.budgetVnd ?? undefined) !== payload.budgetVnd
+          || (payload.mode === "MIN_COST" && data.targetReductionPct !== payload.targetReductionPct)
           || !["OPTIMAL", "FEASIBLE", "INFEASIBLE"].includes(data.status)
           || !Array.isArray(data.warnings) || !Array.isArray(data.items)
           || (data.status !== "INFEASIBLE" && !data.totals)) {

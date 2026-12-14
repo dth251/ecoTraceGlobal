@@ -346,7 +346,28 @@
         "FALLBACK": "Diễn giải dự phòng"
       }
     },
+    "macc": {
+      "title": "Chi phí giảm phát thải (MACC)",
+      "cost": "VND/tấn CO₂e",
+      "reduction": "Tấn CO₂e/năm",
+      "measure": "Giải pháp",
+      "empty": "Phương án chưa có giải pháp để vẽ MACC.",
+      "unavailable": "Chưa có dữ liệu MACC cho phương án này.",
+      "out-of-range": "Giá trị MACC vượt phạm vi hiển thị.",
+      "invalid": "Không đọc được dữ liệu MACC."
+    },
     "budgetSimulator": {
+      "mode": "Cách tối ưu",
+      "maxReduction": "Giảm nhiều nhất trong ngân sách",
+      "minCost": "Đạt mục tiêu với chi phí thấp nhất",
+      "targetInput": "Mục tiêu giảm (%)",
+      "optionalCap": "Trần ngân sách (triệu VND, tùy chọn)",
+      "invalidTarget": "Nhập từ 0,01 đến 100, tối đa hai chữ số thập phân.",
+      "targetNeedsBaseline": "Cần dữ liệu phát thải cơ sở để tính theo mục tiêu phần trăm.",
+      "targetResult": "Kế hoạch theo mục tiêu",
+      "calculatingTarget": "Đang tính kế hoạch theo mục tiêu…",
+      "adjustTarget": "Thử giảm mục tiêu.",
+      "adjustTargetOrCap": "Thử giảm mục tiêu hoặc tăng trần ngân sách.",
       "title": "Mô phỏng ngân sách",
       "preview": "Chỉ xem thử · Không lưu",
       "loading": "Đang tải cấu hình…",

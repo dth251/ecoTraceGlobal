@@ -346,7 +346,28 @@
         "FALLBACK": "Fallback explanation"
       }
     },
+    "macc": {
+      "title": "Marginal abatement cost (MACC)",
+      "cost": "VND/t CO₂e",
+      "reduction": "t CO₂e/year",
+      "measure": "Measure",
+      "empty": "This plan has no measures to plot.",
+      "unavailable": "MACC data is unavailable for this plan.",
+      "out-of-range": "MACC values are out of range.",
+      "invalid": "The MACC data could not be read."
+    },
     "budgetSimulator": {
+      "mode": "Optimization mode",
+      "maxReduction": "Maximize reduction within budget",
+      "minCost": "Meet the target at minimum cost",
+      "targetInput": "Reduction target (%)",
+      "optionalCap": "Budget cap (million VND, optional)",
+      "invalidTarget": "Enter 0.01 to 100 with up to two decimal places.",
+      "targetNeedsBaseline": "A percentage target requires an emissions baseline.",
+      "targetResult": "Target-based plan",
+      "calculatingTarget": "Calculating the target-based plan…",
+      "adjustTarget": "Try a lower target.",
+      "adjustTargetOrCap": "Try a lower target or a higher budget cap.",
       "title": "Budget simulator",
       "preview": "Preview · Changes are temporary",
       "loading": "Loading facility settings…",
