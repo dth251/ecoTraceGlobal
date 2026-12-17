@@ -66,6 +66,15 @@ services:
       S3_BUCKET: ${S3_BUCKET:-ecotrace-documents}
       STORAGE_TYPE: s3
       PUBLIC_VERIFY_BASE_URL: https://${APP_DOMAIN:?APP_DOMAIN is required}/verify
+      APP_PUBLIC_BASE_URL: https://${APP_DOMAIN:?APP_DOMAIN is required}
+      ACCOUNT_MAIL_ENABLED: ${ACCOUNT_MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_FROM: ${MAIL_FROM:-noreply@ecotrace.test}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_AUTH: ${MAIL_AUTH:-true}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
       CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN:?APP_DOMAIN is required}
       AI_SERVICE_URL: http://ai-service:8001
       PASSPORT_SIGNER: ${PASSPORT_SIGNER:?PASSPORT_SIGNER is required}
@@ -82,9 +91,33 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       MOCK_MODE: ${MOCK_MODE:-false}
+      LOG_FORMAT: json
+      GEMINI_DAILY_BUDGET_USD: ${GEMINI_DAILY_BUDGET_USD:-0}
       DATABASE_URL: sqlite:////app/data/ai_service.db
     volumes: [ai_data:/app/data]
     restart: unless-stopped
+  backup:
+    profiles: ["backup"]
+    build:
+      context: ./scripts
+      dockerfile: Backup.Dockerfile
+    depends_on:
+      postgres: {condition: service_healthy}
+      ai-service: {condition: service_started}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:?DB_NAME is required}
+      DB_USER: ${DB_USER:?DB_USER is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DATABASE_URL: sqlite:////ai/ai_service.db
+    volumes:
+      - ai_data:/ai:ro
+      - ${BACKUP_DIR:-./backups}:/archives
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import os,time; assert time.time()-os.stat('/archives/.success').st_mtime < 90000"]
+      interval: 10m
+      timeout: 10s
+      retries: 2
   frontend:
     build: ./frontend
     depends_on: [backend]

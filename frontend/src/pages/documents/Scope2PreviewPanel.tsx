@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { z } from "zod";
+import { approvedFile } from "@/scope2/invoice";
 import { ApiError } from "@/api/client";
 import { emissionsApi, type ApprovedElectricity, type Scope2Preview } from "@/api/emissions";
 import { Button } from "@/components/ui/Button";
@@ -12,14 +12,7 @@ import { formatDate, formatNumber, parseLocaleNumber } from "@/lib/format";
 import type { Period } from "@/types/domain";
 
 const timeBands = ["normal", "offPeak", "peak"] as const;
-const energyAmount = z.number().nonnegative().lt(1e12).refine((n) => Number(n.toFixed(6)) === n);
-const approvedFile = z.strictObject({
-  startDate: z.string().date(),
-  endDate: z.string().date(),
-  quantity: energyAmount.refine((n) => n > 0),
-  unit: z.enum(["kWh", "MWh"]),
-  bandQuantities: z.array(energyAmount).optional(),
-});
+const LocalReview = lazy(() => import("@/scope2/LocalReview"));
 
 /** Ưu tiên cách viết theo ngôn ngữ đang chọn khi một dấu phân cách có thể mang hai nghĩa. */
 function parseElectricity(raw: string, lang: string) {
@@ -38,6 +31,7 @@ export function Scope2PreviewPanel({ period, facilityName }: { period: Period; f
   const [unit, setUnit] = useState<ApprovedElectricity["unit"]>("kWh");
   const [bands, setBands] = useState(["", "", ""]);
   const [running, setRunning] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [result, setResult] = useState<Scope2Preview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultPanel = useRef<HTMLDivElement>(null);
@@ -69,20 +63,25 @@ export function Scope2PreviewPanel({ period, facilityName }: { period: Period; f
     setRunning(true);
     clearResult();
     try {
-      const approved = approvedFile.parse(JSON.parse(await file.text()));
-      const display = new Intl.NumberFormat(lang, { useGrouping: false, maximumFractionDigits: 6 });
-      setStartDate(approved.startDate);
-      setEndDate(approved.endDate);
-      setQuantityText(display.format(approved.quantity));
-      setUnit(approved.unit);
-      const amounts = approved.bandQuantities ?? [];
-      setBands(Array.from({ length: Math.max(timeBands.length, amounts.length) }, (_, i) =>
-        i < amounts.length ? display.format(amounts[i]) : ""));
+      applyApproved(approvedFile.parse(JSON.parse(await file.text())));
     } catch {
       setError(t("scope2Preview.invalidFile"));
     } finally {
       setRunning(false);
     }
+  }
+
+  function applyApproved(approved: ApprovedElectricity) {
+    const display = new Intl.NumberFormat(lang, { useGrouping: false, maximumFractionDigits: 6 });
+    setStartDate(approved.startDate);
+    setEndDate(approved.endDate);
+    setQuantityText(display.format(approved.quantity));
+    setUnit(approved.unit);
+    const amounts = approved.bandQuantities ?? [];
+    setBands(Array.from({ length: Math.max(timeBands.length, amounts.length) }, (_, i) =>
+      i < amounts.length ? display.format(amounts[i]) : ""));
+    clearResult();
+    setReviewing(false);
   }
 
   async function preview(event: FormEvent<HTMLFormElement>) {
@@ -154,6 +153,13 @@ export function Scope2PreviewPanel({ period, facilityName }: { period: Period; f
         </dl>
       </div>
 
+      <div className="space-y-3 px-4 pt-4 sm:px-6">
+        <Button type="button" variant="secondary" disabled={running} onClick={() => setReviewing(!reviewing)}>
+          {reviewing ? "Đóng bộ đọc" : "Mở hóa đơn tại máy · XML, PDF, ảnh"}
+        </Button>
+        {reviewing && <Suspense fallback={<p>Đang mở…</p>}><LocalReview approve={applyApproved} /></Suspense>}
+      </div>
+      <div hidden={reviewing}>
       <div className="grid divide-y divide-slate-200 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] xl:divide-x xl:divide-y-0">
         <form onSubmit={preview} onChange={clearResult} className="space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -303,6 +309,7 @@ export function Scope2PreviewPanel({ period, facilityName }: { period: Period; f
           </div>
           <p className="text-xs leading-relaxed text-slate-600">{t("scope2Preview.previewNote")}</p>
         </div>
+      </div>
       </div>
     </Card>
   );

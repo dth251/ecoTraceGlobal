@@ -117,9 +117,15 @@ def main():
     ap.add_argument("--delta", type=float, default=0.05, help="xác suất bảo đảm bị vi phạm (độ tin cậy 1-delta)")
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--model-out", default=str(MODEL_PATH))
+    ap.add_argument("--reports-dir", type=Path, default=ROOT / "eval" / "reports")
+    ap.add_argument("--require-feedback", action="store_true")
     args = ap.parse_args()
 
     rows = load(Path(args.data))
+    if args.require_feedback and not any(row["source"] == "feedback" for row in rows):
+        ap.error("A3 cần ít nhất một phản hồi đã gắn nhãn.")
+    if any(row.get("dataset") == "dataset_holdout2" for row in rows):
+        ap.error("dataset_holdout2 được giữ riêng để nghiệm thu A7.")
     fields = sorted({r["field"] for r in rows})
     vecs = [vectorize(r["features"], r["document"], fields) for r in rows]
     names = list(vecs[0])
@@ -228,7 +234,8 @@ def main():
           "Platt được khớp trên chính các dự đoán ngoài fold đó.",
           "- Ít trường sai nên hệ số và AUC dao động mạnh; xem bảng các trường sai ở trên thay vì chỉ nhìn AUC."]
 
-    out = ROOT / "eval" / "reports"
+    out = args.reports_dir
+    out.mkdir(parents=True, exist_ok=True)
     stem = f"{datetime.now():%Y%m%d_%H%M}_confidence"
     (out / f"{stem}.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     (out / f"{stem}.json").write_text(json.dumps({"metrics": metrics, "a5": a5, "reliability": table,

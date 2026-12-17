@@ -1,6 +1,8 @@
 node_modules
 dist
 coverage
+public/local-ocr
+scope2-samples
 playwright-report
 test-results
 .env

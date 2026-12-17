@@ -1,0 +1,13 @@
+EcoTrace · Đọc hóa đơn điện tại máy Windows
+
+1. Giải nén gói, mở EcoTrace.exe. Để cửa sổ ứng dụng mở trong lúc làm việc.
+2. Trên Edge hoặc Chrome, chờ hiện nút mở hóa đơn. Không cần kết nối Internet.
+3. Thử A-source.xml hoặc B-text.pdf. Bấm từng ô để đối chiếu. Với ảnh lóa, điền tay trường để trống sau khi xem hóa đơn.
+4. Kiểm tra các vùng che trên màn hình. Chọn trường và xem trước bản xuất. Bản xuất là bản tóm tắt mới, không mang theo ảnh gốc.
+5. Đánh dấu duyệt rồi tải JSON đủ bốn trường để nhập lại vào EcoTrace Web tại Chứng từ. Để hủy, bấm Hủy và xóa bản xem.
+6. Đóng thẻ trình duyệt rồi đóng cửa sổ ứng dụng. Tự quản lý các tệp đã tải xuống.
+
+Ví dụ A dùng 1.000 kWh, ví dụ B dùng 1,25 MWh, đều trong tháng 7 năm 2026.
+Hệ số 0,6592 kg CO₂e/kWh là dữ liệu giả lập. Kết quả thử lần lượt là 659,2 và 824 kg CO₂e.
+Sử dụng hệ số theo nhà máy, vùng và kỳ trên EcoTrace Web để kiểm tra lại.
+Bản chạy nội bộ chưa ký. Không chia sẻ bản gốc hoặc chụp màn hình nếu có thông tin nhạy cảm.

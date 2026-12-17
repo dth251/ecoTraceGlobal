@@ -17,6 +17,7 @@ Bản sao lưu chứa dữ liệu doanh nghiệp: không commit (thư mục back
 import argparse
 import glob
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -69,10 +70,9 @@ def dump_postgres(url: str, user: str | None, password: str | None, out: Path, l
                              text=True, env=run_env).stdout
     tables = sum(" TABLE DATA " in line for line in listing.splitlines())
     # giải nén toàn bộ ra SQL (bỏ đi) để chắc mọi khối dữ liệu đọc được; không cần quyền gì trên máy chủ
-    sql = subprocess.run([find_tool("pg_restore"), "-f", "-", str(target)], check=True, capture_output=True,
-                         env=run_env).stdout
-    print(f"[ok] {db} -> {target.name} ({target.stat().st_size / 1024:.0f} KB, {tables} bảng có dữ liệu, "
-          f"giải nén được {len(sql) / 1024:.0f} KB SQL)")
+    subprocess.run([find_tool("pg_restore"), "-f", "-", str(target)], check=True,
+                   stdout=subprocess.DEVNULL, env=run_env)
+    print(f"[ok] {db} -> {target.name} ({target.stat().st_size / 1024:.0f} KB, {tables} bảng)")
     return target
 
 
@@ -81,7 +81,7 @@ def backup_sqlite(path: Path, out: Path, label: str) -> Path | None:
         print(f"[bỏ qua] không có {path}")
         return None
     target = out / f"{label}_{datetime.now():%Y%m%d_%H%M%S}.sqlite"
-    with sqlite3.connect(path) as src, sqlite3.connect(target) as dst:
+    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as src, sqlite3.connect(target) as dst:
         src.backup(dst)
     with sqlite3.connect(target) as check:
         ok = check.execute("PRAGMA integrity_check").fetchone()[0]
@@ -95,7 +95,8 @@ def backup_sqlite(path: Path, out: Path, label: str) -> Path | None:
 def prune(out: Path, keep_days: int) -> None:
     cutoff = time.time() - keep_days * 86400
     for f in out.iterdir():
-        if f.suffix in (".dump", ".sqlite") and f.stat().st_mtime < cutoff:
+        if (re.fullmatch(r"ecotrace(?:_ai)?_\d{8}_\d{6}\.(?:dump|sqlite)", f.name)
+                and f.is_file() and not f.is_symlink() and f.stat().st_mtime < cutoff):
             f.unlink()
             print(f"[xóa] {f.name} (cũ hơn {keep_days} ngày)")
 
@@ -115,15 +116,17 @@ def restore_check(dump: Path, url: str, user: str | None, password: str | None) 
         sys.exit(f"Không tạo được CSDL tạm để khôi phục thử: {created.stderr.strip()}\n"
                  "Đặt PGADMIN_USER/PGADMIN_PASSWORD là tài khoản có quyền CREATEDB.")
     try:
-        subprocess.run([find_tool("pg_restore"), *args, "--no-owner", "-d", tmp, str(dump)], check=True,
+        subprocess.run([find_tool("pg_restore"), *args, "--exit-on-error", "--no-owner", "-d", tmp, str(dump)], check=True,
                        env=run_env, capture_output=True)
         count = subprocess.run([psql, *args, "-d", tmp, "-tAc",
                                 "SELECT count(*) FROM information_schema.tables WHERE table_schema='public'"],
                                check=True, env=run_env, capture_output=True, text=True).stdout.strip()
+        if int(count) < 1:
+            sys.exit("Khôi phục thử không tìm thấy bảng trong schema public.")
         print(f"[ok] khôi phục thử {dump.name}: {count} bảng")
     finally:
         subprocess.run([psql, *args, "-d", "postgres", "-c", f"DROP DATABASE IF EXISTS {tmp}"], env=run_env,
-                       capture_output=True)
+                       capture_output=True, check=True)
 
 
 def main():
@@ -134,8 +137,12 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "backups"))
     ap.add_argument("--keep-days", type=int, default=14)
     ap.add_argument("--skip-ai", action="store_true", help="không sao lưu CSDL của AI service")
+    ap.add_argument("--require-ai", action="store_true", help="báo lỗi nếu thiếu SQLite")
     ap.add_argument("--restore-check", action="store_true", help="khôi phục thử bản backend vừa tạo vào CSDL tạm")
     args = ap.parse_args()
+    if args.keep_days < 1 or (args.skip_ai and args.require_ai):
+        ap.error("Kiểm tra số ngày lưu và chế độ AI.")
+    os.umask(0o077)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -153,8 +160,10 @@ def main():
             dump_postgres(ai_url, None, None, out, "ecotrace_ai")
         else:
             path = Path(ai_url.removeprefix("sqlite:///")) if ai_url else ROOT / "ai-service" / "data" / "ai_service.db"
-            backup_sqlite(path, out, "ecotrace_ai")
+            if backup_sqlite(path, out, "ecotrace_ai") is None and args.require_ai:
+                sys.exit("Thiếu CSDL AI, chưa hoàn tất sao lưu.")
     prune(out, args.keep_days)
+    (out / ".success").touch()
 
 
 if __name__ == "__main__":

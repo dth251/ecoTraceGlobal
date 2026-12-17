@@ -27,6 +27,7 @@ def compose_config(values, json_output=False):
         # Shell values take precedence over --env-file; isolate every deployment variable.
         env = {k: v for k, v in os.environ.items()
                if not (k.startswith(("DB_", "S3_", "JWT_", "VAULT_", "PASSPORT_", "NGINX_", "TLS_", "ACME_", "COMPOSE_"))
+                       or k.startswith(("ACCOUNT_", "MAIL_"))
                        or k in ("APP_DOMAIN", "SPRING_PROFILES_ACTIVE"))}
         return subprocess.run(["docker", "compose", "--env-file", str(env_file),
                                "-f", str(ROOT / "docker-compose.prod.yml"), "config",
@@ -35,6 +36,20 @@ def compose_config(values, json_output=False):
 
 
 class ProductionConfigTest(unittest.TestCase):
+    def test_backup_profile_and_mail(self):
+        result = compose_config(dict(TEST_ENV, COMPOSE_PROFILES="backup",
+                                     ACCOUNT_MAIL_ENABLED="true", MAIL_HOST="smtp.test"), True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        services = json.loads(result.stdout)["services"]
+        backend = services["backend"]["environment"]
+        self.assertEqual(backend["MAIL_HOST"], "smtp.test")
+        self.assertEqual(backend["APP_PUBLIC_BASE_URL"], "https://ecotrace.test")
+        self.assertEqual(backend["ACCOUNT_MAIL_ENABLED"], "true")
+        backup = services["backup"]
+        self.assertFalse(backup.get("ports"))
+        self.assertTrue(any(v["source"] == "ai_data" and v.get("read_only") for v in backup["volumes"]))
+        self.assertEqual(services["ai-service"]["environment"]["LOG_FORMAT"], "json")
+
     def test_requires_each_secret_when_missing_or_empty(self):
         for name in ("JWT_SECRET", "S3_SECRET_KEY"):
             for value in (None, ""):

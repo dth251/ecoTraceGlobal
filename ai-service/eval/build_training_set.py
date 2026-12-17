@@ -62,17 +62,23 @@ def rows_from_feedback() -> list[dict]:
     rows = []
     with SessionLocal() as db:
         q = db.query(AuditFeedback, ExtractionLog).join(ExtractionLog, AuditFeedback.extraction_id == ExtractionLog.id)
-        for fb, ex in q.filter(ExtractionLog.features_json.isnot(None)):
+        seen = set()
+        for fb, ex in q.filter(ExtractionLog.features_json.isnot(None)).order_by(
+            AuditFeedback.created_at.desc(), AuditFeedback.id.desc()
+        ):
+            if ex.id in seen:
+                continue
+            seen.add(ex.id)
             feats = json.loads(ex.features_json)
             corrections = json.loads(fb.corrections_json) if fb.corrections_json else {}
-            if not fb.is_correct and not corrections:
+            if not fb.is_correct and not set(LABELED_FIELDS).intersection(corrections):
                 continue  # báo sai nhưng không nói trường nào: không gán nhãn được
             for f in feats["fields"]:
                 if f["field"] not in LABELED_FIELDS:
                     continue
                 fixed = f["field"] in corrections and not match(f["field"], corrections[f["field"]], f.get("value"))
                 rows.append({
-                    "source": "feedback", "run": fb.id, "dataset": "feedback", "file": ex.file_name or ex.file_hash,
+                    "source": "feedback", "run": fb.id, "dataset": "feedback", "file": ex.file_hash,
                     "group": f"feedback:{ex.file_hash}", "layout": None, "degradation": None,
                     "field": f["field"], "status": "corrected" if fixed else "confirmed",
                     "wrong": int(fixed), "features": f, "document": feats["document"],
@@ -88,6 +94,8 @@ def latest_reports() -> list[Path]:
             report = json.loads(p.read_text(encoding="utf-8"))
         except (ValueError, OSError):
             continue
+        if report.get("meta", {}).get("dataset") == "dataset_holdout2":
+            continue  # Reserve this independent evaluation set for A7.
         if "meta" in report and any(r.get("features") for r in report.get("raw", [])):
             best[report["meta"]["dataset"]] = p
     return sorted(best.values())

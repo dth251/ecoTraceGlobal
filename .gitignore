@@ -21,6 +21,9 @@ frontend/dist/
 frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/
+frontend/public/local-ocr/
+frontend/scope2-samples/
+desktop/out/
 
 # Python / AI Service
 __pycache__/
@@ -57,6 +60,9 @@ ai-service/.cache/
 ai-service/data/*.db
 ai-service/data/*.db-journal
 ai-service/output/
+ai-service/eval/training/
+ai-service/eval/dataset_real/
+P3-????.*
 
 # IDE & OS
 .idea/

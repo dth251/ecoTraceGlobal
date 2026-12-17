@@ -395,7 +395,7 @@ def score_dataset(dataset: Path, out: Path, tag: str, limit: int | None) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "validate", "score"):
+    for name in ("init", "validate", "acceptance", "score"):
         command = subcommands.add_parser(name)
         command.add_argument("--dataset", type=Path, required=True)
     command.add_argument("--out", type=Path, required=True)
@@ -412,6 +412,8 @@ def main(argv: list[str] | None = None) -> int:
         labels = validate_dataset(args.dataset, initializing=args.command == "init")
         verified = sum(label["review_status"] == "VERIFIED" for label in labels)
         print(f"P3 · Nhận {len(labels)} · Đã duyệt {verified} · Chờ duyệt {len(labels) - verified}")
+        if args.command == "acceptance" and not (30 <= verified == len(labels) <= 50):
+            raise P3Error("Cần 30–50 chứng từ khác nhau và tất cả nhãn đã duyệt.")
         return 0
     except P3Error as exc:
         print(str(exc), file=sys.stderr)

@@ -37,6 +37,19 @@ def write(dataset, labels):
     (dataset / "labels.json").write_text(json.dumps(labels), encoding="utf-8")
 
 
+def test_acceptance_requires_complete_batch(tmp_path):
+    dataset, labels = fixture_dataset(tmp_path, count=30)
+    args = ["acceptance", "--dataset", str(dataset)]
+    assert p3.main(args) == 2
+    for label in labels:
+        verify(label)
+    write(dataset, labels)
+    assert p3.main(args) == 0
+    (dataset / labels.pop()["file"]).unlink()
+    write(dataset, labels)
+    assert p3.main(args) == 2
+
+
 def invoke_score(dataset, out, *extra):
     return p3.main(["score", "--dataset", str(dataset), "--out", str(out), "--tag", "p3", *extra])
 
